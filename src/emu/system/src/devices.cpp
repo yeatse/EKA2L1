@@ -331,10 +331,12 @@ namespace eka2l1 {
 
         std::vector<int> languages;
         int default_language = -1;
-        const auto lang_path = eka2l1::add_path(conf->storage, "/drives/z/" + common::lowercase_string(firmcode) + (ver < epocver::eka2 ? "/system/bootdata/languages.txt" : "/resource/bootdata/languages.txt"));
-        common::dynamic_ifile ifile(eka2l1::host_path{lang_path});
+        const host_path drive_z_path(eka2l1::add_path(conf->storage, "drives/z/" + common::lowercase_string(firmcode) + "/"));
+        const host_path lang_path = drive_z_path.resolve_guest(guest_path::from_utf8(
+            ver < epocver::eka2 ? "system\\bootdata\\languages.txt" : "resource\\bootdata\\languages.txt"));
+        common::dynamic_ifile ifile(lang_path);
         if (ifile.fail()) {
-            LOG_ERROR(SYSTEM, "Fail to load languages.txt file! (Searched path: {}).", lang_path);
+            LOG_ERROR(SYSTEM, "Fail to load languages.txt file! (Searched path: {}).", lang_path.utf8());
         } else {
             ifile.set_ucs2(0); // Nokia 7610 isn't having a BOM
             std::string line;

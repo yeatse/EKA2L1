@@ -206,6 +206,31 @@ TEST_CASE("isolated_drives_persist_in_devices_yml", "devices") {
     REQUIRE_FALSE(reloaded.get("RM-409")->isolated_drives);
 }
 
+TEST_CASE("device_languages_resolve_mixed_case_rom_folders", "devices") {
+    storage_test_env env("mixed_case_languages");
+
+    const host_path languages_path(add_path(env.root, "drives/z/rm-807/Resource/Bootdata/languages.txt"));
+    common::create_directories(eka2l1::host_path{eka2l1::file_directory(languages_path)});
+    {
+        std::ofstream stream(languages_path.c_str(), std::ios::binary);
+        REQUIRE(stream.good());
+        // ROM language lists are UTF-16LE with a BOM.
+        const std::u16string content = u"\uFEFF01\r\n02,d\r\n";
+        stream.write(reinterpret_cast<const char *>(content.data()), content.size() * sizeof(char16_t));
+    }
+
+    config::state conf;
+    conf.storage = eka2l1::host_path{env.root};
+
+    device_manager manager(&conf);
+    REQUIRE(manager.add_new_device("RM-807", "808 PureView", "Nokia", epocver::epoc10, 0, false) == add_device_none);
+
+    const device *dvc = manager.get("RM-807");
+    REQUIRE(dvc);
+    REQUIRE(dvc->languages == std::vector<int>{ 1, 2 });
+    REQUIRE(dvc->default_language_code == 2);
+}
+
 TEST_CASE("devices_yml_without_isolation_key_is_shared", "devices") {
     storage_test_env env("legacy_devices_yml");
 
