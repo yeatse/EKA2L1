@@ -12,8 +12,7 @@ namespace eka2l1::kernel {
 
     class change_notifier : public eka2l1::kernel::kernel_obj {
         epoc::notify_info req_info_;
-        // Initial RChangeNotifier notification mask.
-        std::uint32_t changes_ = 0x17F;
+        std::uint32_t changes_;
         std::uint64_t requester_uid_ = 0;
 
         void complete(std::int32_t result);

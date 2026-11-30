@@ -29,6 +29,8 @@
 
 #include <utils/err.h>
 
+#include <utility>
+
 namespace eka2l1 {
     namespace kernel {
         change_notifier::change_notifier(kernel_system *kern)
@@ -37,6 +39,10 @@ namespace eka2l1 {
             obj_type = object_type::change_notifier;
             req_info_.requester = nullptr;
             req_info_.is_eka1 = kern->is_eka1();
+            // A new notifier reports every change, so the first logon completes at once with this mask.
+            static constexpr std::uint32_t CHANGES_UP_TO_OUT_OF_MEMORY = 0x7F;
+            static constexpr std::uint32_t CHANGES_THRASH_LEVEL = 0x100;
+            changes_ = CHANGES_UP_TO_OUT_OF_MEMORY | ((kern->get_epoc_version() >= epocver::epoc95) ? CHANGES_THRASH_LEVEL : 0);
         }
 
         bool change_notifier::logon(eka2l1::ptr<epoc::request_status> request_sts) {

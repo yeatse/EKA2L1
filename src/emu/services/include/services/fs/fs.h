@@ -24,6 +24,7 @@
 #include <services/fs/file_attributes.h>
 #include <optional>
 
+#include <common/path_types.h>
 #include <kernel/server.h>
 #include <services/context.h>
 #include <services/framework.h>
@@ -58,7 +59,6 @@ namespace eka2l1 {
     struct entry_info;
     enum class abstract_file_system_err_code;
     int file_attribute_result(abstract_file_system_err_code);
-    std::u16string canonical_file_attrib_path(std::u16string);
 
     static constexpr std::uint32_t FS_UID = 0x100039E3;
     static constexpr std::uint32_t SYSTEM_DRIVE_KEY = 0x10283049;
@@ -94,14 +94,6 @@ namespace eka2l1 {
         ~fs_node() override;
     };
 
-    struct fs_path_case_insensitive_hasher {
-        size_t operator()(const utf16_str &key) const;
-    };
-
-    struct fs_path_case_insensitive_comparer {
-        bool operator()(const utf16_str &x, const utf16_str &y) const;
-    };
-
     enum class file_name_error : std::uint32_t {
         none,
         bad_character,
@@ -118,13 +110,13 @@ namespace eka2l1 {
 
     static_assert(sizeof(file_name_validation_params) == 12);
 
-    std::u16string get_full_symbian_path(const std::u16string &session_path, const std::u16string &target_path);
-    std::int32_t validate_file_name(const std::u16string &name, const std::u16string &session_path,
+    guest_path get_full_symbian_path(const guest_path &session_path, const guest_path &target_path);
+    std::int32_t validate_file_name(const std::u16string &name, const guest_path &session_path,
         char16_t &bad_character, file_name_validation_params *params = nullptr);
-    bool check_path_capabilities_pass(const std::u16string &path, kernel::process *pr, epoc::security_policy &private_policy, epoc::security_policy &sys_policy, epoc::security_policy &resource_policy);
+    bool check_path_capabilities_pass(const guest_path &path, kernel::process *pr, epoc::security_policy &private_policy, epoc::security_policy &sys_policy, epoc::security_policy &resource_policy);
 
     struct fs_server_client : public service::typical_session {
-        std::u16string ss_path;
+        guest_path ss_path;
 
         fs_node *get_file_node(const int handle) {
             return dynamic_cast<fs_node *>(obj_table_.get_raw(handle));
@@ -183,7 +175,7 @@ namespace eka2l1 {
         void set_session_to_private(service::ipc_context *ctx);
         void create_private_path(service::ipc_context *ctx);
 
-        int new_node(io_system *io, kernel::thread *sender, std::u16string name, int org_mode,
+        int new_node(io_system *io, kernel::thread *sender, guest_path name, int org_mode,
             bool overwrite = false, bool temporary = false, bool ignore_caps = false);
 
         void entry(service::ipc_context *ctx);
@@ -203,7 +195,7 @@ namespace eka2l1 {
         void replace(service::ipc_context *ctx);
         void parse(service::ipc_context *ctx);
 
-        int check_closed_entry(io_system *, const std::u16string &, bool deny_read_only);
+        int check_closed_entry(io_system *, const guest_path &, bool deny_read_only);
         void delete_entry(service::ipc_context *ctx);
         void set_entry(service::ipc_context *ctx);
         void set_should_notify_failure(service::ipc_context *ctx);
@@ -217,7 +209,7 @@ namespace eka2l1 {
         void is_file_opened(service::ipc_context *ctx);
         void filesystem_name(service::ipc_context *ctx);
 
-        bool is_file_opened_here(const std::u16string &path);
+        bool is_file_opened_here(const guest_path &path);
 
         enum class notify_type {
             entry = 1,
@@ -271,9 +263,9 @@ namespace eka2l1 {
         friend struct fs_server_client;
         friend struct fs_node;
 
-        std::unordered_map<std::u16string, file_attrib, fs_path_case_insensitive_hasher> attribs;
+        std::unordered_map<guest_path, file_attrib> attribs;
         service::property *system_drive_prop;
-        std::u16string default_sys_path;
+        guest_path default_sys_path;
 
         void connect(service::ipc_context &ctx) override;
         void disconnect(service::ipc_context &ctx) override;
@@ -288,7 +280,7 @@ namespace eka2l1 {
         };
 
         std::uint32_t flags;
-        std::set<std::u16string> temporary_file_cleanset_;
+        std::set<guest_path> temporary_file_cleanset_;
 
         void init();
 
@@ -305,8 +297,8 @@ namespace eka2l1 {
         }
 
         file *get_file(const kernel::uid session_uid, const std::uint32_t handle);
-        bool is_file_opened(const std::u16string &path);
-        symfile get_temp_file(const std::u16string &base_dir);
+        bool is_file_opened(const guest_path &path);
+        symfile get_temp_file(const guest_path &base_dir);
 
         fs_server_client *get_correspond_client(service::session *ss);
     };

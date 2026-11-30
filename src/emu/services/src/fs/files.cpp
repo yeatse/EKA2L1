@@ -18,6 +18,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <common/path_types.h>
 #include <services/fs/fs.h>
 #include <services/fs/std.h>
 
@@ -47,33 +48,26 @@
 namespace eka2l1 {
     // Whether the directory is exactly the calling process's own private directory,
     // <drive>:\private\<sid>\.
-    static bool is_process_own_private_dir(kernel::process *pr, const std::u16string &dir) {
+    static bool is_process_own_private_dir(kernel::process *pr, const guest_path &dir) {
         if (!pr) {
             return false;
         }
 
-        const std::u16string root = eka2l1::root_name(dir, true);
+        const guest_path root = dir.root_name();
         if (root.empty()) {
             return false;
         }
 
         const std::uint32_t uid = std::get<2>(pr->get_uid_type());
-        const std::u16string own = root + u"\\private\\"
+        const guest_path own = root + u"\\private\\"
             + common::utf8_to_ucs2(common::uppercase_string(common::to_string(uid, std::hex))) + u"\\";
 
-        std::u16string normalized = eka2l1::transform_separators<char16_t>(dir, true, eka2l1::get_separator_16);
+        guest_path normalized = dir;
         if (normalized.empty() || !eka2l1::is_separator(normalized.back())) {
             normalized += u'\\';
         }
 
-        return common::compare_ignore_case(normalized, own) == 0;
-    }
-
-    // The sharing state is keyed by path, so the key has to be one single form of it:
-    // a file opened as "c:/dir/f" and again as "c:\dir\f" is the same file.
-    std::u16string canonical_file_attrib_path(std::u16string path) {
-        return common::lowercase_ucs2_string(eka2l1::transform_separators<char16_t>(
-            std::move(path), true, eka2l1::get_separator_16));
+        return normalized == own;
     }
 
     fs_node::~fs_node() {
@@ -82,7 +76,7 @@ namespace eka2l1 {
 
             if (vfs_node->type == io_component_type::file) { 
                 file *vfs_file = reinterpret_cast<file *>(vfs_node.get());
-                serv->temporary_file_cleanset_.emplace(common::lowercase_ucs2_string(vfs_file->file_name()));
+                serv->temporary_file_cleanset_.emplace(vfs_file->file_name());
             }
         }
     }
@@ -101,7 +95,7 @@ namespace eka2l1 {
         if (!vfs_node || vfs_node->type != io_component_type::file)
             return epoc::error_none;
         auto *file = static_cast<eka2l1::file *>(vfs_node.get());
-        auto found = serv->attribs.find(canonical_file_attrib_path(file->file_name()));
+        auto found = serv->attribs.find(file->file_name());
         if (found == serv->attribs.end() || !found->second.pending_read_only)
             return epoc::error_none;
         const auto error = file_attribute_result(serv->get_system()->get_io_system()->set_entry_read_only(
@@ -120,7 +114,7 @@ namespace eka2l1 {
             if (error != epoc::error_none)
                 LOG_ERROR(SERVICE_EFSRV, "Failed to persist attributes on final close: {}", error);
             file *vfs_file = reinterpret_cast<file *>(vfs_node.get());
-            const std::u16string filename = canonical_file_attrib_path(vfs_file->file_name());
+            const guest_path filename = vfs_file->file_name();
 
             auto ite = serv->attribs.find(filename);
             if (ite != serv->attribs.end()) {
@@ -144,8 +138,8 @@ namespace eka2l1 {
         return reinterpret_cast<eka2l1::file *>(ss->get_file_node(static_cast<int>(handle))->vfs_node.get());
     }
 
-    symfile fs_server::get_temp_file(const std::u16string &base_dir) {
-        std::u16string full_path = base_dir;
+    symfile fs_server::get_temp_file(const guest_path &base_dir) {
+        guest_path full_path(base_dir);
         io_system *io = sys->get_io_system();
 
         do {
@@ -314,7 +308,7 @@ namespace eka2l1 {
 
         file *f = reinterpret_cast<file *>(node->vfs_node.get());
 
-        ctx->write_arg(0, eka2l1::filename(f->file_name(), true));
+        ctx->write_arg(0, f->file_name().filename().utf16());
         ctx->complete(epoc::error_none);
     }
 
@@ -335,7 +329,7 @@ namespace eka2l1 {
 
         file *f = reinterpret_cast<file *>(node->vfs_node.get());
 
-        ctx->write_arg(0, f->file_name());
+        ctx->write_arg(0, f->file_name().utf16());
         ctx->complete(epoc::error_none);
     }
 
@@ -452,15 +446,15 @@ namespace eka2l1 {
             return;
         }
         file *vfs_file = reinterpret_cast<file *>(node->vfs_node.get());
-        const std::u16string old_path = vfs_file->file_name();
-        auto new_path = ctx->get_argument_value<std::u16string>(0);
+        const guest_path old_path(vfs_file->file_name());
+        auto new_path = ctx->get_path_argument(0);
 
         if (!new_path) {
             ctx->complete(epoc::error_argument);
             return;
         }
 
-        auto new_path_abs = get_full_symbian_path(ss_path, new_path.value());
+        auto new_path_abs = get_full_symbian_path(eka2l1::guest_path{ss_path}, eka2l1::guest_path{new_path.value()});
         if (!check_path_capabilities_pass(new_path_abs, ctx->msg->own_thr->owning_process(), epoc::fs::private_comp_access_policy, epoc::fs::sys_resource_modify_access_policy, epoc::fs::sys_resource_modify_access_policy)) {
             ctx->complete(epoc::error_permission_denied);
             return;
@@ -494,9 +488,9 @@ namespace eka2l1 {
         }
 
         auto &attribs = server<fs_server>()->attribs;
-        auto attrib_node = attribs.extract(canonical_file_attrib_path(old_path));
+        auto attrib_node = attribs.extract(guest_path(old_path));
         if (!attrib_node.empty()) {
-            attrib_node.key() = canonical_file_attrib_path(new_path_abs);
+            attrib_node.key() = guest_path(new_path_abs);
             auto insert_result = attribs.insert(std::move(attrib_node));
             if (!insert_result.inserted) {
                 LOG_ERROR(SERVICE_EFSRV,
@@ -865,13 +859,13 @@ namespace eka2l1 {
         int source_handle = 0;
         const bool opened_by_name = (ctx->msg->function & 0xFF) == epoc::fs_msg_file_map_open_name;
         if (opened_by_name) {
-            const auto path = ctx->get_argument_value<std::u16string>(0);
+            const auto path = ctx->get_path_argument(0);
             if (!path) {
                 ctx->complete(epoc::error_argument);
                 return;
             }
             source_handle = new_node(ctx->sys->get_io_system(), ctx->msg->own_thr,
-                get_full_symbian_path(ss_path, *path), settings->file_mode_);
+                get_full_symbian_path(eka2l1::guest_path{ss_path}, eka2l1::guest_path{*path}), settings->file_mode_);
             if (source_handle <= 0) {
                 ctx->complete(source_handle);
                 return;
@@ -1000,7 +994,7 @@ namespace eka2l1 {
     }
 
     void fs_server_client::file_temp(service::ipc_context *ctx) {
-        auto dir_create = ctx->get_argument_value<std::u16string>(0);
+        auto dir_create = ctx->get_path_argument(0);
 
         if (!dir_create) {
             ctx->complete(epoc::error_argument);
@@ -1008,7 +1002,7 @@ namespace eka2l1 {
         }
 
         io_system *io = ctx->sys->get_io_system();
-        utf16_str full_path = get_full_symbian_path(ss_path, dir_create.value());
+        guest_path full_path = get_full_symbian_path(eka2l1::guest_path{ss_path}, eka2l1::guest_path{dir_create.value()});
 
         if (!io->exist(full_path)) {
             LOG_TRACE(SERVICE_EFSRV, "Directory for temp file not exists", common::ucs2_to_utf8(full_path));
@@ -1041,21 +1035,21 @@ namespace eka2l1 {
 
         LOG_TRACE(SERVICE_EFSRV, "Handle opened: {}", handle);
 
-        const utf16_str guest_path = eka2l1::transform_separators<char16_t>(
-            full_path, true, eka2l1::get_separator_16);
+        const utf16_str serialized_path = eka2l1::transform_separators<char16_t>(
+            full_path.utf16(), true, eka2l1::get_separator_16);
         int error = epoc::error_none;
         const std::size_t max_path_chars = ctx->get_argument_max_data_size(2)
             / (ctx->sys->get_kernel_system()->is_eka1() ? 1 : sizeof(char16_t));
-        const bool enough_space = max_path_chars >= guest_path.size()
+        const bool enough_space = max_path_chars >= serialized_path.size()
             && ctx->get_argument_max_data_size(3) >= sizeof(handle);
         if (!enough_space)
             error = epoc::error_overflow;
         const bool handle_written = enough_space && ctx->write_data_to_descriptor_argument<int>(3, handle, &error);
-        const bool path_written = handle_written && ctx->write_arg(2, guest_path);
+        const bool path_written = handle_written && ctx->write_arg(2, serialized_path);
         if (!handle_written || !path_written) {
             obj_table_.remove(handle);
             io->delete_entry(full_path);
-            server<fs_server>()->temporary_file_cleanset_.erase(common::lowercase_ucs2_string(full_path));
+            server<fs_server>()->temporary_file_cleanset_.erase(full_path);
             ctx->complete(error == epoc::error_none ? epoc::error_bad_descriptor : error);
             return;
         }
@@ -1115,7 +1109,7 @@ namespace eka2l1 {
         assert(info);
 
         std::uint32_t attrib = epoc::fs::build_attribute_from_entry_info(info.value());
-        const auto found = server<fs_server>()->attribs.find(canonical_file_attrib_path(f->file_name()));
+        const auto found = server<fs_server>()->attribs.find(f->file_name());
         if (found != server<fs_server>()->attribs.end() && found->second.pending_read_only) {
             if (*found->second.pending_read_only)
                 attrib |= epoc::fs::entry_att_read_only;
@@ -1151,7 +1145,7 @@ namespace eka2l1 {
         }
         if (change != read_only_change::unchanged) {
             auto *file = static_cast<eka2l1::file *>(node->vfs_node.get());
-            auto &attribute = server<fs_server>()->attribs.at(canonical_file_attrib_path(file->file_name()));
+            auto &attribute = server<fs_server>()->attribs.at(file->file_name());
             attribute.pending_read_only = change == read_only_change::set;
         }
         ctx->complete(epoc::error_none);
@@ -1164,7 +1158,7 @@ namespace eka2l1 {
         bool old_read_model = kern->is_eka1();
 
         std::uint32_t filename_slot = (old_read_model ? 0 : 1);
-        std::optional<std::u16string> target_file_path = ctx->get_argument_value<std::u16string>(filename_slot);
+        std::optional<guest_path> target_file_path = ctx->get_path_argument(filename_slot);
 
         if (!target_file_path) {
             ctx->complete(epoc::error_argument);
@@ -1194,7 +1188,7 @@ namespace eka2l1 {
             }
         }
 
-        target_file_path.value() = get_full_symbian_path(ss_path, target_file_path.value());
+        target_file_path.value() = get_full_symbian_path(eka2l1::guest_path{ss_path}, eka2l1::guest_path{target_file_path.value()});
 
         if (!check_path_capabilities_pass(target_file_path.value(), ctx->msg->own_thr->owning_process(), epoc::fs::private_comp_access_policy, epoc::fs::sys_read_only_access_policy, epoc::fs::resource_read_only_access_policy)) {
             ctx->complete(epoc::error_permission_denied);
@@ -1211,11 +1205,11 @@ namespace eka2l1 {
 
         // Open the file, one time only, from VFS
         io_system *io = ctx->sys->get_io_system();
-        symfile target_file = io->open_file(target_file_path.value(), READ_MODE | BIN_MODE);
+        symfile target_file = io->open_file(eka2l1::guest_path{target_file_path.value()}, READ_MODE | BIN_MODE);
 
         if (!target_file || !target_file->valid()) {
             // Exist but not a file
-            if (io->exist(target_file_path.value())) {
+            if (io->exist(eka2l1::guest_path{target_file_path.value()})) {
                 ctx->complete(epoc::error_bad_name);
                 return;
             }
@@ -1247,7 +1241,7 @@ namespace eka2l1 {
 
     void fs_server_client::new_file_subsession(service::ipc_context *ctx, const exist_check_mode existence,
         bool overwrite, bool temporary) {
-        std::optional<std::u16string> name_res = ctx->get_argument_value<std::u16string>(0);
+        std::optional<guest_path> name_res = ctx->get_path_argument(0);
         std::optional<std::int32_t> open_mode_res = ctx->get_argument_value<std::int32_t>(1);
 
         if (!name_res || !open_mode_res) {
@@ -1274,12 +1268,12 @@ namespace eka2l1 {
             // different error, which fallback paths do not recognise. The metadata
             // server reads its schema from C:\private\200009F3\ and only falls back
             // to the ROM copy on KErrNotFound, so it dies on a clean drive.
-            if (!io->exist(file_dir) && is_process_own_private_dir(ctx->msg->own_thr->owning_process(), file_dir)) {
-                io->create_directories(file_dir);
+            if (!io->exist(eka2l1::guest_path{file_dir}) && is_process_own_private_dir(ctx->msg->own_thr->owning_process(), file_dir)) {
+                io->create_directories(eka2l1::guest_path{file_dir});
             }
 
             // Do a check to return epoc::error_path_not_found
-            if (!io->exist(file_dir)) {
+            if (!io->exist(eka2l1::guest_path{file_dir})) {
                 LOG_TRACE(SERVICE_EFSRV, "Base directory of file {} not found", name_utf8);
 
                 ctx->complete(epoc::error_path_not_found);
@@ -1287,7 +1281,7 @@ namespace eka2l1 {
             }
         }
 
-        const bool is_it_avail = io->exist(name_res.value());
+        const bool is_it_avail = io->exist(eka2l1::guest_path{name_res.value()});
 
         if (is_it_avail && (existence == exist_mode_must_not)) {
             LOG_ERROR(SERVICE_EFSRV, "Trying to open existing file: {}, while the requirement open mode forbidded this!",
@@ -1325,7 +1319,7 @@ namespace eka2l1 {
         ctx->complete(epoc::error_none);
     }
 
-    int fs_server_client::new_node(io_system *io, kernel::thread *sender, std::u16string name, int org_mode, bool overwrite, bool temporary, bool ignore_caps) {
+    int fs_server_client::new_node(io_system *io, kernel::thread *sender, guest_path name, int org_mode, bool overwrite, bool temporary, bool ignore_caps) {
         if (name.empty() || (eka2l1::is_separator(name.back()))) {
             LOG_ERROR(SERVICE_EFSRV, "Path is invalid!");
             return epoc::error_bad_name;
@@ -1378,7 +1372,7 @@ namespace eka2l1 {
         }
 
         auto &attributes = server<fs_server>()->attribs;
-        const auto key = canonical_file_attrib_path(name);
+        const auto key = name;
         auto existing = attributes.find(key);
         if (existing != attributes.end()) {
             if (!existing->second.compatible(share_mode, access_mode & WRITE_MODE))

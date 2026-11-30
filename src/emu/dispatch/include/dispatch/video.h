@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <common/path_types.h>
 #include <common/vecx.h>
 #include <common/container.h>
 #include <dispatch/def.h>
@@ -103,7 +104,7 @@ namespace eka2l1::dispatch {
         std::uint32_t current_volume() const;
         bool set_volume(const std::uint32_t vol);
 
-        bool open_file(const std::u16string &real_path);
+        bool open_file(const host_path &real_path);
         std::int32_t open_network_url(std::string url);
         std::int32_t poll_open_url();
         std::int32_t media_info(video_media_info &) const;

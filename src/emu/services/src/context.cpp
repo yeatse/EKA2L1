@@ -114,6 +114,12 @@ namespace eka2l1 {
             return std::nullopt;
         }
 
+    std::optional<guest_path> ipc_context::get_path_argument(const int idx) {
+        auto text = get_argument_value<std::u16string>(idx);
+        if (!text || text->find(u'\0') != std::u16string::npos) return std::nullopt;
+        return guest_path(std::move(*text));
+    }
+
         template <>
         std::optional<std::string> ipc_context::get_argument_value(const int idx) {
             if (idx >= 4) {
@@ -285,9 +291,8 @@ namespace eka2l1 {
             const bool is_eka1 = sys->get_kernel_system()->is_eka1();
 
             if (!is_eka1) {
-                // handle shares its bit with flag_16b, so compare the whole type:
-                // masking with it made every 16-bit descriptor look like a handle.
-                if (arg_type == ipc_arg_type::handle) {
+                // Handle shares its bit with flag_16b, so only the descriptor flag tells the kinds apart.
+                if (!(static_cast<int>(arg_type) & static_cast<int>(ipc_arg_type::flag_des))) {
                     return 4;
                 }
             }
@@ -316,9 +321,8 @@ namespace eka2l1 {
             const bool is_eka1 = sys->get_kernel_system()->is_eka1();
 
             if (!is_eka1) {
-                // handle shares its bit with flag_16b, so compare the whole type:
-                // masking with it made every 16-bit descriptor look like a handle.
-                if (arg_type == ipc_arg_type::handle) {
+                // Handle shares its bit with flag_16b, so only the descriptor flag tells the kinds apart.
+                if (!(static_cast<int>(arg_type) & static_cast<int>(ipc_arg_type::flag_des))) {
                     return 4;
                 }
             }

@@ -12,6 +12,7 @@
 #include <system/devices.h>
 #include <system/epoc.h>
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <lunasvg.h>
@@ -34,23 +35,43 @@ namespace eka2l1 {
         }
     }
 
-    std::optional<app_icon_image> decode_mbm_app_icon(fbs_server *fbs, common::ro_stream &stream, const epocver version) {
+    std::optional<app_icon_image> decode_mbm_app_icon(fbs_server *fbs, common::ro_stream &stream, const epocver version,
+        const bool uiq, const int icon_count) {
         loader::mbm_file parser(&stream);
         if (!parser.do_read_headers() || parser.sbm_headers.empty()) {
             return std::nullopt;
         }
-        auto icon = allocate_icon(parser.sbm_headers[0].size_pixels);
+
+        // UIQ stores one bitmap/mask pair per size; show the largest pair whose mask fits.
+        // Avkon's list icon is always pair 0/1; pair 2/3 is the context pane icon.
+        std::size_t bitmap_index = 0;
+        bool has_mask = false;
+        const int pairs_to_scan = uiq ? std::max(icon_count, 1) : 1;
+        const std::size_t pair_count = std::min<std::size_t>(pairs_to_scan, parser.sbm_headers.size() / 2);
+        for (std::size_t i = 0; i < pair_count; i++) {
+            const vec2 size = parser.sbm_headers[i * 2].size_pixels;
+            if (parser.sbm_headers[i * 2 + 1].size_pixels != size) {
+                continue;
+            }
+            const vec2 best = parser.sbm_headers[bitmap_index].size_pixels;
+            if (!has_mask || static_cast<std::int64_t>(size.x) * size.y > static_cast<std::int64_t>(best.x) * best.y) {
+                bitmap_index = i * 2;
+                has_mask = true;
+            }
+        }
+
+        auto icon = allocate_icon(parser.sbm_headers[bitmap_index].size_pixels);
         if (!icon) return std::nullopt;
         common::wo_buf_stream output(icon->pixels.data(), icon->pixels.size());
-        if (!epoc::convert_to_rgba8888(fbs, parser, 0, output)) return std::nullopt;
+        if (!epoc::convert_to_rgba8888(fbs, parser, bitmap_index, output)) return std::nullopt;
 
-        if (parser.sbm_headers.size() > 1 && parser.sbm_headers[1].size_pixels == icon->size) {
+        if (has_mask) {
             std::vector<std::uint8_t> mask(icon->pixels.size());
             common::wo_buf_stream mask_output(mask.data(), mask.size());
-            if (epoc::convert_to_rgba8888(fbs, parser, 1, mask_output, true)) {
-                const auto &header = parser.sbm_headers[1];
-                const auto composition = version >= epocver::epoc10
-                    ? epoc::icon_mask_composition::alf_canvas : epoc::icon_mask_composition::avkon;
+            if (epoc::convert_to_rgba8888(fbs, parser, bitmap_index + 1, mask_output, true)) {
+                const auto &header = parser.sbm_headers[bitmap_index + 1];
+                const auto composition = uiq ? epoc::icon_mask_composition::uiq
+                    : (version >= epocver::epoc95 ? epoc::icon_mask_composition::alf_canvas : epoc::icon_mask_composition::avkon);
                 epoc::apply_icon_mask_alpha(icon->pixels.data(), mask.data(), icon->size.x, icon->size.y,
                     epoc::get_display_mode_from_bpp(header.bit_per_pixels, header.color), composition);
             }
@@ -60,15 +81,15 @@ namespace eka2l1 {
     }
 
     static std::optional<app_icon_image> decode_mif_app_icon(io_system *io, const apa_app_registry &registry,
-        const std::string &cache_dir) {
-        auto file = io->open_file(registry.icon_file_path, READ_MODE | BIN_MODE);
+        const host_path &cache_dir) {
+        auto file = io->open_file(eka2l1::guest_path{registry.icon_file_path}, READ_MODE | BIN_MODE);
         if (!file) return std::nullopt;
-        const std::string cached_path = cache_dir.empty() ? std::string()
+        const host_path cached_path = cache_dir.empty() ? host_path()
             : add_path(cache_dir, fmt::format("debinarized_{:08X}.svg", registry.mandatory_info.uid));
         std::unique_ptr<lunasvg::Document> document;
         if (!cached_path.empty() && common::exists(cached_path)
-            && common::get_last_modifiy_since_ad(common::utf8_to_ucs2(cached_path)) >= file->last_modify_since_0ad()) {
-            document = lunasvg::Document::loadFromFile(cached_path);
+            && common::get_last_modifiy_since_ad(cached_path) >= file->last_modify_since_0ad()) {
+            document = lunasvg::Document::loadFromFile(cached_path.utf8());
         }
         if (!document) {
             ro_file_stream stream(file.get());
@@ -110,11 +131,11 @@ namespace eka2l1 {
         return icon;
     }
 
-    std::optional<app_icon_image> applist_server::get_host_icon(apa_app_registry &registry, const std::string &cache_root) {
+    std::optional<app_icon_image> applist_server::get_host_icon(apa_app_registry &registry, const host_path &cache_root) {
         auto *io = sys->get_io_system();
-        const auto extension = common::lowercase_ucs2_string(path_extension(registry.icon_file_path));
+        const auto extension = registry.icon_file_path.extension().lookup_key();
         if (extension == u".mif") {
-            std::string cache_dir = cache_root;
+            host_path cache_dir = cache_root;
             if (!cache_dir.empty()) {
                 if (auto *device = sys->get_device_manager()->get_current()) {
                     cache_dir = add_path(cache_dir, common::lowercase_string(device->firmware_code));
@@ -122,10 +143,11 @@ namespace eka2l1 {
             }
             if (auto icon = decode_mif_app_icon(io, registry, cache_dir)) return icon;
         } else if (extension == u".mbm") {
-            auto file = io->open_file(registry.icon_file_path, READ_MODE | BIN_MODE);
+            auto file = io->open_file(eka2l1::guest_path{registry.icon_file_path}, READ_MODE | BIN_MODE);
             if (file) {
                 ro_file_stream stream(file.get());
-                if (auto icon = decode_mbm_app_icon(fbsserv, stream, sys->get_symbian_version_use())) return icon;
+                if (auto icon = decode_mbm_app_icon(fbsserv, stream, sys->get_symbian_version_use(),
+                        sys->is_uiq_3_device_active(), registry.icon_count)) return icon;
             }
         }
 

@@ -39,7 +39,7 @@ namespace eka2l1::epoc {
 
         // Ctrl editing commands use C0 codes while preserving physical scans.
         // The ASCII profile supplies standard A-Z scan codes.
-        std::uint32_t key_code_for_scan(std::uint32_t scan) const {
+        std::uint32_t key_code(std::uint32_t scan) const {
             auto code = static_cast<std::uint32_t>(map_scancode_to_keycode(static_cast<std_scan_code>(scan)));
             if (code >= 'A' && code <= 'Z') {
                 if ((modifiers_ & event_modifier_ctrl) && !(modifiers_ & event_modifier_alt))
@@ -76,7 +76,7 @@ namespace eka2l1::epoc {
 
             event key = raw;
             key.type = event_code::key;
-            key.key_evt_.code = key_code_for_scan(scan);
+            key.key_evt_.code = key_code(scan);
             if (is_repeatable(scan)) {
                 key.key_evt_.modifiers |= event_modifier_repeatable;
             }

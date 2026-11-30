@@ -60,6 +60,14 @@ namespace eka2l1::epoc::socket {
         std::uint32_t network_id = 0;
     };
 
+    struct interface_notification {
+        connection_info info;
+        std::uint32_t state;
+    };
+
+    using interface_observer = std::function<void(const interface_notification &)>;
+    using interface_observers = std::vector<std::weak_ptr<interface_observer>>;
+
     struct connection_control_description {
         std::uint32_t option;
         std::uint32_t descriptor;
@@ -83,6 +91,8 @@ namespace eka2l1::epoc::socket {
         std::map<const void *, std::function<void(std::int32_t)>> observers;
         std::weak_ptr<connection_events> events;
 
+        std::weak_ptr<interface_observers> interface_observers_;
+
         ~connection_state();
         void advance(std::int32_t new_stage);
     };
@@ -102,9 +112,11 @@ namespace eka2l1::epoc::socket {
         std::uint64_t next_reference_ = 0;
         std::uint32_t next_monitor_id_ = 1;
         std::shared_ptr<connection_events> events_ = std::make_shared<connection_events>();
+        std::shared_ptr<interface_observers> interface_observers_ = std::make_shared<interface_observers>();
 
     public:
         std::shared_ptr<connection_state> create();
+        void observe_interfaces(const std::shared_ptr<interface_observer> &observer);
         std::shared_ptr<connection_state> find(const connection_info &info);
         std::vector<connection_info> enumerate();
         std::vector<std::uint32_t> monitor_snapshot() const;
