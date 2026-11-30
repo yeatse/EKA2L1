@@ -20,6 +20,7 @@
 #include <common/path_types.h>
 #include <common/arghandler.h>
 #include <common/cvt.h>
+#include <common/fileutils.h>
 #include <common/path.h>
 #include <common/platform.h>
 #include <common/pystr.h>
@@ -27,6 +28,7 @@
 #include <qt/mainwindow.h>
 #include <qt/state.h>
 #include <system/devices.h>
+#include <system/installation/archive.h>
 #include <system/installation/rpkg.h>
 
 #include <package/manager.h>
@@ -95,6 +97,8 @@ void register_command_line_options(eka2l1::common::arg_parser &parser) {
         device_set_option_handler);
     parser.add("--install, -i", "Install a SIS.", app_install_option_handler);
     parser.add("--installdevice", "Install a device from a ROM image and its RPKG: --installdevice <rom> <rpkg>", device_install_option_handler);
+    parser.add("--installarchive", "Install a device from an archive, such as Nokia flash files with their VPL: --installarchive <archive>",
+        device_archive_install_option_handler);
     parser.add("--remove, -r", "Remove an package.", package_remove_option_handler);
     parser.add("--fullscreen, -f", "Display the emulator in fullscreen.", fullscreen_option_handler);
     parser.add("--mount, -m", "Load a folder/zip as a Game Card ROM.", mount_card_option_handler);
@@ -171,6 +175,34 @@ bool device_install_option_handler(eka2l1::common::arg_parser *parser, void *use
 
     if (error != device_installation_none) {
         *err = "Device installation failed with error " + std::to_string(static_cast<int>(error));
+        return false;
+    }
+
+    dvcmngr->save_devices();
+    std::cout << "Installed device " << dvcmngr->lastest()->firmware_code << std::endl;
+    return true;
+}
+
+bool device_archive_install_option_handler(eka2l1::common::arg_parser *parser, void *userdata, std::string *err) {
+    const char *archive = parser->next_token();
+
+    if (!archive) {
+        *err = "Request to install a device from an archive, but path not given";
+        return false;
+    }
+
+    desktop::emulator *emu = reinterpret_cast<desktop::emulator *>(userdata);
+    device_manager *dvcmngr = emu->symsys->get_device_manager();
+
+    const eka2l1::host_path rom_resident_path(eka2l1::add_path(emu->conf.storage, "roms/"));
+    const eka2l1::host_path root_z_path(eka2l1::add_path(emu->conf.storage, "drives/z/"));
+    eka2l1::common::create_directories(rom_resident_path);
+
+    const device_installation_error error = loader::install_archive(dvcmngr, eka2l1::host_path::from_utf8(archive),
+        rom_resident_path, root_z_path, false, [](const std::size_t, const std::size_t) {}, []() { return false; });
+
+    if (error != device_installation_none) {
+        *err = "Device installation from archive failed with error " + std::to_string(static_cast<int>(error));
         return false;
     }
 
