@@ -34,8 +34,9 @@
 #include <dispatch/dispatcher.h>
 
 namespace gnuVG {
-	Context::Context()
-		: user_matrix(GNUVG_MATRIX_PATH_USER_TO_SURFACE)
+	Context::Context(std::shared_ptr<ObjectNamespace> share_namespace)
+		: shared_objects(share_namespace ? share_namespace : std::make_shared<ObjectNamespace>())
+		, user_matrix(GNUVG_MATRIX_PATH_USER_TO_SURFACE)
 		, conversion_matrix(GNUVG_MATRIX_PATH_USER_TO_SURFACE)
 		, stroke_width(1.0f)
 		, stroke_dash_phase_reset(false)
@@ -43,8 +44,8 @@ namespace gnuVG {
 		, cap_style(VG_CAP_BUTT)
 		, join_style(VG_JOIN_MITER)
 		, current_framebuffer(&screen_buffer)
-		, idalloc(1)
 	{
+		shared_objects->contexts.push_back(this);
 		default_fill_paint = create<Paint>();
 		default_stroke_paint = create<Paint>();
 		fill_paint = default_fill_paint;
@@ -97,8 +98,19 @@ namespace gnuVG {
 		temp_state.driver = driver;
 		temp_state.shaderman = nullptr;
 
-		for (auto obj: objects) {
-			obj.second->free_resources(temp_state);
+		auto &share_contexts = shared_objects->contexts;
+		share_contexts.erase(std::remove(share_contexts.begin(), share_contexts.end(), this), share_contexts.end());
+
+		if (share_contexts.empty()) {
+			for (auto obj: shared_objects->objects) {
+				obj.second->free_resources(temp_state);
+			}
+		} else {
+			for (auto obj: shared_objects->objects) {
+				if (obj.second->context == this) {
+					obj.second->context = share_contexts.front();
+				}
+			}
 		}
 
 		for (auto obj: cleanup_lists) {
@@ -2027,7 +2039,9 @@ namespace gnuVG {
 			framebuffer_pool.push(framebuffer->framebuffer);
 		}
 
-		if (framebuffer->color_buffer) {
+		if (framebuffer->color_buffer_is_bitmap) {
+			cmd_builder_.destroy_bitmap(framebuffer->color_buffer);
+		} else if (framebuffer->color_buffer && !framebuffer->external_color_buffer) {
 			texture_pool.push(framebuffer->color_buffer);
 		}
 
@@ -2652,6 +2666,7 @@ namespace gnuVG {
 	}
 
 	void Context::dereference(const GraphicState &state, VGHandle handle) {
+		auto &objects = shared_objects->objects;
 		auto o = objects.find(handle);
 		if(o != objects.end()) {
 			if (o->second.use_count() == 1) {
@@ -2662,7 +2677,7 @@ namespace gnuVG {
 				cleanup_lists.push_back(o->second);
 			}
 			objects.erase(o);
-			idalloc.free_id(handle);
+			shared_objects->idalloc.free_id(handle);
 		} else {
 			set_error(VG_BAD_HANDLE_ERROR);
 		}
@@ -2671,10 +2686,13 @@ namespace gnuVG {
 	std::shared_ptr<Object> Context::get_by_handle(VGHandle handle) {
 		std::shared_ptr<Object> retval;
 
+		auto &objects = shared_objects->objects;
 		auto o = objects.find(handle);
-		if(o != objects.end())
+		if(o != objects.end()) {
 			retval = (*o).second;
-		else
+			// Shared objects render through whichever context is using them.
+			retval->context = this;
+		} else
 			set_error(VG_BAD_HANDLE_ERROR);
 
 		return retval;
@@ -2702,6 +2720,23 @@ namespace eka2l1::dispatch {
 			return VG_NO_CONTEXT_ERROR;
 		}
 		return ctx->get_error();
+	}
+
+	BRIDGE_FUNC_LIBRARY(VGHandle, vg_create_egl_image_target_khr_emu, address image) {
+		gnuVG::Context *ctx = get_active_context(sys);
+		if (!ctx) {
+			return VG_INVALID_HANDLE;
+		}
+
+		std::shared_ptr<egl_image> source = sys->get_dispatcher()->get_egl_controller().get_image(image);
+		if (!source || !source->bitmap_) {
+			ctx->set_error(VG_ILLEGAL_ARGUMENT_ERROR);
+			return VG_INVALID_HANDLE;
+		}
+
+		auto target = ctx->create<gnuVG::Image>(source->bitmap_, VG_sARGB_8888_PRE, source->size_.x, source->size_.y,
+			std::static_pointer_cast<void>(source));
+		return target->get_handle();
 	}
 
 	BRIDGE_FUNC_LIBRARY(void, vg_finish_emu) {

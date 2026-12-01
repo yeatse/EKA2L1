@@ -34,6 +34,7 @@ namespace gnuVG {
 
 		Context::FrameBuffer *framebuffer;
 		Context::FrameBufferSubsetInfo subset_info;
+		std::shared_ptr<void> external_owner;
 		
 		eka2l1::common::roundabout child_list;
 		eka2l1::common::double_linked_queue_element child_link;
@@ -55,7 +56,15 @@ namespace gnuVG {
 
 		Image(Context *ctx, Image *parent, int subx, int suby, int width, int height);
 
+		// An EGLImage sibling: samples the owner's buffer and keeps the owner alive.
+		Image(Context *ctx, eka2l1::drivers::handle color_buffer, VGImageFormat format, VGint width, VGint height,
+			std::shared_ptr<void> owner);
+
 		virtual ~Image();
+
+		// Moves the pixels into a driver bitmap that the image renders to from then on, so an EGL pbuffer
+		// can draw to it directly. Returns the bitmap, or 0 when the image cannot be shared.
+		eka2l1::drivers::handle share_as_bitmap(const GraphicState &state, std::uint32_t depth_bits);
 
 		/* OpenVG equivalent API - image manipulation */
 		void vgClearImage(const GraphicState &state, VGint x, VGint y, VGint width, VGint height);

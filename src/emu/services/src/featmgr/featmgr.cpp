@@ -150,17 +150,66 @@ namespace eka2l1 {
         return true;
     }
 
-    bool featmgr_server::is_feature_supported(system *sys, const epoc::uid feature_id) {
-        if (!config_loaded) {
-            if (!load_featmgr_configs(sys->get_io_system())) {
-                LOG_ERROR(SERVICE_FEATMGR, "Error loading feature manager server config!");
+    void featmgr_server::load_feature_data_files(io_system *io) {
+        // Feature Manager server data (S60 3.2+): "feat" header, then (uid, flags, data) entries and uid ranges.
+        static constexpr std::uint32_t FEATURE_FILE_TYPE = 0x74616566;
+        static constexpr std::uint32_t FEATURE_FLAG_SUPPORTED = 1 << 0;
+        static constexpr std::uint32_t FEATURE_FLAG_UNINITIALIZED = 1 << 4;
+
+        auto dir = io->open_dir(eka2l1::guest_path{u"Z:\\private\\10205054\\feature*"}, {}, io_attrib_include_file);
+        if (!dir) {
+            return;
+        }
+
+        while (std::optional<entry_info> info = dir->get_next_entry()) {
+            symfile data_file = io->open_file(info->full_path, READ_MODE | BIN_MODE);
+            if (!data_file) {
+                continue;
             }
 
-            do_feature_scanning(sys);
-            std::sort(enable_features.begin(), enable_features.end());
+            std::uint32_t header[4] = {};
+            if ((data_file->read_file(header, sizeof(header), 1) != sizeof(header)) || (header[0] != FEATURE_FILE_TYPE)) {
+                continue;
+            }
 
-            config_loaded = true;
+            for (std::uint32_t i = 0; i < header[2]; i++) {
+                std::uint32_t entry[3] = {};
+                if (data_file->read_file(entry, sizeof(entry), 1) != sizeof(entry)) {
+                    break;
+                }
+                if ((entry[1] & (FEATURE_FLAG_SUPPORTED | FEATURE_FLAG_UNINITIALIZED)) == FEATURE_FLAG_SUPPORTED) {
+                    enable_features.push_back(entry[0]);
+                }
+            }
+
+            for (std::uint32_t i = 0; i < header[3]; i++) {
+                featmgr_config_range range;
+                if (data_file->read_file(&range, sizeof(range), 1) != sizeof(range)) {
+                    break;
+                }
+                enable_feature_ranges.push_back(range);
+            }
         }
+    }
+
+    void featmgr_server::load_features(system *sys) {
+        if (config_loaded) {
+            return;
+        }
+
+        if (!load_featmgr_configs(sys->get_io_system())) {
+            LOG_ERROR(SERVICE_FEATMGR, "Error loading feature manager server config!");
+        }
+
+        load_feature_data_files(sys->get_io_system());
+        do_feature_scanning(sys);
+        std::sort(enable_features.begin(), enable_features.end());
+
+        config_loaded = true;
+    }
+
+    bool featmgr_server::is_feature_supported(system *sys, const epoc::uid feature_id) {
+        load_features(sys);
 
         if (std::binary_search(enable_features.begin(), enable_features.end(), feature_id)) {
             return true;
@@ -176,18 +225,7 @@ namespace eka2l1 {
     }
 
     void featmgr_server::feature_supported(service::ipc_context &ctx) {
-        if (!config_loaded) {
-            bool succ = load_featmgr_configs(ctx.sys->get_io_system());
-
-            if (!succ) {
-                LOG_ERROR(SERVICE_FEATMGR, "Error loading feature manager server config!");
-            }
-
-            do_feature_scanning(ctx.sys);
-            std::sort(enable_features.begin(), enable_features.end());
-
-            config_loaded = true;
-        }
+        load_features(ctx.sys);
 
         epoc::uid feature_id = 0;
 

@@ -490,6 +490,17 @@ namespace eka2l1::epoc::socket {
             ? epoc::error_none : epoc::error_argument);
     }
 
+    void socket_connection_proxy::stop(service::ipc_context *ctx) {
+        const auto state = observed_state_.lock();
+        if (!state || !state->active) {
+            ctx->complete(epoc::error_not_ready);
+            return;
+        }
+        state->advance(conn_progress_link_layer_closed);
+        state->advance(conn_progress_connection_closed);
+        ctx->complete(epoc::error_none);
+    }
+
     void socket_connection_proxy::dispatch(service::ipc_context *ctx) {
         if (parent_->is_oldarch()) {
             switch (ctx->msg->function) {
@@ -531,6 +542,48 @@ namespace eka2l1::epoc::socket {
 
                 case socket_reform_cn_control:
                     control(ctx);
+                    break;
+
+                case socket_reform_cn_stop:
+                    stop(ctx);
+                    break;
+
+                case socket_reform_cn_attach:
+                    attach(ctx);
+                    break;
+
+                case socket_reform_cn_progress:
+                    ctx->complete(ctx->write_data_to_descriptor_argument(0, progress_) ? epoc::error_none : epoc::error_argument);
+                    break;
+
+                case socket_reform_cn_progress_notification:
+                    progress_notify(ctx);
+                    break;
+
+                case socket_reform_cn_cancel_progress_notification:
+                    cancel_progress();
+                    ctx->complete(epoc::error_none);
+                    break;
+
+                case socket_reform_cn_last_progress_error:
+                    ctx->complete(ctx->write_data_to_descriptor_argument(0, conn_progress{}) ? epoc::error_none : epoc::error_argument);
+                    break;
+
+                case socket_reform_cn_enumerate_connections:
+                    enumerate(ctx);
+                    break;
+
+                case socket_reform_cn_get_connection_info:
+                    get_info(ctx);
+                    break;
+
+                case socket_reform_cn_all_interface_notification:
+                    request_interface_notification(ctx);
+                    break;
+
+                case socket_reform_cn_cancel_all_interface_notification:
+                    cancel_interface_notification();
+                    ctx->complete(epoc::error_none);
                     break;
 
                 default:
@@ -579,17 +632,9 @@ namespace eka2l1::epoc::socket {
                     attach(ctx);
                     break;
 
-                case socket_cn_stop: {
-                    const auto state = observed_state_.lock();
-                    if (!state || !state->active) {
-                        ctx->complete(epoc::error_not_ready);
-                        break;
-                    }
-                    state->advance(conn_progress_link_layer_closed);
-                    state->advance(conn_progress_connection_closed);
-                    ctx->complete(epoc::error_none);
+                case socket_cn_stop:
+                    stop(ctx);
                     break;
-                }
 
                 case socket_cn_progress:
                     ctx->complete(ctx->write_data_to_descriptor_argument(0, progress_) ? epoc::error_none : epoc::error_argument);

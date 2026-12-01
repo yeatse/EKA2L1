@@ -31,6 +31,8 @@
 #include <common/container.h>
 
 #include <kernel/common.h>
+#include <utils/err.h>
+#include <utils/reqsts.h>
 
 #include <cstdint>
 #include <functional>
@@ -39,6 +41,8 @@
 #include <stack>
 
 namespace eka2l1 {
+    class kernel_system;
+
     namespace epoc {
         struct screen;
         struct canvas_base;
@@ -66,6 +70,7 @@ namespace eka2l1::dispatch {
         EGL_MAJOR_VERSION_EMU = 1,
         EGL_MINOR_VERSION_EMU = 4,
         EGL_SUCCESS = 0x3000,
+        EGL_BAD_ACCESS_EMU = 0x3002,
         EGL_BAD_ALLOC_EMU = 0x3003,
         EGL_BAD_ATTRIBUTE_EMU = 0x3004,
         EGL_BAD_CONFIG = 0x3005,
@@ -75,6 +80,7 @@ namespace eka2l1::dispatch {
         EGL_BAD_NATIVE_PIXMAP_EMU = 0x300A,
         EGL_BAD_NATIVE_WINDOW_EMU = 0x300B,
         EGL_BAD_PARAMETER_EMU = 0x300C,
+        EGL_BAD_ENDPOINT_NOK_EMU = 0x30D4,
         EGL_BAD_SURFACE_EMU = 0x300D,
         EGL_BUFFER_SIZE_EMU = 0x3020,
         EGL_ALPHA_SIZE_EMU = 0x3021,
@@ -119,6 +125,7 @@ namespace eka2l1::dispatch {
         EGL_DRAW_EMU = 0x3059,
         EGL_READ_EMU = 0x305A,
         EGL_NO_TEXTURE_EMU = 0x305C,
+        EGL_OPENVG_IMAGE_EMU = 0x3096,
         EGL_TEXTURE_RGB_EMU = 0x305D,
         EGL_TEXTURE_RGBA_EMU = 0x305E,
         EGL_TEXTURE_2D_EMU = 0x305F,
@@ -512,6 +519,10 @@ namespace eka2l1::dispatch {
     static constexpr const char *EGL_STATIC_STRING_VERSION = "1.4";
     static constexpr const char *EGL_STATIC_STRING_EXTENSION = "EGL_KHR_create_context EGL_NOK_resource_profiling2";
     static constexpr const char *EGL_STATIC_STRING_CLIENT_APIS = "OpenGL_ES OpenVG";
+    static constexpr std::uint32_t EGL_TSURFACEID_NOK_EMU = 0x30D3;
+    static constexpr std::uint32_t EGL_ENDPOINT_TYPE_CONSUMER_NOK_EMU = 0x30D5;
+    static constexpr std::int32_t EGL_ENDPOINT_READY_NOK_EMU = 0x30D6;
+    static constexpr std::int32_t EGL_DELAY_NOK_EMU = 0x30D7;
     static constexpr std::uint32_t EGL_PROF_QUERY_GLOBAL_BIT_NOK_EMU = 0x0001;
     static constexpr std::uint32_t EGL_PROF_QUERY_MEMORY_USAGE_BIT_NOK_EMU = 0x0002;
     static constexpr std::int32_t EGL_PROF_TOTAL_MEMORY_NOK_EMU = 0x3070;
@@ -581,14 +592,18 @@ namespace eka2l1::dispatch {
         float current_scale_;
         egl_context *bounded_context_;
         bool is_pbuffer_ = false;
+        address standalone_window_ = 0;
         std::uint32_t texture_format_ = EGL_NO_TEXTURE_EMU;
         std::shared_ptr<std::function<void()>> pixmap_readback_;
         std::function<void()> pixmap_upload_;
+        // Client buffer whose storage handle_ belongs to; the surface keeps it alive but never frees handle_.
+        std::shared_ptr<void> client_buffer_;
 
         explicit egl_surface(epoc::canvas_base *backed_window, epoc::screen *screen, eka2l1::vec2 dim,
             drivers::handle h, egl_config config);
         ~egl_surface();
 
+        void release_bitmap(drivers::graphics_command_builder &builder);
         void scale_and_bind(egl_context *context, drivers::graphics_driver *drv);
         void scale(egl_context *context, drivers::graphics_driver *drv);
         void on_window_size_changed(epoc::canvas_interface *obj) override;
@@ -625,6 +640,24 @@ namespace eka2l1::dispatch {
         virtual void on_being_set_current() {}
     };
 
+    // An EGLImage taken from an endpoint: a snapshot of the source surface, bottom-up like
+    // every EGL surface and VGImage.
+    struct egl_image {
+        drivers::graphics_driver *driver_ = nullptr;
+        drivers::handle bitmap_ = 0;
+        eka2l1::vec2 size_;
+
+        ~egl_image();
+    };
+
+    struct egl_endpoint {
+        std::shared_ptr<epoc::window_surface> surface_;
+        std::uint64_t acquired_revision_ = 0;
+        std::int32_t delay_ = 0;
+        bool streaming_ = false;
+        epoc::notify_info notify_;
+    };
+
     using egl_context_instance = std::unique_ptr<egl_context>;
     using egl_surface_instance = std::unique_ptr<egl_surface>;
     struct egl_controller {
@@ -635,6 +668,11 @@ namespace eka2l1::dispatch {
         std::map<kernel::uid, egl_context *> active_context_;
         std::map<kernel::uid, std::uint32_t> error_map_;
         std::map<kernel::uid, std::uint32_t> egl_error_map_;
+
+        std::map<std::uint32_t, std::unique_ptr<egl_endpoint>> endpoints_;
+        std::map<std::uint32_t, std::shared_ptr<egl_image>> images_;
+        std::uint32_t next_endpoint_handle_ = 1;
+        std::uint32_t next_image_handle_ = 1;
 
         gles1_shaderman es1_shaderman_;
         gnuVG::ShaderMan vg_shaderman_;
@@ -661,6 +699,15 @@ namespace eka2l1::dispatch {
         void remove_managed_surface_from_management(const egl_surface *surface);
 
         egl_surface *get_managed_surface(const std::uint32_t managed_handle);
+
+        std::uint32_t add_endpoint(std::unique_ptr<egl_endpoint> endpoint);
+        egl_endpoint *get_endpoint(const std::uint32_t handle);
+        void remove_endpoint(const std::uint32_t handle);
+        void notify_endpoints(const epoc::window_surface *surface, kernel_system *kern);
+
+        std::uint32_t add_image(std::shared_ptr<egl_image> image);
+        std::shared_ptr<egl_image> get_image(const std::uint32_t handle);
+        bool remove_image(const std::uint32_t handle);
 
         bool make_current(kernel::uid thread_id, const egl_context_handle handle);
         void clear_current(kernel::uid thread_id);

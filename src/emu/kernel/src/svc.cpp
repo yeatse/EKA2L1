@@ -3187,6 +3187,10 @@ namespace eka2l1::epoc {
             name_str = "";
         }
 
+        if (!name_str.empty() && kern->get_by_name_and_type<kernel::msg_queue>(name_str, kernel::object_type::msg_queue, true)) {
+            return epoc::error_already_exists;
+        }
+
         auto queue_ptr = kern->create_and_add<kernel::msg_queue>(static_cast<kernel::owner_type>(owner), name_str, length, size).first;
         if (queue_ptr == kernel::INVALID_HANDLE) {
             return epoc::error_no_memory;

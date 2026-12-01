@@ -1375,6 +1375,11 @@ namespace eka2l1::epoc {
             event_ready_cancel(ctx, cmd);
             break;
 
+        case ws_cl_op_graphic_message_cancel:
+            graphic_message_listener.complete(epoc::error_cancel);
+            ctx.complete(epoc::error_none);
+            break;
+
         case ws_cl_op_get_modifier_state:
             ctx.complete(get_ws().key_shipper.translator_.modifiers());
             break;
@@ -1396,6 +1401,9 @@ namespace eka2l1::epoc {
         case ws_cl_op_clear_hot_keys:
         case ws_cl_op_set_double_click:
         case ws_cl_op_set_default_fading_params:
+        // Composition holds surfaces by reference, so the registration needs no bookkeeping.
+        case ws_cl_op_register_surface:
+        case ws_cl_op_unregister_surface:
             ctx.complete(epoc::error_none);
             break;
 
@@ -2655,6 +2663,12 @@ namespace eka2l1 {
             case ws_cl_op_event_ready:
                 clients[ctx.msg->msg_session->unique_id()]->get_ready(ctx, nullptr, epoc::event_listener_type_event);
                 break;
+
+            case ws_cl_op_graphics_message_ready: {
+                epoc::notify_info info(ctx.msg->request_sts, ctx.msg->own_thr);
+                clients[ctx.msg->msg_session->unique_id()]->set_graphic_message_listener(info);
+                break;
+            }
 
             default: {
                 LOG_TRACE(SERVICE_WINDOW, "Unhandle async code: {}", ctx.msg->function & ~ws_mess_async_service);

@@ -58,6 +58,8 @@ namespace eka2l1 {
 
         // Load the feature manager config files.
         bool load_featmgr_configs(io_system *io);
+        void load_feature_data_files(io_system *io);
+        void load_features(system *sys);
         void feature_supported(service::ipc_context &ctx);
 
         void do_feature_scanning(system *sys);

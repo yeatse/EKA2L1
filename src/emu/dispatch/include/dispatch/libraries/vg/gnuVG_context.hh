@@ -52,6 +52,10 @@ namespace gnuVG {
 			VGImageFormat format;
 
 			int ref_count = 1;
+			// The color buffer belongs to someone else (an EGLImage) and never enters the pools.
+			bool external_color_buffer = false;
+			// The color buffer is a driver bitmap shared with an EGL pbuffer; it is destroyed, not pooled.
+			bool color_buffer_is_bitmap = false;
 		};
 
 		struct FrameBufferSubsetInfo {
@@ -92,8 +96,15 @@ namespace gnuVG {
 			GNUVG_SIMPLE_PIPELINE
 		};
 
+		// Handle table shared by every context created with the same share context.
+		struct ObjectNamespace {
+			std::map<VGHandle, std::shared_ptr<Object>> objects;
+			IDAllocator<VGHandle> idalloc{1};
+			std::vector<Context *> contexts;
+		};
+
 	protected:
-		std::map<VGHandle, std::shared_ptr<Object>> objects;
+		std::shared_ptr<ObjectNamespace> shared_objects;
 		std::vector<std::shared_ptr<Object>> cleanup_lists;
 
 		gnuVGPipeline active_pipeline;
@@ -184,7 +195,6 @@ namespace gnuVG {
 	protected: /* OpenGL specifics */
 		/* Internal OpenGL state */
 		Shader *active_shader;
-		IDAllocator<VGHandle> idalloc;
 
 		FrameBuffer* current_framebuffer = nullptr;
 		std::stack<FrameBuffer*> framebuffer_storage;
@@ -198,8 +208,12 @@ namespace gnuVG {
 		void sync_blend_mode();
 
 	public:
-		Context();
+		explicit Context(std::shared_ptr<ObjectNamespace> share_namespace = nullptr);
 		~Context();
+
+		std::shared_ptr<ObjectNamespace> object_namespace() const {
+			return shared_objects;
+		}
 
 		eka2l1::dispatch::egl_context_type context_type() const override {
 			return eka2l1::dispatch::EGL_VG_CONTEXT;
@@ -365,9 +379,9 @@ namespace gnuVG {
 		template<class T, class ... Args>
 		std::shared_ptr<T> create(Args && ... args) {
 			std::shared_ptr<T> ptr = std::make_shared<T>(this, args...);
-			VGHandle id = idalloc.get_id();
+			VGHandle id = shared_objects->idalloc.get_id();
 
-			objects[ptr->allocate_and_mark_properly_created(id)] = ptr;
+			shared_objects->objects[ptr->allocate_and_mark_properly_created(id)] = ptr;
 			return ptr;
 		}
 
