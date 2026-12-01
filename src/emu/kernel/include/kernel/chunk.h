@@ -80,6 +80,8 @@ namespace eka2l1 {
             // The reversed region that the chunk can commit to
             mem::mem_model_chunk *mmc_impl_ = nullptr;
             std::unique_ptr<mem::mem_model_chunk> mmc_impl_unq_;
+            // Address space that owns mmc_impl_ when mmc_impl_unq_ does not.
+            mem::mem_model_process *mmc_space_ = nullptr;
 
             memory_system *mem;
 
@@ -125,6 +127,9 @@ namespace eka2l1 {
 			 * \returns false if failed to decommit.
 			*/
             bool decommit(uint32_t offset, size_t size);
+
+            // The space is going away; this object can outlive it through other handles.
+            void release_memory_model(mem::mem_model_process *space);
 
             /*! \brief Destroy the chunk */
             int destroy() override;

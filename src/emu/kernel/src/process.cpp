@@ -459,6 +459,8 @@ namespace eka2l1::kernel {
             info->parent_seg->detach(this, true);
         }
 
+        if (mm_impl_)
+            kern->release_chunks_in_space(mm_impl_.get());
         mm_impl_.reset();
         bss_man_.reset();
 

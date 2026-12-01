@@ -119,6 +119,7 @@ namespace eka2l1 {
                 && (mem->get_model_type() == mem::mem_model_type::multiple);
             if (own_process && own_process->get_mem_model() && !independent_global) {
                 mmp = own_process->get_mem_model();
+                mmc_space_ = mmp;
                 err = mmp->create_chunk(mmc_impl_, create_info);
 
                 if (err != mem::MEM_MODEL_CHUNK_ERR_OK) {
@@ -184,6 +185,13 @@ namespace eka2l1 {
         void chunk::open_to(process *own) {
             if (own && mmc_impl_ && own->get_mem_model())
                 own->get_mem_model()->attach_chunk(mmc_impl_);
+        }
+
+        void chunk::release_memory_model(mem::mem_model_process *space) {
+            if (!mmc_impl_unq_ && (mmc_space_ == space)) {
+                mmc_impl_ = nullptr;
+                mmc_space_ = nullptr;
+            }
         }
 
         ptr<uint8_t> chunk::base(process *pr) {

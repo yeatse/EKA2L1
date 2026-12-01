@@ -740,6 +740,11 @@ namespace eka2l1 {
         }
     }
 
+    void kernel_system::release_chunks_in_space(mem::mem_model_process *space) {
+        for (const auto &object : chunks_)
+            static_cast<kernel::chunk *>(object.get())->release_memory_model(space);
+    }
+
     void kernel_system::call_process_exit_callbacks(kernel::process *pr) {
         for (auto &process_exit_callback_func : process_exit_callback_funcs_) {
             if (process_exit_callback_func)

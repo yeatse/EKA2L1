@@ -179,6 +179,10 @@ namespace eka2l1 {
         struct rom;
     }
 
+    namespace mem {
+        struct mem_model_process;
+    }
+
     /**
      * @brief Callback invoked by the kernel when an IPC messages are bout to be sent.
      * 
@@ -428,6 +432,7 @@ namespace eka2l1 {
         void run_imb_range_callback(kernel::process *caller, address range_addr, const std::size_t range_size);
         void run_uid_of_process_change_callback(kernel::process *aff, kernel::process_uid_type type);
         void call_process_exit_callbacks(kernel::process *pr);
+        void release_chunks_in_space(mem::mem_model_process *space);
         bool handle_guomen_process_run(kernel::process *guomen_process);
 
         std::size_t register_ipc_send_callback(ipc_send_callback callback);
