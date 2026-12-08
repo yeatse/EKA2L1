@@ -215,6 +215,21 @@ namespace eka2l1::dispatch {
         return true;
     }
 
+    static std::uint32_t driver_blend_equation_to_gl_enum(const drivers::blend_equation eq) {
+        switch (eq) {
+        case drivers::blend_equation::sub:
+            return GL_FUNC_SUBTRACT_EMU;
+
+        case drivers::blend_equation::isub:
+            return GL_FUNC_REVERSE_SUBTRACT_EMU;
+
+        default:
+            break;
+        }
+
+        return GL_FUNC_ADD_EMU;
+    }
+
     static bool convert_gl_equation_to_driver_enum(const std::uint32_t value, drivers::blend_equation &eq) {
         switch (value) {
         case GL_FUNC_ADD_EMU:
@@ -1791,8 +1806,39 @@ namespace eka2l1::dispatch {
             break;
 
         case GL_BLEND_DST_EMU:
+        case GL_BLEND_DST_RGB_EMU:
             *params = static_cast<T>(driver_blend_factor_to_gl_enum(ctx->dest_blend_factor_rgb_));
             break;
+
+        case GL_BLEND_SRC_RGB_EMU:
+            *params = static_cast<T>(driver_blend_factor_to_gl_enum(ctx->source_blend_factor_rgb_));
+            break;
+
+        case GL_BLEND_DST_ALPHA_EMU:
+            *params = static_cast<T>(driver_blend_factor_to_gl_enum(ctx->dest_blend_factor_a_));
+            break;
+
+        case GL_BLEND_SRC_ALPHA_EMU:
+            *params = static_cast<T>(driver_blend_factor_to_gl_enum(ctx->source_blend_factor_a_));
+            break;
+
+        case GL_BLEND_EQUATION_RGB_EMU:
+            *params = static_cast<T>(driver_blend_equation_to_gl_enum(ctx->blend_equation_rgb_));
+            break;
+
+        case GL_BLEND_EQUATION_ALPHA_EMU:
+            *params = static_cast<T>(driver_blend_equation_to_gl_enum(ctx->blend_equation_a_));
+            break;
+
+        case GL_VIEWPORT_EMU: {
+            const eka2l1::vec2 size = (ctx->viewport_bl_.size == eka2l1::vec2(-1, -1) && ctx->draw_surface_)
+                ? ctx->draw_surface_->dimension_ : ctx->viewport_bl_.size;
+            params[0] = convert_query_value<T>(ctx->viewport_bl_.top.x);
+            params[1] = convert_query_value<T>(ctx->viewport_bl_.top.y);
+            params[2] = convert_query_value<T>(size.x);
+            params[3] = convert_query_value<T>(size.y);
+            break;
+        }
 
         case GL_BLEND_SRC_EMU:
             *params = static_cast<T>(driver_blend_factor_to_gl_enum(ctx->source_blend_factor_rgb_));

@@ -1605,6 +1605,10 @@ APPLY_PENDING_ROUTES:
             *params = static_cast<T>(ctx->texture_units_[ctx->active_texture_unit_]);
             break;
 
+        case GL_CURRENT_PROGRAM_EMU:
+            *params = static_cast<T>(ctx->using_program_ ? ctx->using_program_->client_handle() : 0);
+            break;
+
         default:
             return false;
         }
@@ -2961,6 +2965,97 @@ APPLY_PENDING_ROUTES:
         ctx->attrib_changed_ = true;
     }
     
+    template <typename T>
+    static void get_vertex_attrib_gles2(system *sys, std::uint32_t index, std::uint32_t pname, T *params) {
+        egl_context_es2 *ctx = get_es2_active_context(sys);
+        if (!ctx) {
+            return;
+        }
+
+        dispatcher *dp = sys->get_dispatcher();
+        dispatch::egl_controller &controller = dp->get_egl_controller();
+
+        if (index >= GLES2_EMU_MAX_VERTEX_ATTRIBS_COUNT) {
+            controller.push_error(ctx, GL_INVALID_VALUE);
+            return;
+        }
+
+        if (!params) {
+            return;
+        }
+
+        const gles2_vertex_attrib &attrib = ctx->attributes_[index];
+
+        switch (pname) {
+        case GL_VERTEX_ATTRIB_ARRAY_ENABLED_EMU:
+            *params = static_cast<T>((ctx->attributes_enabled_ & (1 << index)) ? 1 : 0);
+            break;
+
+        case GL_VERTEX_ATTRIB_ARRAY_SIZE_EMU:
+            *params = static_cast<T>(attrib.size_);
+            break;
+
+        case GL_VERTEX_ATTRIB_ARRAY_STRIDE_EMU:
+            *params = static_cast<T>(attrib.stride_);
+            break;
+
+        case GL_VERTEX_ATTRIB_ARRAY_TYPE_EMU:
+            *params = static_cast<T>(attrib.data_type_);
+            break;
+
+        case GL_VERTEX_ATTRIB_ARRAY_NORMALIZED_EMU:
+            *params = static_cast<T>(attrib.normalized_ ? 1 : 0);
+            break;
+
+        case GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING_EMU:
+            *params = static_cast<T>(attrib.buffer_obj_);
+            break;
+
+        case GL_CURRENT_VERTEX_ATTRIB_EMU:
+            for (std::size_t i = 0; i < 4; i++) {
+                params[i] = static_cast<T>(attrib.constant_data_[i]);
+            }
+            break;
+
+        default:
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            break;
+        }
+    }
+
+    BRIDGE_FUNC_LIBRARY(void, gl_get_vertex_attrib_iv_emu, std::uint32_t index, std::uint32_t pname, std::int32_t *params) {
+        get_vertex_attrib_gles2(sys, index, pname, params);
+    }
+
+    BRIDGE_FUNC_LIBRARY(void, gl_get_vertex_attrib_fv_emu, std::uint32_t index, std::uint32_t pname, float *params) {
+        get_vertex_attrib_gles2(sys, index, pname, params);
+    }
+
+    BRIDGE_FUNC_LIBRARY(void, gl_get_vertex_attrib_pointerv_emu, std::uint32_t index, std::uint32_t pname, std::uint32_t *pointer) {
+        egl_context_es2 *ctx = get_es2_active_context(sys);
+        if (!ctx) {
+            return;
+        }
+
+        dispatcher *dp = sys->get_dispatcher();
+        dispatch::egl_controller &controller = dp->get_egl_controller();
+
+        if (index >= GLES2_EMU_MAX_VERTEX_ATTRIBS_COUNT) {
+            controller.push_error(ctx, GL_INVALID_VALUE);
+            return;
+        }
+
+        if (pname != GL_VERTEX_ATTRIB_ARRAY_POINTER_EMU) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
+
+        // The guest pointer or buffer offset, as given to glVertexAttribPointer.
+        if (pointer) {
+            *pointer = ctx->attributes_[index].offset_;
+        }
+    }
+
     BRIDGE_FUNC_LIBRARY(void, gl_bind_attrib_location_emu, std::uint32_t program, std::uint32_t index, const char *name) {
         egl_context_es2 *ctx = get_es2_active_context(sys);
         if (!ctx) {
