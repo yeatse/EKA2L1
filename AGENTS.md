@@ -47,10 +47,22 @@ Read both client request construction and server completion/cancellation for slo
 numbers, types, ownership, and sync/async semantics. For suspected lifetime bugs,
 check guest pointer validity and stop/close/session teardown against queued callbacks.
 
-### Symbian patch DLL builds in UTM
+### Symbian patch DLL builds on raff
 
-Use `/Applications/UTM.app/Contents/MacOS/utmctl` with the `Windows XP` VM and
-checkout `C:\eka2l1`. When changing patch sources:
+Connect with `ssh root@raff.yeatse.com`. In the VPS shell, set
+`export XPCTL_DIR=/var/lib/windows-xp`, check `xpctl status`, and list the guest
+SDKs with `xpctl exec 'devices'`. Select the target SDK with
+`xpctl exec 'devices -setdefault @<SDK ID>'`. If the VM is stopped, start it with
+`systemctl start windows-xp-raff.service` and wait for `xpctl status` to respond.
+See `~/Developer/symbian/编译指南.md` for examples and service management.
+
+Run Windows commands with `xpctl exec`. Stage local files on raff before copying
+them into XP with `xpctl put`, and retrieve artifacts to raff with `xpctl get`
+before copying them back locally. Create destination directories first and use a
+fresh destination filename on raff for each `xpctl get`. Check for the guest
+checkout at `C:\eka2l1` before transferring sources.
+
+When changing patch sources:
 
 - Push all edited sources, including `src/patch/priv`; build `priv` first with the
   same SDK/platform. Rebuild every variant that shares the changed source.
@@ -59,11 +71,10 @@ checkout `C:\eka2l1`. When changing patch sources:
   `bldmake bldfiles`. Belle uses `sbs -b bld.inf -c armv5_urel_gcce4_4_1`.
 - S60 5th GCCE needs `C:\PROGRA~1\CSL Arm Toolchain\bin` on PATH. Belle needs its
   SDK's `EPOCROOT`, SBS tools, and CodeSourcery toolchain.
-- `utmctl exec` returns before the build finishes: clear any old result marker,
-  poll for completion, and inspect the build log before pulling the UREL DLL.
-- Validate with `~/Developer/symbian/symbian-dll-agent-kit/tools/verify_e32.py`
-  before replacing the checked-in DLL. Its ARMv5 CPU check does not apply to EKA1;
-  compare those headers with the existing binary instead.
+- Confirm the build completed successfully and inspect its output before
+  retrieving the UREL DLL.
+- Use the DLL built by the official SDK on raff and validate it through the
+  emulator regression suite, including the affected app path.
 
 ### TestFlight crash symbolication
 

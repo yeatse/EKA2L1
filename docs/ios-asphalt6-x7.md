@@ -154,7 +154,7 @@ crash。完整构建与旧 binary-patch 产物观察到的模拟器图形表现�
 
 最初调查时尚未有可用的 Nokia SDK 环境，因此 `16ee637` 以仓库原始
 `scdv_general.dll` 为基线，只修改确定的 code bytes 并重算 E32 header CRC。
-这条路径仍保留为历史和诊断工具，但不再生成当前交付 DLL。
+下面记录当时的基线和修改范围。
 
 历史基线信息：
 
@@ -162,30 +162,6 @@ crash。完整构建与旧 binary-patch 产物观察到的模拟器图形表现�
 - SHA-256：`6ead71eb0538bf519a4a088a2efa4ccec711ed53acc5dad42d105f1b4418b4ee`
 - code size：`0x6104`
 - exports：31
-
-### 生成历史二进制补丁
-
-工具链放在 `~/Developer/symbian` 时执行：
-
-```sh
-scripts/build_scdv_belle_patch.sh /tmp/scdv_general_belle.dll
-```
-
-脚本会：
-
-1. 从基线 Git blob 取原 DLL，并校验 SHA-256；浅克隆缺少该 blob 时可设置 `SCDV_BASE_DLL=/path/to/original.dll`。
-2. 用 `arm-none-eabi-gcc/ld/objcopy` 将 [`surface_stub.S`](../src/patch/scdv/surface_stub.S) 组装为 ARMv5 Thumb position-independent code。
-3. 使用 `elf2e32_next` 的 E32 compressor 解压原 image。
-4. 由 [`patch_scdv_e32.cpp`](../scripts/tools/patch_scdv_e32.cpp) 做带原字节断言的最小修改。
-5. 重新 DEFLATE、更新 UID checksum/header CRC，并用 `verify_e32.py` 校验 UID、CPU、signature、code offset 和 export table。
-
-macOS 工具位置可覆盖：
-
-```sh
-SYMBIAN_ROOT="$HOME/Developer/symbian" \
-SYMBIAN_DLL_KIT_ROOT="$HOME/Developer/symbian/symbian-dll-agent-kit" \
-scripts/build_scdv_belle_patch.sh /tmp/scdv_general_belle.dll
-```
 
 ### 二进制修改范围
 
@@ -198,31 +174,9 @@ scripts/build_scdv_belle_patch.sh /tmp/scdv_general_belle.dll
 | `0x247C` | `0x34` | 替换 `CFbsThirtyTwoBitsDrawDevice::GetInterface` dispatch |
 | `0x5010` | `0xA0` | 复用未执行的诊断字符串空间保存 `MSurfaceId` 实现、vtable 和 surface ID |
 
-`surface_stub.S` 的 `.org 0x2B94` 表示第二块代码相对 `GetInterface` 的距离。补丁器只写首尾两个有效区间，不会用 `.org` 中间的零填充覆盖原代码。
-
-生成后可进一步检查：
-
-```sh
-python3 ~/Developer/symbian/symbian-dll-agent-kit/tools/verify_e32.py \
-  /tmp/scdv_general_belle.dll --uid2 0x10003B19 --uid3 0xEE000002
-
-~/Developer/symbian/symbian-dll-agent-kit/.cache/elf2e32-build/elf2e32 \
-  --dump=he --e32input=/tmp/scdv_general_belle.dll
-```
-
-不同 host compiler 可能生成不同但等价的 DEFLATE bitstream；验收依据是解压后的 code、header/CRC、31 个 exports 和运行回归，不以压缩文件逐字节相同为前提。
-
-### macOS 工具链交叉校验
-
-macOS 工具链仍可用于独立的源码/ABI 交叉校验：
-
-```sh
-cd ~/Developer/symbian/symbian-dll-agent-kit
-./scripts/build-dll.sh projects/scdv.env
-```
-
-产物位于 `out/scdv_general/`。iOS bundle 当前部署的是 Nokia Belle SDK /
-GCCE 生成的完整源码构建。
+历史补丁只写入汇编 stub 首尾两个有效区间，保留中间的原始代码。当前
+`scdv_general.dll` 由 Nokia Belle SDK / GCCE 从源码构建，构建流程见
+[AGENTS.md](../AGENTS.md#symbian-patch-dll-builds-on-raff)，验收使用下方回归。
 
 ## 自动回归
 
