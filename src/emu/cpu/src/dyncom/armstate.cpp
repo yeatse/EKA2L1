@@ -186,6 +186,11 @@ void ARMul_State::RaiseException(const int type, const std::uint32_t data) {
     core->exception_handler(static_cast<eka2l1::arm::exception_type>(type), data);
 }
 
+void ARMul_State::CheckMisalignedBlock(std::uint32_t address) const {
+    if (core->exact_aborts())
+        core->abort_misaligned(address);
+}
+
 void ARMul_State::RaiseSystemCall(std::uint32_t val) {
     core->system_call_handler(val);
 }
@@ -198,6 +203,8 @@ std::uint8_t ARMul_State::ReadMemory8Slow(std::uint32_t address) const {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_read, address)) {
             result = core->read_8bit(address, &value);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -215,6 +222,8 @@ std::uint16_t ARMul_State::ReadMemory16Slow(std::uint32_t address) const {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_read, address)) {
             result = core->read_16bit(address, &value);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -235,6 +244,8 @@ std::uint32_t ARMul_State::ReadMemory32Slow(std::uint32_t address) const {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_read, address)) {
             result = core->read_32bit(address, &value);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -281,6 +292,8 @@ std::uint64_t ARMul_State::ReadMemory64Slow(std::uint32_t address) const {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_read, address)) {
             result = core->read_64bit(address, &value);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -300,6 +313,8 @@ void ARMul_State::WriteMemory8Slow(std::uint32_t address, std::uint8_t data) {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_write, address)) {
             result = core->write_8bit(address, &data);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -314,6 +329,8 @@ void ARMul_State::WriteMemory16Slow(std::uint32_t address, std::uint16_t data) {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_write, address)) {
             result = core->write_16bit(address, &data);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -328,6 +345,8 @@ void ARMul_State::WriteMemory32Slow(std::uint32_t address, std::uint32_t data) {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_write, address)) {
             result = core->write_32bit(address, &data);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {
@@ -342,6 +361,8 @@ void ARMul_State::WriteMemory64Slow(std::uint32_t address, std::uint64_t data) {
         if (core->exception_handler(eka2l1::arm::exception_type_access_violation_write, address)) {
             result = core->write_64bit(address, &data);
         }
+        if (core->abort.pending)
+            throw eka2l1::arm::core::memory_abort{};
     }
 
     if (!result) {

@@ -423,6 +423,7 @@ namespace eka2l1 {
 
         bool cpu_exception_handle_unpredictable(arm::core *core, const address occurred);
         bool cpu_handle_access_violation(arm::core *core, const address occurred, const bool read);
+        void cpu_deliver_abort(arm::core *core);
         void cpu_exception_thread_handle(arm::core *core);
 
     public:

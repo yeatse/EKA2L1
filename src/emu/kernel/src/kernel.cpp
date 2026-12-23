@@ -375,9 +375,61 @@ namespace eka2l1 {
                 setup_stub_io_mapping(occurred);
                 return true;
             }
+
+            return false;
+        }
+
+        static constexpr std::uint32_t EXCEPTION_MASK_FAULT = 0x10;
+
+        if (kernel::thread *thr = crr_thread(); thr->get_exception_handler() && (thr->get_exception_mask() & EXCEPTION_MASK_FAULT)) {
+            core->abort.pending = true;
+            core->abort.address = occurred;
+            core->abort.write = !read;
+            core->abort.misaligned = false;
         }
 
         return false;
+    }
+
+    // As in the kernel of EKA2: the thread starts again at the entry point of its process, which gives the
+    // registers on the stack to User::HandleException and then loads them.
+    void kernel_system::cpu_deliver_abort(arm::core *core) {
+        static constexpr std::uint32_t ENTRY_REASON_EXCEPTION = 4;
+        static constexpr std::uint32_t EXCEPTION_ALIGNMENT = 11;
+        static constexpr std::uint32_t EXCEPTION_PAGE_FAULT = 12;
+        static constexpr std::uint32_t DATA_ABORT = 1;
+        static constexpr std::uint32_t STATUS_ALIGNMENT = 1;
+        static constexpr std::uint32_t STATUS_TRANSLATION = 5;
+        static constexpr std::uint32_t STATUS_WRITE = 0x800;
+
+        const arm::core::memory_abort abort = core->abort;
+        core->abort.pending = false;
+
+        std::array<std::uint32_t, 21> frame = { abort.misaligned ? EXCEPTION_ALIGNMENT : EXCEPTION_PAGE_FAULT, DATA_ABORT, abort.address,
+            (abort.misaligned ? STATUS_ALIGNMENT : STATUS_TRANSLATION) | (abort.write ? STATUS_WRITE : 0), core->get_cpsr() };
+
+        for (std::size_t i = 0; i < 16; i++) {
+            frame[5 + i] = core->get_reg(i);
+        }
+
+        const address sp = core->get_sp() - static_cast<address>(sizeof(frame));
+
+        for (std::size_t i = 0; i < frame.size(); i++) {
+            auto *word = reinterpret_cast<std::uint32_t *>(crr_process()->get_ptr_on_addr_space(sp + static_cast<address>(i * 4)));
+
+            if (!word) {
+                LOG_ERROR(KERNEL, "Access violation at address 0x{:X} in thread {} without a stack", abort.address, crr_thread()->name());
+                cpu_exception_thread_handle(core);
+                return;
+            }
+
+            *word = frame[i];
+        }
+
+        core->set_sp(sp);
+        core->set_reg(4, ENTRY_REASON_EXCEPTION);
+        core->set_cpsr(core->get_cpsr() & ~0x20);
+        core->set_pc(crr_process()->get_entry_point_address());
     }
 
     bool kernel_system::cpu_exception_handler(arm::core *core, arm::exception_type exception_type, const std::uint32_t exception_data) {
@@ -386,6 +438,10 @@ namespace eka2l1 {
         case arm::exception_type_access_violation_write:
             if (cpu_handle_access_violation(core, exception_data, exception_type == arm::exception_type_access_violation_read)) {
                 return true;
+            }
+
+            if (core->abort.pending) {
+                return false;
             }
 
             LOG_ERROR(KERNEL, "Access violation {} address 0x{:X} in thread {}", (exception_type == arm::exception_type_access_violation_read) ? "reading" : "writing", exception_data, crr_thread()->name());
@@ -557,6 +613,10 @@ namespace eka2l1 {
 
         cpu_->exception_handler = [this](arm::exception_type exception_type, const std::uint32_t data) -> bool {
             return cpu_exception_handler(cpu_, exception_type, data);
+        };
+
+        cpu_->abort_handler = [this](arm::core *core) {
+            cpu_deliver_abort(core);
         };
 
         cpu_->is_read_only = [this](const std::uint32_t addr) -> bool {

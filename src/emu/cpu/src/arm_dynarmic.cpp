@@ -207,6 +207,10 @@ namespace eka2l1::arm {
             , parent(parent)
             , interpreted(0) {}
 
+        std::shared_ptr<dynarmic_core_cp15> shared_cp15() {
+            return cp15;
+        }
+
         dynarmic_core_cp15 *get_cp15() {
             return cp15.get();
         }
@@ -220,7 +224,10 @@ namespace eka2l1::arm {
          * @returns True if the handler fixed the violation and a re-read/re-write should be reissued.
          */
         bool raise_invalid_access_and_get_feedback(const Dynarmic::A32::VAddr addr, const bool is_read) {
-            return parent.exception_handler(is_read ? exception_type_access_violation_read : exception_type_access_violation_write, addr);
+            const bool again = parent.exception_handler(is_read ? exception_type_access_violation_read : exception_type_access_violation_write, addr);
+            if (parent.abort.pending)
+                parent.jit->HaltExecution(Dynarmic::HaltReason::MemoryAbort);
+            return again;
         }
 
         // Diagnostic mode: report accesses which ARM11 hardware may fault.
@@ -296,6 +303,12 @@ namespace eka2l1::arm {
 
         uint32_t MemoryRead32(Dynarmic::A32::VAddr addr) override {
             note(addr, 4, false);
+            if ((addr & 3) && parent.exact_aborts) {
+                // Which instruction it is shows after the block has stopped.
+                parent.abort = { true, false, true, addr };
+                parent.jit->HaltExecution(Dynarmic::HaltReason::MemoryAbort);
+                return 0;
+            }
             std::uint32_t ret = 0;
             if (handle_read_status(parent.read_32bit(addr, &ret), addr)) {
                 parent.read_32bit(addr, &ret);
@@ -446,8 +459,14 @@ namespace eka2l1::arm {
 
     std::unique_ptr<Dynarmic::A32::Jit> make_jit(std::unique_ptr<dynarmic_core_callback> &callback, Dynarmic::TLB<9> &tlb_obj,
         decltype(Dynarmic::A32::UserConfig::page_table) pages,
-        std::shared_ptr<dynarmic_core_cp15> cp15, Dynarmic::ExclusiveMonitor *monitor) {
+        std::shared_ptr<dynarmic_core_cp15> cp15, Dynarmic::ExclusiveMonitor *monitor, const bool exact_aborts = false) {
         Dynarmic::A32::UserConfig config;
+        if (exact_aborts) {
+            config.check_halt_on_memory_access = true;
+            config.detect_misaligned_access_via_page_table = 32;
+            // It would leave out writes of registers that a later instruction replaces.
+            config.optimizations &= ~Dynarmic::OptimizationFlag::GetSetElimination;
+        }
         callback->configure_blocks(config);
         config.callbacks = callback.get();
         config.coprocessors[15] = cp15;
@@ -480,6 +499,7 @@ namespace eka2l1::arm {
         std::shared_ptr<dynarmic_core_cp15> cp15 = std::make_shared<dynarmic_core_cp15>();
         cb = std::make_unique<dynarmic_core_callback>(*this, cp15);
 
+        monitor_ = monitor;
         auto monitor_bb = reinterpret_cast<dynarmic_exclusive_monitor *>(monitor);
 
 #if defined(__aarch64__) && defined(__APPLE__)
@@ -497,8 +517,77 @@ namespace eka2l1::arm {
         ticks_executed = 0;
         ticks_target = instruction_count;
 
+        if (exact_aborts_wanted && !exact_aborts)
+            make_exact();
         cb->select_blocks();
         jit->Run();
+        deliver_abort();
+    }
+
+    void dynarmic_core::want_exact_aborts() {
+        // Called while the translated code is running, which has to stop first.
+        exact_aborts_wanted = true;
+        if (!exact_aborts)
+            stop();
+    }
+
+    void dynarmic_core::make_exact() {
+        exact_aborts = true;
+        thread_context context;
+        save_context(context);
+        auto monitor_bb = reinterpret_cast<dynarmic_exclusive_monitor *>(monitor_);
+        jit.reset();
+        jit = make_jit(cb, tlb_obj, pages.get(), cb->shared_cp15(), &monitor_bb->monitor_, true);
+        load_context(context);
+    }
+
+    // The translated code writes the base register back before it accesses the
+    // memory, but ARMv6 restores it on an abort. Block transfers of core
+    // registers write it back last and need nothing.
+    static void undo_writeback(std::array<std::uint32_t, 16> &regs, const std::uint32_t inst, const bool carry) {
+        const bool before = inst & (1 << 24), up = inst & (1 << 23), w = inst & (1 << 21);
+        std::uint32_t offset = 0;
+        bool back = !before || w;
+
+        if ((inst & 0x0C000000) == 0x04000000) {
+            offset = inst & 0xFFF;
+            if (inst & (1 << 25)) {
+                const std::uint32_t value = regs[inst & 15], amount = (inst >> 7) & 31;
+                switch ((inst >> 5) & 3) {
+                case 0: offset = value << amount; break;
+                case 1: offset = amount ? value >> amount : 0; break;
+                case 2: offset = static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> (amount ? amount : 31)); break;
+                default: offset = amount ? (value >> amount) | (value << (32 - amount)) : (value >> 1) | (static_cast<std::uint32_t>(carry) << 31); break;
+                }
+            }
+        } else if ((inst & 0x0E000090) == 0x90 && (inst & 0x60)) {
+            offset = (inst & (1 << 22)) ? ((inst >> 4) & 0xF0) | (inst & 15) : regs[inst & 15];
+        } else if ((inst & 0x0E000000) == 0x0C000000) {
+            offset = (inst & 0xFF) * 4;
+            back = w;
+        } else {
+            back = false;
+        }
+        if (back)
+            regs[(inst >> 16) & 15] -= up ? offset : 0u - offset;
+    }
+
+    void dynarmic_core::deliver_abort() {
+        if (abort.pending) {
+            jit->ClearHalt(Dynarmic::HaltReason::MemoryAbort);
+
+            // ARMv6 loads single words from any address.
+            std::uint32_t inst = 0;
+            const bool thumb = get_cpsr() & 0x20;
+            if (!thumb && read_code(get_pc(), &inst))
+                undo_writeback(jit->Regs(), inst, get_cpsr() & (1 << 29));
+            if (abort.misaligned && (thumb || (inst & 0x0E000000) != 0x08000000)) {
+                abort.pending = false;
+                cb->InterpreterFallback(get_pc(), 1);
+                return;
+            }
+            abort_handler(this);
+        }
     }
 
     void dynarmic_core::stop() {
@@ -508,6 +597,7 @@ namespace eka2l1::arm {
     void dynarmic_core::step() {
         cb->select_blocks();
         jit->Step();
+        deliver_abort();
     }
 
     uint32_t dynarmic_core::get_reg(size_t idx) {

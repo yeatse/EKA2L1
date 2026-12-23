@@ -86,6 +86,13 @@ namespace eka2l1 {
 
             bool interpreter_callback_inited;
 
+            arm::exclusive_monitor *monitor_{ nullptr };
+            bool exact_aborts_wanted{ false };
+            bool exact_aborts{ false };
+
+            void make_exact();
+            void deliver_abort();
+
         public:
             explicit dynarmic_core(arm::exclusive_monitor *monitor);
             ~dynarmic_core() override;
@@ -94,6 +101,8 @@ namespace eka2l1 {
             void stop() override;
 
             void step() override;
+
+            void want_exact_aborts() override;
 
             uint32_t get_reg(size_t idx) override;
             uint32_t get_sp() override;

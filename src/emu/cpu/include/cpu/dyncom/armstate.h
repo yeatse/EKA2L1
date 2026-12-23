@@ -288,6 +288,8 @@ public:
     void WriteMemory32Slow(std::uint32_t address, std::uint32_t data);
     void WriteMemory64Slow(std::uint32_t address, std::uint64_t data);
 
+    // ARMv6 only transfers several words at a multiple of 4. Aborts if the guest can handle this.
+    void CheckMisalignedBlock(std::uint32_t address) const;
     void RaiseException(const int type, const std::uint32_t data);
     void RaiseSystemCall(std::uint32_t val);
 

@@ -3467,6 +3467,10 @@ namespace eka2l1::epoc {
         thr->set_exception_handler(handler);
         thr->set_exception_mask(mask);
 
+        if (handler) {
+            kern->get_cpu()->want_exact_aborts();
+        }
+
         return epoc::error_none;
     }
 

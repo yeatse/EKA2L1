@@ -3292,6 +3292,8 @@ LDM_INST : {
         // The register list maps to contiguous, ascending addresses -- resolve the
         // host page once and reuse it for the whole run (see block_cursor).
         ARMul_State::block_cursor ldm_cur;
+        if (addr & 3)
+            cpu->CheckMisalignedBlock(addr);
 
         unsigned int inst = inst_cream->inst;
         if (BIT(inst, 22) && !BIT(inst, 15)) {
