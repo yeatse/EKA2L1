@@ -18,6 +18,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cpu/arm_profile.h>
 #include <common/path_types.h>
 #include <common/uid.h>
 #include <utils/chunk.h>
@@ -3269,7 +3270,13 @@ namespace eka2l1::epoc {
             return;
         }
 
-        LOG_TRACE(EMULATED_STDOUT, "{}", tdes->to_std_string(kern->crr_process()));
+        if (arm::instruction_meter::active) {
+            const auto text = tdes->to_std_string(kern->crr_process());
+            arm::instruction_meter::present(text);
+            LOG_TRACE(EMULATED_STDOUT, "{}", text);
+        } else {
+            LOG_TRACE(EMULATED_STDOUT, "{}", tdes->to_std_string(kern->crr_process()));
+        }
     }
 
     std::int32_t debug_command_do_read_write(kernel_system *kern, const std::uint32_t thread_id,

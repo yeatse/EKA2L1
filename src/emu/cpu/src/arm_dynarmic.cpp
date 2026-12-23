@@ -22,9 +22,13 @@
 #include <common/log.h>
 
 #include <cpu/arm_dynarmic.h>
+#include <cpu/arm_profile.h>
 #include <cpu/arm_utils.h>
 
 #include <dynarmic/interface/A32/coprocessor.h>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
 
 namespace eka2l1::arm {
 #if defined(EKA2L1_DYNCOM_DIFFTEST)
@@ -132,6 +136,72 @@ namespace eka2l1::arm {
         core::thread_context temp_context;
 
     public:
+        std::unique_ptr<block_meter> blocks;
+        std::unique_ptr<std::FILE, decltype(&std::fclose)> host_map{ nullptr, &std::fclose };
+        std::uint32_t code_low = 0, code_high = 0;
+        Dynarmic::A32::BlockProfile profiler{};
+
+        void configure_blocks(Dynarmic::A32::UserConfig &config) {
+#if defined(__aarch64__)
+            profiler.context = this;
+            if (const char *path = std::getenv("EKA2L1_ARM_MAP"); path && *path) {
+                // Maps contain local code addresses. Never clobber an
+                // existing capture or mix translations from two cores.
+                if (const char *range = std::getenv("EKA2L1_ARM_MAP_CODE"))
+                    std::sscanf(range, "%x-%x", &code_low, &code_high);
+                host_map.reset(std::fopen(path, "wx"));
+                if (host_map) {
+                    std::setvbuf(host_map.get(), nullptr, _IOLBF, BUFSIZ);
+                    std::fputs("host_pc,bytes,descriptor\n", host_map.get());
+                    profiler.emitted = [](void *context, std::uint64_t location,
+                                           std::uintptr_t pc, std::size_t size) {
+                        auto *self = static_cast<dynarmic_core_callback *>(context);
+                        std::fprintf(self->host_map.get(), "%llx,%zu,%llx",
+                            static_cast<unsigned long long>(pc), size, static_cast<unsigned long long>(location));
+                        // Optional diagnostics for one guest range: the
+                        // first guest words and the emitted host code.
+                        const auto guest = static_cast<std::uint32_t>(location);
+                        if (guest >= self->code_low && guest < self->code_high) {
+                            std::fputc(',', self->host_map.get());
+                            for (std::uint32_t i = 0; i < 24; ++i) {
+                                const auto word = self->MemoryReadCode(guest + 4 * i);
+                                std::fprintf(self->host_map.get(), "%08x", word ? *word : 0u);
+                            }
+                            std::fputc(',', self->host_map.get());
+                            const auto *bytes = reinterpret_cast<const std::uint8_t *>(pc);
+                            for (std::size_t i = 0; i < size; ++i)
+                                std::fprintf(self->host_map.get(), "%02x", bytes[i]);
+                        }
+                        std::fputc('\n', self->host_map.get());
+                    };
+                    config.block_profile = &profiler;
+                } else {
+                    std::perror("EKA2L1_ARM_MAP");
+                }
+            }
+            if (!std::getenv("EKA2L1_ARM_BLOCKS"))
+                return;
+            blocks = std::make_unique<block_meter>();
+            profiler.enabled = &blocks->enabled;
+            profiler.counter = [](void *context, std::uint64_t location, std::size_t ticks, bool failed) {
+                // A32 location descriptors encode PC and the Thumb bit
+                // in bits 0..31 and 32 respectively. Aggregate FP modes.
+                auto &counts = static_cast<dynarmic_core_callback *>(context)->blocks->hits;
+                return &counts[{ static_cast<std::uint32_t>(location), bool((location >> 32) & 1), ticks, failed }];
+            };
+            config.block_profile = &profiler;
+#endif
+        }
+
+        void select_blocks() {
+            if (blocks) {
+                auto *meter = instruction_meter::active;
+                if (meter)
+                    meter->blocks = blocks.get();
+                blocks->enabled = meter && meter->count_blocks;
+            }
+        }
+
         explicit dynarmic_core_callback(dynarmic_core &parent, std::shared_ptr<dynarmic_core_cp15> cp15)
             : cp15(cp15)
             , parent(parent)
@@ -151,6 +221,26 @@ namespace eka2l1::arm {
          */
         bool raise_invalid_access_and_get_feedback(const Dynarmic::A32::VAddr addr, const bool is_read) {
             return parent.exception_handler(is_read ? exception_type_access_violation_read : exception_type_access_violation_write, addr);
+        }
+
+        // Diagnostic mode: report accesses which ARM11 hardware may fault.
+        std::set<std::uint64_t> strict_seen;
+        bool strict() const {
+            static const bool on = std::getenv("EKA2L1_ARM_STRICT") != nullptr;
+            return on;
+        }
+        void note(const Dynarmic::A32::VAddr addr, const unsigned bytes, const bool write) {
+            if (!strict())
+                return;
+            const bool unaligned = addr & (std::min(bytes, 4u) - 1);
+            const bool low = addr < 0x1000;
+            const bool code = write && parent.is_read_only && parent.is_read_only(addr & ~3u);
+            if (!unaligned && !code && !low)
+                return;
+            const std::uint32_t block = parent.jit->Regs()[15];
+            if (strict_seen.size() < 4000 && strict_seen.insert((std::uint64_t(block) << 8) | (bytes << 4) | (write << 2) | (code << 1) | low).second)
+                std::fprintf(stderr, "ARMSTRICT block=%08x t=%d lr=%08x addr=%08x bytes=%u write=%d ro=%d low=%d\n",
+                    block, int((parent.jit->Cpsr() >> 5) & 1), parent.jit->Regs()[14], addr, bytes, write, code, low);
         }
 
         bool handle_read_status(const bool status, const Dynarmic::A32::VAddr addr) {
@@ -181,6 +271,7 @@ namespace eka2l1::arm {
         }
 
         uint8_t MemoryRead8(Dynarmic::A32::VAddr addr) override {
+            note(addr, 1, false);
             std::uint8_t ret = 0;
             if (handle_read_status(parent.read_8bit(addr, &ret), addr)) {
                 parent.read_8bit(addr, &ret);
@@ -190,6 +281,7 @@ namespace eka2l1::arm {
         }
 
         uint16_t MemoryRead16(Dynarmic::A32::VAddr addr) override {
+            note(addr, 2, false);
             std::uint16_t ret = 0;
             if (handle_read_status(parent.read_16bit(addr, &ret), addr)) {
                 parent.read_16bit(addr, &ret);
@@ -203,6 +295,7 @@ namespace eka2l1::arm {
         }
 
         uint32_t MemoryRead32(Dynarmic::A32::VAddr addr) override {
+            note(addr, 4, false);
             std::uint32_t ret = 0;
             if (handle_read_status(parent.read_32bit(addr, &ret), addr)) {
                 parent.read_32bit(addr, &ret);
@@ -212,6 +305,7 @@ namespace eka2l1::arm {
         }
 
         uint64_t MemoryRead64(Dynarmic::A32::VAddr addr) override {
+            note(addr, 8, false);
             std::uint64_t ret = 0;
             if (handle_read_status(parent.read_64bit(addr, &ret), addr)) {
                 parent.read_64bit(addr, &ret);
@@ -221,24 +315,28 @@ namespace eka2l1::arm {
         }
 
         void MemoryWrite8(Dynarmic::A32::VAddr addr, uint8_t value) override {
+            note(addr, 1, true);
             if (handle_write_status(parent.write_8bit(addr, &value), addr)) {
                 parent.write_8bit(addr, &value);
             }
         }
 
         void MemoryWrite16(Dynarmic::A32::VAddr addr, uint16_t value) override {
+            note(addr, 2, true);
             if (handle_write_status(parent.write_16bit(addr, &value), addr)) {
                 parent.write_16bit(addr, &value);
             }
         }
 
         void MemoryWrite32(Dynarmic::A32::VAddr addr, uint32_t value) override {
+            note(addr, 4, true);
             if (handle_write_status(parent.write_32bit(addr, &value), addr)) {
                 parent.write_32bit(addr, &value);
             }
         }
 
         void MemoryWrite64(Dynarmic::A32::VAddr addr, uint64_t value) override {
+            note(addr, 8, true);
             if (handle_write_status(parent.write_64bit(addr, &value), addr)) {
                 parent.write_64bit(addr, &value);
             }
@@ -296,10 +394,14 @@ namespace eka2l1::arm {
             parent.interpreter.save_context(temp_context);
             parent.load_context(temp_context);
 
+            if (auto *meter = instruction_meter::active)
+                meter->fallback += parent.interpreter.get_num_instruction_executed();
             interpreted += num_insts;
         }
 
         void ExceptionRaised(uint32_t pc, Dynarmic::A32::Exception exception) override {
+            if (strict())
+                std::fprintf(stderr, "ARMSTRICT exception=%d pc=%08x op=%08x\n", int(exception), pc, MemoryReadCode(pc & ~3u).value_or(0));
             switch (exception) {
             case Dynarmic::A32::Exception::UndefinedInstruction: {
                 parent.exception_handler(exception_type_undefined_inst, pc);
@@ -323,10 +425,14 @@ namespace eka2l1::arm {
         }
 
         void CallSVC(std::uint32_t svc) override {
+            if (auto *meter = instruction_meter::active)
+                ++meter->svc;
             parent.system_call_handler(svc);
         }
 
         void AddTicks(uint64_t ticks) override {
+            if (auto *meter = instruction_meter::active)
+                meter->slots += ticks;
             parent.ticks_executed += static_cast<std::uint32_t>(ticks - interpreted);
             interpreted = 0;
         }
@@ -342,6 +448,7 @@ namespace eka2l1::arm {
         decltype(Dynarmic::A32::UserConfig::page_table) pages,
         std::shared_ptr<dynarmic_core_cp15> cp15, Dynarmic::ExclusiveMonitor *monitor) {
         Dynarmic::A32::UserConfig config;
+        callback->configure_blocks(config);
         config.callbacks = callback.get();
         config.coprocessors[15] = cp15;
         if (pages) {
@@ -354,6 +461,13 @@ namespace eka2l1::arm {
         config.global_monitor = monitor;
         config.define_unpredictable_behaviour = true;
         config.arch_version = Dynarmic::A32::ArchVersion::v6T2;
+        if (callback->strict()) {
+            config.page_table = nullptr;
+            config.define_unpredictable_behaviour = false;
+            config.arch_version = Dynarmic::A32::ArchVersion::v6K;
+            config.optimizations &= ~Dynarmic::OptimizationFlag::BlockLinking;
+            config.optimizations &= ~Dynarmic::OptimizationFlag::ReturnStackBuffer;
+        }
 
         return std::make_unique<Dynarmic::A32::Jit>(config);
     }
@@ -375,12 +489,15 @@ namespace eka2l1::arm {
     }
 
     dynarmic_core::~dynarmic_core() {
+        // Embedded counters are owned by the callback.
+        jit.reset();
     }
 
     void dynarmic_core::run(const std::uint32_t instruction_count) {
         ticks_executed = 0;
         ticks_target = instruction_count;
 
+        cb->select_blocks();
         jit->Run();
     }
 
@@ -389,6 +506,7 @@ namespace eka2l1::arm {
     }
 
     void dynarmic_core::step() {
+        cb->select_blocks();
         jit->Step();
     }
 

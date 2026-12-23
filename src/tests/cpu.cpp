@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <catch2/catch.hpp>
 #include <cpu/arm_factory.h>
+#include <cpu/arm_profile.h>
 
 #include <cstdint>
+#include <cstdlib>
 #include <vector>
 
 using namespace eka2l1;
@@ -236,4 +238,132 @@ TEST_CASE("Dynarmic folds literals only from read-only memory", "[cpu][imb]") {
     literal = 3;
     cpu->imb_range(0x100, 4);
     REQUIRE(execute() == 3);
+}
+
+TEST_CASE("Dynarmic instruction meter counts slots independently from the scheduler", "[cpu][meter]") {
+    constexpr auto backend = arm_emulator_type::dynarmic;
+    if (arm::resolve_emulator_type(backend) != backend)
+        return;
+    auto monitor = arm::create_exclusive_monitor(backend, 1);
+    auto cpu = arm::create_core(monitor.get(), backend);
+    cpu->set_core_number(0);
+    constexpr address base = 0x2000;
+    std::vector<std::uint32_t> words;
+    cpu->read_code = [&](address addr, std::uint32_t *value) {
+        *value = addr - base < words.size() * 4 ? words[(addr - base) / 4] : 0xeafffffe;
+        return true;
+    };
+    cpu->read_32bit = cpu->read_code;
+    cpu->system_call_handler = [&](std::uint32_t) { cpu->stop(); };
+    struct scope {
+        arm::instruction_meter counters;
+        scope() {
+            arm::instruction_meter::active = &counters;
+#if defined(__aarch64__)
+            counters.count_blocks = std::getenv("EKA2L1_ARM_BLOCKS") != nullptr;
+#endif
+        }
+        void check() const {
+            if (counters.count_blocks) {
+                REQUIRE(counters.blocks);
+                REQUIRE(counters.blocks->slots() == counters.slots);
+            } else {
+                REQUIRE_FALSE(counters.blocks);
+            }
+        }
+        ~scope() { arm::instruction_meter::active = nullptr; }
+    } meter;
+    cpu->set_cpsr(0x10);
+    cpu->set_pc(base);
+    SECTION("loop including untaken branch and early SVC termination") {
+        // MOV r0,#10 / SUBS / BNE / SVC.
+        words = { 0xe3a0000a, 0xe2500001, 0x1afffffd, 0xef000001 };
+        cpu->run(500);
+        REQUIRE(cpu->get_reg(0) == 0);
+        REQUIRE(meter.counters.slots == 22);
+        REQUIRE(meter.counters.svc == 1);
+    }
+    SECTION("failed predicates are fetched") {
+        words = { 0xe3a00001, 0xe3500001, 0x13a01002, 0x13a02003, 0x03a03004, 0xef000001 };
+        cpu->run(100);
+        REQUIRE(cpu->get_reg(1) == 0);
+        REQUIRE(cpu->get_reg(2) == 0);
+        REQUIRE(cpu->get_reg(3) == 4);
+        REQUIRE(meter.counters.slots == 6);
+        if (auto *blocks = meter.counters.blocks) {
+            std::uint64_t failed = 0;
+            for (const auto &[key, n] : blocks->hits)
+                if (std::get<3>(key))
+                    failed += n * std::get<2>(key);
+            REQUIRE(failed == 2);
+        }
+    }
+    SECTION("Thumb 16-bit instructions and SVC") {
+        cpu->set_cpsr(0x30);
+        words = { 0x30022001, 0xdf012105 };
+        cpu->run(100);
+        REQUIRE(cpu->get_reg(0) == 3);
+        REQUIRE(cpu->get_reg(1) == 5);
+        REQUIRE(meter.counters.slots == 4);
+        if (auto *blocks = meter.counters.blocks) {
+            for (const auto &[key, n] : blocks->hits)
+                if (n)
+                    REQUIRE(std::get<1>(key));
+        }
+    }
+    SECTION("block overshoot counts actual slots, not the request") {
+        words = { 0xe3a00001, 0xe2800002, 0xeafffffe };
+        cpu->run(1);
+        REQUIRE(cpu->get_reg(0) == 3);
+        REQUIRE(meter.counters.slots == 3);
+    }
+    SECTION("step then resume") {
+        words = { 0xe3a00001, 0xe2800002, 0xef000001 };
+        cpu->step();
+        REQUIRE(meter.counters.slots == 1);
+        meter.check();
+        cpu->run(100);
+        REQUIRE(meter.counters.slots == 3);
+        REQUIRE(cpu->get_num_instruction_executed() == 2);
+        meter.check();
+        return;
+    }
+    SECTION("CPSID i via embedded interpreter in user mode") {
+        words = { 0xe3a00002, 0xf10c0080, 0xe2800001, 0xef000001 };
+        cpu->run(100);
+        REQUIRE(cpu->get_pc() == base + 8);
+        REQUIRE(meter.counters.slots == 2);
+        REQUIRE(meter.counters.fallback == 1);
+        REQUIRE(cpu->get_num_instruction_executed() == 1);
+        meter.check();
+        cpu->run(100);
+        REQUIRE(cpu->get_reg(0) == 3);
+        REQUIRE(meter.counters.slots == 4);
+        REQUIRE(meter.counters.fallback == 1);
+        meter.check();
+        return;
+    }
+    SECTION("reuse compiled blocks inside and outside a selected interval") {
+        words = { 0xe2800001, 0xeafffffd };
+        cpu->run(4);
+        meter.check();
+        REQUIRE(cpu->get_reg(0) == 2);
+        if (auto *blocks = meter.counters.blocks) {
+            meter.counters.count_blocks = false;
+            cpu->run(6);
+            REQUIRE(cpu->get_reg(0) == 5);
+            REQUIRE(meter.counters.slots == 10);
+            REQUIRE(blocks->slots() == 4);
+            blocks->reset();
+            meter.counters.count_blocks = true;
+            cpu->run(8);
+            REQUIRE(cpu->get_reg(0) == 9);
+            REQUIRE(meter.counters.slots == 18);
+            REQUIRE(blocks->slots() == 8);
+        }
+        return;
+    }
+    meter.check();
+    REQUIRE(meter.counters.fallback == 0);
+    REQUIRE(cpu->get_num_instruction_executed() == meter.counters.slots);
 }

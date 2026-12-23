@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+#include <cpu/arm_profile.h>
+#include <kernel/codeseg.h>
+#include <kernel/process.h>
+#include <kernel/thread.h>
+#include <chrono>
+#include <charconv>
+#include <ctime>
+#include <cstdlib>
+#include <fstream>
+#include <map>
+
+namespace eka2l1 {
+    // Opt-in, emulation-thread only. Never changes the scheduling quantum.
+    // Capture cumulative counters at a window swap, including the native
+    // clock readings from that instant. The current SVC's block is charged
+    // by Dynarmic *after* the callback, in the following window.
+    class instruction_profile {
+        using u64 = std::uint64_t;
+        struct task {
+            u64 swaps = 0;
+            std::uint32_t base = 0, size = 0;
+            std::map<u64, arm::instruction_meter> threads;
+        };
+        std::map<u64, task> tasks;
+        std::ofstream output, samples, blocks;
+        std::string prefix;
+        std::uint32_t filter = 0, app = 0;
+        u64 pid = 0, tid = 0;
+        task *running = nullptr;
+        u64 first = 0, last = 0, selected_pid = 0, initial_slots = 0;
+
+        void block_boundary(u64 frame) {
+            auto *meter = arm::instruction_meter::active;
+            if (!blocks.is_open() || !meter || !meter->blocks)
+                return;
+            auto &profile = *meter->blocks;
+            if ((frame + 1 != first || selected_pid) && (frame != last || pid != selected_pid))
+                return;
+            u64 slots = 0;
+            for (const auto &entry : running->threads)
+                slots += entry.second.slots;
+            if (frame + 1 == first) {
+                profile.reset();
+                selected_pid = pid;
+                initial_slots = slots;
+                profile.enabled = meter->count_blocks = true;
+                return;
+            }
+            profile.enabled = meter->count_blocks = false;
+            // Include a control row so the offline analyzer can compare
+            // the block histogram with the independent AddTicks total.
+            blocks << pid << ',' << first << ',' << last << ",0,0,0,0," << (slots - initial_slots) << '\n';
+            for (const auto &[key, hits] : profile.hits) {
+                if (!hits)
+                    continue;
+                auto [pc, thumb, ticks, failed] = key;
+                blocks << pid << ',' << first << ',' << last << ',' << pc << ',' << thumb
+                       << ',' << ticks << ',' << failed << ',' << hits << '\n';
+            }
+            blocks.flush();
+            selected_pid = 0;
+        }
+
+        static u64 cpu_ns(bool thread) {
+#if defined(CLOCK_THREAD_CPUTIME_ID) && defined(CLOCK_PROCESS_CPUTIME_ID)
+            timespec t{};
+            if (!clock_gettime(thread ? CLOCK_THREAD_CPUTIME_ID : CLOCK_PROCESS_CPUTIME_ID, &t))
+                return u64(t.tv_sec) * 1000000000 + t.tv_nsec;
+#endif
+            return 0; // CPU clocks unavailable
+        }
+        void publish(std::string_view marker) {
+            u64 frame = running->swaps + 1;
+            if (prefix.empty()) {
+                if (!marker.empty()) return;
+            } else {
+                if (marker.empty() || marker.substr(0, prefix.size()) != prefix) return;
+                marker.remove_prefix(prefix.size());
+                if (std::from_chars(marker.data(), marker.data() + marker.size(), frame).ec != std::errc{})
+                    return;
+            }
+            using namespace std::chrono;
+            const auto now = duration_cast<nanoseconds>(steady_clock::now().time_since_epoch()).count();
+            const auto thread_ns = cpu_ns(true), process_ns = cpu_ns(false);
+            running->swaps = frame;
+            if (first)
+                block_boundary(frame);
+            for (const auto &[id, c] : running->threads) {
+                output << app << ',' << pid << ',' << id << ',' << tid << ',' << running->swaps << ','
+                       << now << ',' << thread_ns << ',' << process_ns << ',' << c.slots << ','
+                       << c.fallback << ',' << c.svc << ',' << c.dispatches << ','
+                       << running->base << ',' << running->size << '\n';
+            }
+            if (!(running->swaps % 30) || !prefix.empty()) {
+                output.flush();
+                if (samples.is_open()) samples.flush();
+            }
+        }
+
+    public:
+        instruction_profile() {
+            const char *file = std::getenv("EKA2L1_ARM_PROFILE");
+            if (!file || !*file) return;
+            if (auto *uid = std::getenv("EKA2L1_ARM_UID"))
+                filter = static_cast<std::uint32_t>(std::strtoul(uid, nullptr, 0));
+            if (auto *text = std::getenv("EKA2L1_ARM_MARK"))
+                prefix = text;
+            output.open(file, std::ios::out | std::ios::app);
+            if (!output.is_open()) return;
+            if (!output.tellp())
+                output << "uid,pid,tid,present_tid,frame,wall_ns,thread_ns,process_ns,slots,fallback,svc,quanta,code_base,code_size\n";
+#if defined(__aarch64__)
+            if (const char *range = std::getenv("EKA2L1_ARM_BLOCKS"); range && !prefix.empty()) {
+                const std::string_view text(range);
+                const auto end = range + text.size();
+                const auto start = std::from_chars(range, end, first);
+                if (start.ec == std::errc{} && start.ptr != end && *start.ptr == ':' && first) {
+                    const auto stop = std::from_chars(start.ptr + 1, end, last);
+                    if (stop.ec == std::errc{} && stop.ptr == end && last >= first) {
+                        blocks.open(std::string(file) + ".blocks", std::ios::out | std::ios::app);
+                        if (blocks.is_open() && !blocks.tellp())
+                            blocks << "pid,start,end,pc,thumb,ticks,failed,hits\n";
+                    }
+                }
+            }
+#endif
+            if (std::getenv("EKA2L1_ARM_SAMPLE")) {
+                samples.open(std::string(file) + ".pcs", std::ios::out | std::ios::app);
+                if (samples.is_open() && !samples.tellp())
+                    samples << "pid,tid,frame,pc,slots\n";
+            }
+        }
+        bool enabled() const { return output.is_open(); }
+
+        void begin(kernel::thread *thread) {
+            auto *process = thread->owning_process();
+            if (!process || (filter && filter != process->get_uid())) return;
+            app = process->get_uid();
+            pid = process->unique_id();
+            tid = thread->unique_id();
+            running = &tasks[pid];
+            if (!running->size) {
+                if (auto seg = process->get_codeseg()) {
+                    running->base = seg->get_code_run_addr(process);
+                    running->size = seg->get_code_size();
+                }
+            }
+            auto &meter = running->threads[tid];
+            meter.count_blocks = selected_pid && selected_pid == pid;
+            meter.owner = this;
+            meter.on_present = [](void *p, std::string_view marker) {
+                static_cast<instruction_profile *>(p)->publish(marker);
+            };
+            ++meter.dispatches;
+            arm::instruction_meter::active = &meter;
+        }
+        void end(arm::core *cpu, std::uint32_t budget, std::uint32_t executed) {
+            if (!running) return;
+            // Only sample exhaustion of the original budget. Sampling SVC
+            // stops instead would disproportionately select syscall veneers.
+            if (samples.is_open() && budget && executed >= budget)
+                samples << pid << ',' << tid << ',' << (running->swaps + 1) << ',' << cpu->get_pc()
+                        << ',' << arm::instruction_meter::active->slots << '\n';
+            arm::instruction_meter::active->blocks = nullptr;
+            arm::instruction_meter::active = nullptr;
+            running = nullptr;
+        }
+    };
+}
