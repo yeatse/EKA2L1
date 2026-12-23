@@ -2058,6 +2058,7 @@ unsigned InterpreterMainLoop(ARMul_State *cpu, std::uint32_t &num_instrs) {
 #if defined __GNUC__ || defined __clang__
 #define GOTO_NEXT_INST                         \
     PROF_STEP(cpu, inst_base->idx);            \
+    CACHE_STEP(cpu->Reg[15]);                  \
     if (num_instrs >= cpu->NumInstrsToExecute) \
         goto END;                              \
     num_instrs++;                              \
@@ -2065,6 +2066,7 @@ unsigned InterpreterMainLoop(ARMul_State *cpu, std::uint32_t &num_instrs) {
 #else
 #define GOTO_NEXT_INST                         \
     PROF_STEP(cpu, inst_base->idx);            \
+    CACHE_STEP(cpu->Reg[15]);                  \
     if (num_instrs >= cpu->NumInstrsToExecute) \
         goto END;                              \
     num_instrs++;                              \

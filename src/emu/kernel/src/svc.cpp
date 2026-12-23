@@ -18,6 +18,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cpu/cache_model.h>
 #include <cpu/arm_profile.h>
 #include <common/path_types.h>
 #include <common/uid.h>
@@ -3270,6 +3271,9 @@ namespace eka2l1::epoc {
             return;
         }
 
+#ifdef EKA2L1_CACHE_MODEL
+        arm::cache_model::get().marker(tdes->to_std_string(kern->crr_process()));
+#endif
         if (arm::instruction_meter::active) {
             const auto text = tdes->to_std_string(kern->crr_process());
             arm::instruction_meter::present(text);
