@@ -2615,6 +2615,30 @@ namespace eka2l1::epoc {
         return thr->request_count();
     }
 
+    // Diagnostic only (EKA2L1_THREAD_CONTEXT=1): RThread::Context for sampling profilers.
+    BRIDGE_FUNC(void, thread_context, const kernel::handle h, epoc::des8 *des) {
+        static const bool enabled = std::getenv("EKA2L1_THREAD_CONTEXT") != nullptr;
+        kernel::thread *thr = kern->get<kernel::thread>(h);
+        if (!enabled) {
+            static bool reported = false;
+            if (!reported) LOG_ERROR(KERNEL, "Unimplement system call: thread_context");
+            reported = true;
+            return;
+        }
+        if (!thr || !des) {
+            LOG_ERROR(KERNEL, "thread_context: bad handle 0x{:X}", h);
+            return;
+        }
+        if (thr == kern->crr_thread()) {
+            kern->get_cpu()->save_context(thr->get_thread_context());
+        }
+        const auto &ctx = thr->get_thread_context();
+        std::uint32_t regs[18] = {};
+        std::copy(ctx.cpu_registers.begin(), ctx.cpu_registers.end(), regs);
+        regs[16] = ctx.cpsr;
+        des->assign(kern->crr_process(), reinterpret_cast<const std::uint8_t *>(regs), sizeof(regs));
+    }
+
     BRIDGE_FUNC(std::int32_t, thread_user_exiting, const std::int32_t reason) {
         // Not much cleanup, just report this to the user calling it if it's the last thread
         // in the process or not
@@ -6163,6 +6187,7 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0x60, library_get_memory_info),
         BRIDGE_REGISTER(0x63, library_type),
         BRIDGE_REGISTER(0x64, process_type),
+        BRIDGE_REGISTER(0x67, thread_context),
         BRIDGE_REGISTER(0x68, thread_create),
         BRIDGE_REGISTER(0x69, handle_open_object_by_find_handle),
         BRIDGE_REGISTER(0x6A, handle_close),

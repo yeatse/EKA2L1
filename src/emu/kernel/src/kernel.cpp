@@ -21,6 +21,7 @@
 #include <common/path_types.h>
 #include <algorithm>
 #include <atomic>
+#include <cstdlib>
 #include <queue>
 #include <thread>
 
@@ -417,6 +418,12 @@ namespace eka2l1 {
             break;
         }
 
+        if (const char *trace = std::getenv("EKA2L1_FAULT_REGS"); trace && trace[0] == '1') {
+            for (int i = 0; i < 16; i += 4) {
+                LOG_ERROR(KERNEL, "FAULT_REGS r{}: {:08X} {:08X} {:08X} {:08X}", i,
+                    core->get_reg(i), core->get_reg(i + 1), core->get_reg(i + 2), core->get_reg(i + 3));
+            }
+        }
         cpu_exception_thread_handle(core);
         return false;
     }
