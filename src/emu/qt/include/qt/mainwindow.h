@@ -38,6 +38,9 @@
 #include <map>
 
 #include <qt/discord_rpc.h>
+#if defined(Q_OS_MACOS)
+#include <qt/guest_activity.h>
+#endif
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -92,6 +95,9 @@ private:
     QApplication &application_;
 
     eka2l1::desktop::emulator &emulator_state_;
+#if defined(Q_OS_MACOS)
+    eka2l1::desktop::guest_activity guest_activity_;
+#endif
 
     int active_screen_number_;
     std::size_t active_screen_draw_callback_;
