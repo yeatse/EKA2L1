@@ -4,7 +4,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/utils.cpp" line="129"/>
+        <location filename="../src/utils.cpp" line="130"/>
         <source>EKA2L1 - Symbian OS emulator</source>
         <translation>EKA2L1 - Symbian OS 模擬器</translation>
     </message>
@@ -83,7 +83,7 @@
 <context>
     <name>applist_device_combo</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="93"/>
+        <location filename="../src/applistwidget.cpp" line="83"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
@@ -91,7 +91,7 @@
 <context>
     <name>applist_search_bar</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="61"/>
+        <location filename="../src/applistwidget.cpp" line="51"/>
         <source>Search</source>
         <translation>搜尋</translation>
     </message>
@@ -99,42 +99,42 @@
 <context>
     <name>applist_widget</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="725"/>
+        <location filename="../src/applistwidget.cpp" line="533"/>
         <source>&lt;br&gt;App UID: 0x%1</source>
         <translation>&lt;br&gt;應用程式 UID：0x%1</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="797"/>
+        <location filename="../src/applistwidget.cpp" line="604"/>
         <source>Enter a new name</source>
         <translation>輸入新名稱</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="806"/>
+        <location filename="../src/applistwidget.cpp" line="613"/>
         <source>Update name failed</source>
         <translation>更新名稱失敗</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="806"/>
+        <location filename="../src/applistwidget.cpp" line="613"/>
         <source>An error occured while trying to rename the app!</source>
         <translation>嘗試重新命名應用程式時發生錯誤！</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="815"/>
+        <location filename="../src/applistwidget.cpp" line="622"/>
         <source>Delete app failed</source>
         <translation>刪除應用程式失敗</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="815"/>
+        <location filename="../src/applistwidget.cpp" line="622"/>
         <source>An error occured while trying to delete the app!</source>
         <translation>嘗試刪除應用程式時發生錯誤！</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="835"/>
+        <location filename="../src/applistwidget.cpp" line="642"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="836"/>
+        <location filename="../src/applistwidget.cpp" line="643"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
@@ -351,107 +351,107 @@
         <translation>為此裝置使用獨立儲存空間</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="117"/>
+        <location filename="../src/device_install_dialog.cpp" line="118"/>
         <source>Choose the firmware variant to install</source>
         <translation>選擇要安裝的韌體版本</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="200"/>
+        <location filename="../src/device_install_dialog.cpp" line="201"/>
         <source>Installation completed</source>
         <translation>安裝完成</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="201"/>
+        <location filename="../src/device_install_dialog.cpp" line="202"/>
         <source>Device %1 (%2) has been successfully installed!</source>
         <translation>裝置 %1（%2）已成功安裝！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="209"/>
+        <location filename="../src/device_install_dialog.cpp" line="210"/>
         <source>The device has already been installed!</source>
         <translation>此裝置已經安裝過了！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="213"/>
+        <location filename="../src/device_install_dialog.cpp" line="214"/>
         <source>Fail to determine product information from the dump!</source>
         <translation>無法從轉儲檔判定產品資訊！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="217"/>
+        <location filename="../src/device_install_dialog.cpp" line="218"/>
         <source>One of the FPSX files provided in the firmware is corrupted!</source>
         <translation>韌體中提供的 FPSX 檔其中之一已損毀！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="221"/>
+        <location filename="../src/device_install_dialog.cpp" line="222"/>
         <source>An unknown error has occured. Please contact the developers with your log!</source>
         <translation>發生未知錯誤。請附上您的日誌檔聯絡開發者！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="225"/>
+        <location filename="../src/device_install_dialog.cpp" line="226"/>
         <source>The disk space is insufficient to perform the device install! Please free your disk space!</source>
         <translation>磁碟空間不足，無法安裝裝置！請釋放磁碟空間！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="229"/>
+        <location filename="../src/device_install_dialog.cpp" line="230"/>
         <source>Some files provided for installation do not exist anymore. Please keep them intact until the installation is done!</source>
         <translation>部分用於安裝的檔案已不存在。請保持檔案完整，直到安裝完成！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="233"/>
+        <location filename="../src/device_install_dialog.cpp" line="234"/>
         <source>The ROFS in the firmware file is corrupted! Please make sure your firmware files are not corrupted.</source>
         <translation>韌體檔中的 ROFS 已損毀！請確認您的韌體檔並未損毀。</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="237"/>
+        <location filename="../src/device_install_dialog.cpp" line="238"/>
         <source>Fail to copy ROM file!</source>
         <translation>複製 ROM 檔失敗！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="241"/>
+        <location filename="../src/device_install_dialog.cpp" line="242"/>
         <source>The provided ROM is corrupted! Please make sure your ROM is valid!</source>
         <translation>提供的 ROM 已損毀！請確認您的 ROM 是有效的！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="245"/>
+        <location filename="../src/device_install_dialog.cpp" line="246"/>
         <source>The provided RPKG is corrupted! Please make sure your RPKG is valid!</source>
         <translation>提供的 RPKG 已損毀！請確認您的 RPKG 是有效的！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="249"/>
+        <location filename="../src/device_install_dialog.cpp" line="250"/>
         <source>The provided VPL file is invalid. Please check your firmware files again!</source>
         <translation>提供的 VPL 檔無效。請重新檢查您的韌體檔！</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="257"/>
+        <location filename="../src/device_install_dialog.cpp" line="258"/>
         <source>Installation failed</source>
         <translation>安裝失敗</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="266"/>
+        <location filename="../src/device_install_dialog.cpp" line="267"/>
         <source>Choose VPL file</source>
         <translation>選擇 VPL 檔</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="267"/>
+        <location filename="../src/device_install_dialog.cpp" line="268"/>
         <source>VPL file (*.vpl);;All files (*.*)</source>
         <translation>VPL 檔 (*.vpl);;所有檔案 (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="276"/>
+        <location filename="../src/device_install_dialog.cpp" line="277"/>
         <source>Choose the ROM</source>
         <translation>選擇 ROM</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="277"/>
+        <location filename="../src/device_install_dialog.cpp" line="278"/>
         <source>ROM file (*.rom *.ROM);;All files (*.*)</source>
         <translation>ROM 檔 (*.rom *.ROM);;所有檔案 (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="301"/>
+        <location filename="../src/device_install_dialog.cpp" line="302"/>
         <source>Choose the RPKG</source>
         <translation>選擇 RPKG</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="302"/>
+        <location filename="../src/device_install_dialog.cpp" line="303"/>
         <source>RPKG file (*.rpkg *.RPKG);;All files (*.*</source>
         <translation>RPKG 檔 (*.rpkg *.RPKG);;所有檔案 (*.*</translation>
     </message>
@@ -695,503 +695,566 @@
         <translation>模擬</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="137"/>
+        <location filename="../src/mainwindow.ui" line="140"/>
         <source>Bluetooth</source>
         <translation>藍牙</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="141"/>
+        <location filename="../src/mainwindow.ui" line="144"/>
         <source>Netplay</source>
         <translation>連線遊玩</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="150"/>
+        <location filename="../src/mainwindow.ui" line="153"/>
         <source>Control</source>
         <translation>控制</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="165"/>
+        <location filename="../src/mainwindow.ui" line="168"/>
+        <source>Save state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="173"/>
+        <source>Load latest state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="178"/>
+        <source>Load state...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="183"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="170"/>
+        <location filename="../src/mainwindow.ui" line="188"/>
         <source>Package</source>
         <translation>套件</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="175"/>
+        <location filename="../src/mainwindow.ui" line="193"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="180"/>
+        <location filename="../src/mainwindow.ui" line="198"/>
         <source>Package manager</source>
         <translation>套件管理員</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="188"/>
+        <location filename="../src/mainwindow.ui" line="206"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="196"/>
+        <location filename="../src/mainwindow.ui" line="214"/>
         <source>Pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="201"/>
+        <location filename="../src/mainwindow.ui" line="219"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="206"/>
+        <location filename="../src/mainwindow.ui" line="224"/>
         <source>Restart</source>
         <translation>重新啟動</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="211"/>
+        <location filename="../src/mainwindow.ui" line="229"/>
         <source>Threads</source>
         <translation>執行緒</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="216"/>
+        <location filename="../src/mainwindow.ui" line="234"/>
         <source>Mutexes</source>
         <translation>互斥鎖</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="221"/>
+        <location filename="../src/mainwindow.ui" line="239"/>
         <source>Chunks</source>
         <translation>記憶體區塊</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="226"/>
+        <location filename="../src/mainwindow.ui" line="244"/>
         <source>Window tree</source>
         <translation>視窗樹狀結構</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="234"/>
+        <location filename="../src/mainwindow.ui" line="252"/>
         <source>Fullscreen</source>
         <translation>全螢幕</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="245"/>
+        <location filename="../src/mainwindow.ui" line="263"/>
         <source>Recent dumps</source>
         <translation>最近的轉儲</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="285"/>
+        <location filename="../src/mainwindow.ui" line="303"/>
         <source>Folder</source>
         <translation>資料夾</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="295"/>
+        <location filename="../src/mainwindow.ui" line="313"/>
         <source>Refresh app list</source>
         <translation>重新整理應用程式清單</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="300"/>
+        <location filename="../src/mainwindow.ui" line="318"/>
         <source>Friends&apos;s IP addresses</source>
         <translation>好友的 IP 位址</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="305"/>
+        <location filename="../src/mainwindow.ui" line="323"/>
         <source>Button mapping editor</source>
         <translation>按鍵對應編輯器</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="310"/>
+        <location filename="../src/mainwindow.ui" line="328"/>
         <source>Touch mapping editor</source>
         <translation>觸控對應編輯器</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="315"/>
+        <location filename="../src/mainwindow.ui" line="333"/>
         <source>N-Gage card game</source>
         <translation>N-Gage 遊戲卡</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="320"/>
+        <location filename="../src/mainwindow.ui" line="338"/>
         <source>Check for update</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="325"/>
+        <location filename="../src/mainwindow.ui" line="343"/>
         <source>Launch process</source>
         <translation>啟動處理程序</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="335"/>
+        <location filename="../src/mainwindow.ui" line="353"/>
         <source>Configure</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="346"/>
+        <location filename="../src/mainwindow.ui" line="364"/>
         <source>Stretch to fill window (ignore aspect ratio)</source>
         <translation>拉伸填滿視窗（忽略長寬比）</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="321"/>
+        <location filename="../src/mainwindow.cpp" line="357"/>
         <source>Clear menu</source>
         <translation>清除選單</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="398"/>
+        <location filename="../src/mainwindow.cpp" line="451"/>
         <source>Touchscreen disabled</source>
         <translation>觸控螢幕已停用</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="398"/>
+        <location filename="../src/mainwindow.cpp" line="451"/>
         <source>Some of your current keybinds are associated with mouse buttons. Therefore emulated touchscreen is disabled.&lt;br&gt;&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt;&lt;br&gt;Touchscreen can be re-enabled by rebinding mouse buttons with keyboard keys.</source>
         <translation>您目前的部分按鍵綁定與滑鼠按鍵相關聯，因此模擬觸控螢幕已停用。&lt;br&gt;&lt;br&gt;&lt;b&gt;注意：&lt;/b&gt;&lt;br&gt;只要將滑鼠按鍵改綁為鍵盤按鍵，即可重新啟用觸控螢幕。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="399"/>
-        <location filename="../src/mainwindow.cpp" line="486"/>
+        <location filename="../src/mainwindow.cpp" line="452"/>
+        <location filename="../src/mainwindow.cpp" line="538"/>
         <source>Don&apos;t show this again</source>
         <translation>不要再顯示</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="485"/>
+        <location filename="../src/mainwindow.cpp" line="537"/>
         <source>No device installed</source>
         <translation>尚未安裝裝置</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="485"/>
+        <location filename="../src/mainwindow.cpp" line="537"/>
         <source>You have not installed any device. Please visit &lt;a href=&quot;%1&quot;&gt;EKA2L1 wiki&lt;/a&gt; to get started or install a device.</source>
         <translation>您尚未安裝任何裝置。請造訪 &lt;a href=&quot;%1&quot;&gt;EKA2L1 wiki&lt;/a&gt; 了解如何開始，或安裝裝置。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="499"/>
+        <location filename="../src/mainwindow.cpp" line="551"/>
         <source>Browsing</source>
         <translation>瀏覽中</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="499"/>
+        <location filename="../src/mainwindow.cpp" line="551"/>
         <source>App list</source>
         <translation>應用程式清單</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="757"/>
+        <location filename="../src/mainwindow.cpp" line="769"/>
+        <source>State saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="813"/>
+        <location filename="../src/mainwindow.cpp" line="836"/>
+        <source>There is no state to load.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="817"/>
+        <source>This state can&apos;t be loaded now: the game has opened or closed windows since. Return to the screen you saved on and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="821"/>
+        <source>The state of this game can&apos;t be saved or loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="825"/>
+        <source>The game is busy. Try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="829"/>
+        <location filename="../src/mainwindow.cpp" line="836"/>
+        <source>Save states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="841"/>
+        <location filename="../src/mainwindow.cpp" line="890"/>
+        <source>State loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="848"/>
+        <source>Load state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="855"/>
+        <source>No states have been saved in this session yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="953"/>
         <source>Installing &lt;b&gt;%1&lt;/b&gt;</source>
         <translation>正在安裝 &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="770"/>
+        <location filename="../src/mainwindow.cpp" line="966"/>
         <source>Choose the N-Gage game card folder</source>
         <translation>選擇 N-Gage 遊戲卡資料夾</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="778"/>
+        <location filename="../src/mainwindow.cpp" line="974"/>
         <source>Installing N-Gage game...</source>
         <translation>正在安裝 N-Gage 遊戲…</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="795"/>
+        <location filename="../src/mainwindow.cpp" line="991"/>
         <source>Install success!</source>
         <translation>安裝成功！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="795"/>
+        <location filename="../src/mainwindow.cpp" line="991"/>
         <source>Successfully install N-Gage card game: &lt;b&gt;%1&lt;/b&gt;</source>
         <translation>已成功安裝 N-Gage 遊戲卡：&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="801"/>
+        <location filename="../src/mainwindow.cpp" line="997"/>
         <source>Can&apos;t find the game data folder!</source>
         <translation>找不到遊戲資料資料夾！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="805"/>
+        <location filename="../src/mainwindow.cpp" line="1001"/>
         <source>There is more than one game in the given card game folder!</source>
         <translation>指定的遊戲卡資料夾中有多個遊戲！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="809"/>
+        <location filename="../src/mainwindow.cpp" line="1005"/>
         <source>The game information file does not exist in the card game folder!</source>
         <translation>遊戲卡資料夾中沒有遊戲資訊檔！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="813"/>
+        <location filename="../src/mainwindow.cpp" line="1009"/>
         <source>The game information file has been corrupted. Please check your data&apos;s validity!</source>
         <translation>遊戲資訊檔已損毀。請確認您的資料是否有效！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="817"/>
+        <location filename="../src/mainwindow.cpp" line="1013"/>
         <source>General error occured...</source>
         <translation>發生一般錯誤…</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="822"/>
-        <location filename="../src/mainwindow.cpp" line="824"/>
-        <location filename="../src/mainwindow.cpp" line="1812"/>
+        <location filename="../src/mainwindow.cpp" line="1018"/>
+        <location filename="../src/mainwindow.cpp" line="1020"/>
+        <location filename="../src/mainwindow.cpp" line="2021"/>
         <source>Install failed</source>
         <translation>安裝失敗</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="822"/>
+        <location filename="../src/mainwindow.cpp" line="1018"/>
         <source>Installation failed with error:
   -%1</source>
         <translation>安裝失敗，錯誤：
   -%1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="824"/>
+        <location filename="../src/mainwindow.cpp" line="1020"/>
         <source>Installation of %1% failed with error:
   -%2</source>
         <translation>安裝 %1% 失敗，錯誤：
   -%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="892"/>
+        <location filename="../src/mainwindow.cpp" line="1088"/>
         <source>MMC ID found</source>
         <translation>已找到 MMC ID</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="892"/>
+        <location filename="../src/mainwindow.cpp" line="1088"/>
         <source>MMC ID found in folder name. Using it as current MMC ID.</source>
         <translation>已於資料夾名稱中找到 MMC ID，將之設為目前的 MMC ID。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="901"/>
-        <location filename="../src/mainwindow.cpp" line="1222"/>
+        <location filename="../src/mainwindow.cpp" line="1097"/>
+        <location filename="../src/mainwindow.cpp" line="1429"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="904"/>
+        <location filename="../src/mainwindow.cpp" line="1100"/>
         <source>Extracting game dump files</source>
         <translation>正在解壓縮遊戲轉儲檔</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="921"/>
+        <location filename="../src/mainwindow.cpp" line="1117"/>
         <source>Mounting aborted</source>
         <translation>掛載已中止</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="926"/>
+        <location filename="../src/mainwindow.cpp" line="1122"/>
         <source>The ZIP file is corrupted!</source>
         <translation>ZIP 檔已損毀！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="931"/>
+        <location filename="../src/mainwindow.cpp" line="1127"/>
         <source>The ZIP does not have System folder in the root folder. System folder must exist in a game dump.</source>
         <translation>此 ZIP 的根目錄中沒有 System 資料夾。遊戲轉儲必須包含 System 資料夾。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="937"/>
+        <location filename="../src/mainwindow.cpp" line="1133"/>
         <source>The choosen file is not a ZIP file!</source>
         <translation>所選檔案不是 ZIP 檔！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="954"/>
+        <location filename="../src/mainwindow.cpp" line="1150"/>
         <source>Game card problem</source>
         <translation>遊戲卡問題</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="954"/>
+        <location filename="../src/mainwindow.cpp" line="1150"/>
         <source>The game card dump has case-sensitive files. This may cause problems with the emulator.</source>
         <translation>遊戲卡轉儲中含有區分大小寫的檔名，可能會造成模擬器發生問題。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="958"/>
+        <location filename="../src/mainwindow.cpp" line="1154"/>
         <source>Game card dump folder correction</source>
         <translation>遊戲卡轉儲資料夾校正</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="958"/>
+        <location filename="../src/mainwindow.cpp" line="1154"/>
         <source>The selected path seems to be incorrect.&lt;br&gt;Do you want the emulator to correct it?</source>
         <translation>所選路徑似乎不正確。&lt;br&gt;要讓模擬器自動校正嗎？</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1016"/>
+        <location filename="../src/mainwindow.cpp" line="1212"/>
         <source>Choose the game card dump folder</source>
         <translation>選擇遊戲卡轉儲資料夾</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1036"/>
+        <location filename="../src/mainwindow.cpp" line="1232"/>
         <source>Choose the game card zip</source>
         <translation>選擇遊戲卡 zip 檔</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1097"/>
-        <location filename="../src/mainwindow.cpp" line="1108"/>
-        <location filename="../src/mainwindow.cpp" line="1112"/>
-        <location filename="../src/mainwindow.cpp" line="1116"/>
+        <location filename="../src/mainwindow.cpp" line="1297"/>
+        <location filename="../src/mainwindow.cpp" line="1308"/>
+        <location filename="../src/mainwindow.cpp" line="1312"/>
+        <location filename="../src/mainwindow.cpp" line="1316"/>
         <source>Application exited</source>
         <translation>應用程式已結束</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1097"/>
+        <location filename="../src/mainwindow.cpp" line="1297"/>
         <source>The application exited normally</source>
         <translation>應用程式正常結束</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1108"/>
+        <location filename="../src/mainwindow.cpp" line="1308"/>
         <source>The application was killed with code: %1/%2</source>
         <translation>應用程式被強制終止，代碼：%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1112"/>
+        <location filename="../src/mainwindow.cpp" line="1312"/>
         <source>The application panicked with code: %1/%2</source>
         <translation>應用程式發生 panic 而終止，代碼：%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1116"/>
+        <location filename="../src/mainwindow.cpp" line="1316"/>
         <source>The application terminated with code: %1/%2</source>
         <translation>應用程式已終止，代碼：%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1145"/>
+        <location filename="../src/mainwindow.cpp" line="1349"/>
         <source>Playing %1</source>
         <translation>正在執行 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1146"/>
+        <location filename="../src/mainwindow.cpp" line="1350"/>
         <source>In game</source>
         <translation>遊戲中</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1169"/>
+        <location filename="../src/mainwindow.cpp" line="1376"/>
         <source>Launch failed</source>
         <translation>啟動失敗</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1169"/>
+        <location filename="../src/mainwindow.cpp" line="1376"/>
         <source>Fail to launch the selected application!</source>
         <translation>無法啟動所選的應用程式！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1186"/>
+        <location filename="../src/mainwindow.cpp" line="1393"/>
         <source>Document</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1204"/>
+        <location filename="../src/mainwindow.cpp" line="1411"/>
         <source>Choose a language for the package</source>
         <translation>選擇套件的語言</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1225"/>
+        <location filename="../src/mainwindow.cpp" line="1432"/>
         <source>Installing package progress</source>
         <translation>套件安裝進度</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1252"/>
+        <location filename="../src/mainwindow.cpp" line="1456"/>
         <source>Installation aborted</source>
         <translation>安裝已中止</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1252"/>
+        <location filename="../src/mainwindow.cpp" line="1456"/>
         <source>The installation has been canceled</source>
         <translation>安裝已取消</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1257"/>
+        <location filename="../src/mainwindow.cpp" line="1461"/>
         <source>Installation failed</source>
         <translation>安裝失敗</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1257"/>
+        <location filename="../src/mainwindow.cpp" line="1461"/>
         <source>Fail to install package at path: %1. Ensure the path points to a valid SIS/SISX file.</source>
         <translation>無法安裝位於 %1 的套件。請確認此路徑指向有效的 SIS/SISX 檔。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1264"/>
+        <location filename="../src/mainwindow.cpp" line="1468"/>
         <source>Installation success</source>
         <translation>安裝成功</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1264"/>
+        <location filename="../src/mainwindow.cpp" line="1468"/>
         <source>Package has been successfully installed</source>
         <translation>套件已成功安裝</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1289"/>
+        <location filename="../src/mainwindow.cpp" line="1493"/>
         <source>Choose the file to install</source>
         <translation>選擇要安裝的檔案</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1289"/>
+        <location filename="../src/mainwindow.cpp" line="1493"/>
         <source>SIS file (*.sis *.sisx)</source>
         <translation>SIS 檔 (*.sis *.sisx)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1484"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Load theme failed!</source>
         <translation>載入主題失敗！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1484"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>The Dark theme&apos;s style file can&apos;t be found!</source>
         <translation>找不到深色主題的樣式檔！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1630"/>
+        <location filename="../src/mainwindow.cpp" line="1839"/>
         <source>Continue to modify friends&apos; IP addresses</source>
         <translation>繼續修改好友的 IP 位址</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1631"/>
+        <location filename="../src/mainwindow.cpp" line="1840"/>
         <source>This dialog will show all stored IP addresses, which has the potential of revealing others&apos; personal information.&lt;br&gt;Do you wish to continue?</source>
         <translation>此對話框將顯示所有已儲存的 IP 位址，可能因此洩漏他人的個人資訊。&lt;br&gt;要繼續嗎？</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1648"/>
+        <location filename="../src/mainwindow.cpp" line="1857"/>
         <source>Bluetooth manager service not available!</source>
         <translation>藍牙管理服務無法使用！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1648"/>
+        <location filename="../src/mainwindow.cpp" line="1857"/>
         <source>The emulated device does not have a bluetooth manager service! Bluetooth is not supported.</source>
         <translation>模擬的裝置沒有藍牙管理服務！不支援藍牙。</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1765"/>
+        <location filename="../src/mainwindow.cpp" line="1974"/>
         <source>Choose the JAR file to install</source>
         <translation>選擇要安裝的 JAR 檔</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1765"/>
+        <location filename="../src/mainwindow.cpp" line="1974"/>
         <source>JAR file (*.jar)</source>
         <translation>JAR 檔 (*.jar)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1773"/>
+        <location filename="../src/mainwindow.cpp" line="1982"/>
         <source>%1 version %2 (by %3) has been installed!</source>
         <translation>%1 版本 %2（作者：%3）已安裝！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1776"/>
+        <location filename="../src/mainwindow.cpp" line="1985"/>
         <source>Install success</source>
         <translation>安裝成功</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1788"/>
+        <location filename="../src/mainwindow.cpp" line="1997"/>
         <source>Can not add the JAR to the apps database!</source>
         <translation>無法將 JAR 加入應用程式資料庫！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1792"/>
+        <location filename="../src/mainwindow.cpp" line="2001"/>
         <source>The given file is not a valid JAR file!</source>
         <translation>指定的檔案不是有效的 JAR 檔！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1796"/>
+        <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>Can not find the JAR file!</source>
         <translation>找不到 JAR 檔！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1800"/>
+        <location filename="../src/mainwindow.cpp" line="2009"/>
         <source>The JAR needs MIDP-2.0, but the emulator only support MIDP-1.0 JAR running on S60v1 devices!</source>
         <translation>此 JAR 需要 MIDP-2.0，但模擬器僅支援在 S60v1 裝置上執行 MIDP-1.0 的 JAR！</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1804"/>
+        <location filename="../src/mainwindow.cpp" line="2013"/>
         <source>The JAR can not be installed for this current device! Only S60v1 devices can install this JAR at the moment</source>
         <translation>無法為目前裝置安裝此 JAR！目前僅 S60v1 裝置可安裝此 JAR</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1808"/>
+        <location filename="../src/mainwindow.cpp" line="2017"/>
         <source>An unexpected error has happened. Error code: %1</source>
         <translation>發生非預期的錯誤。錯誤代碼：%1</translation>
     </message>
@@ -1292,803 +1355,833 @@
         <translation>時間延遲（0-1000 微秒）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="205"/>
+        <location filename="../src/settings_dialog.ui" line="234"/>
         <source>Screen scale factor</source>
         <translation>螢幕縮放比例</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="213"/>
+        <location filename="../src/settings_dialog.ui" line="242"/>
         <source>Fit the window</source>
         <translation>符合視窗大小</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="243"/>
+        <location filename="../src/settings_dialog.ui" line="272"/>
         <source>Save screen scale and rotations</source>
         <translation>記住螢幕縮放與旋轉</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="253"/>
+        <location filename="../src/settings_dialog.ui" line="282"/>
         <source>Inherit these settings for child processes</source>
         <translation>子處理程序沿用這些設定</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="260"/>
+        <location filename="../src/settings_dialog.ui" line="289"/>
         <source>Use shader for upscaling</source>
         <translation>使用著色器進行放大</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="276"/>
+        <location filename="../src/settings_dialog.ui" line="305"/>
         <source>Upscale shader</source>
         <translation>放大著色器</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="292"/>
+        <location filename="../src/settings_dialog.ui" line="321"/>
         <source>Hide system applications across all devices</source>
         <translation>在所有裝置中隱藏系統應用程式</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="295"/>
+        <location filename="../src/settings_dialog.ui" line="324"/>
         <source>Hide system applications</source>
         <translation>隱藏系統應用程式</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="327"/>
+        <location filename="../src/settings_dialog.ui" line="356"/>
         <source>Debugging</source>
         <translation>偵錯</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="341"/>
+        <location filename="../src/settings_dialog.ui" line="370"/>
         <source>CPU read</source>
         <translation>CPU 讀取</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="348"/>
+        <location filename="../src/settings_dialog.ui" line="377"/>
         <source>CPU write</source>
         <translation>CPU 寫入</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="355"/>
+        <location filename="../src/settings_dialog.ui" line="384"/>
         <source>This option will not be saved after emulator shutdown. Non-effective when GDBStub is enabled.</source>
         <translation>此選項在模擬器關閉後不會儲存；啟用 GDBStub 時無效。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="358"/>
+        <location filename="../src/settings_dialog.ui" line="387"/>
         <source>CPU step</source>
         <translation>CPU 單步執行</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="371"/>
+        <location filename="../src/settings_dialog.ui" line="400"/>
         <source>System calls</source>
         <translation>系統呼叫</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="378"/>
+        <location filename="../src/settings_dialog.ui" line="407"/>
         <source>IPC</source>
         <translation>IPC</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="385"/>
+        <location filename="../src/settings_dialog.ui" line="414"/>
         <source>Enable kernel tracing that is used in driver. Slowdown expected on enable.</source>
         <translation>啟用驅動程式使用的核心追蹤。啟用後預期會變慢。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="388"/>
+        <location filename="../src/settings_dialog.ui" line="417"/>
         <source>Enable B-Trace</source>
         <translation>啟用 B-Trace</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="408"/>
+        <location filename="../src/settings_dialog.ui" line="437"/>
         <source>Log filter</source>
         <translation>日誌篩選器</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="425"/>
+        <location filename="../src/settings_dialog.ui" line="454"/>
         <source>Apply</source>
         <translation>套用</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="434"/>
+        <location filename="../src/settings_dialog.ui" line="463"/>
         <source>Show log console (Windows only)</source>
         <translation>顯示日誌主控台（僅限 Windows）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="444"/>
+        <location filename="../src/settings_dialog.ui" line="473"/>
         <source>Data</source>
         <translation>資料</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="452"/>
+        <location filename="../src/settings_dialog.ui" line="481"/>
         <source>Emulator data path</source>
         <translation>模擬器資料路徑</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="462"/>
-        <location filename="../src/settings_dialog.ui" line="531"/>
-        <location filename="../src/settings_dialog.ui" line="1135"/>
-        <location filename="../src/settings_dialog.ui" line="1176"/>
+        <location filename="../src/settings_dialog.ui" line="491"/>
+        <location filename="../src/settings_dialog.ui" line="560"/>
+        <location filename="../src/settings_dialog.ui" line="1164"/>
+        <location filename="../src/settings_dialog.ui" line="1205"/>
         <source>Browse</source>
         <translation>瀏覽</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="471"/>
+        <location filename="../src/settings_dialog.ui" line="500"/>
         <source>Clear all UI configurations</source>
         <translation>清除所有介面設定</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="482"/>
+        <location filename="../src/settings_dialog.ui" line="511"/>
         <source>Interface</source>
         <translation>介面</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="488"/>
+        <location filename="../src/settings_dialog.ui" line="517"/>
         <source>Emulator display</source>
         <translation>模擬器畫面</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="566"/>
+        <location filename="../src/settings_dialog.ui" line="595"/>
         <source>Pick</source>
         <translation>選取</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="624"/>
+        <location filename="../src/settings_dialog.ui" line="653"/>
         <source>Hide mouse cursor</source>
         <translation>隱藏滑鼠游標</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="631"/>
+        <location filename="../src/settings_dialog.ui" line="660"/>
         <source>Enable nearest neighbor filtering</source>
         <translation>啟用最近鄰插值</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="638"/>
+        <location filename="../src/settings_dialog.ui" line="667"/>
         <source>By default, the emulator only allows resizing the emulator display to the minimum of the phone screen&apos;s size, multiply with the system display scale, to suit most users&apos;s eyes</source>
         <translation>模擬器預設僅允許將畫面縮放到手機螢幕尺寸乘上系統顯示縮放率的最小值，以符合大多數使用者的視覺習慣</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="641"/>
+        <location filename="../src/settings_dialog.ui" line="670"/>
         <source>Allow resizing display to phone screen&apos;s true size in pixels</source>
         <translation>允許將畫面調整為手機螢幕的實際像素尺寸</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="653"/>
+        <location filename="../src/settings_dialog.ui" line="682"/>
         <source>User interface</source>
         <translation>使用者介面</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="688"/>
+        <location filename="../src/settings_dialog.ui" line="717"/>
         <source>Language</source>
         <translation>語言</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="710"/>
+        <location filename="../src/settings_dialog.ui" line="739"/>
         <source>Theme</source>
         <translation>主題</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="718"/>
+        <location filename="../src/settings_dialog.ui" line="747"/>
         <source>Light</source>
         <translation>淺色</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="723"/>
+        <location filename="../src/settings_dialog.ui" line="752"/>
         <source>Dark</source>
         <translation>深色</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="659"/>
+        <location filename="../src/settings_dialog.ui" line="688"/>
         <source>Enable this will make window has the constant name of &quot;EKA2L1&quot;, with no additional info.</source>
         <translation>啟用後視窗名稱將固定為「EKA2L1」，不顯示其他資訊。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="305"/>
+        <location filename="../src/settings_dialog.ui" line="205"/>
+        <source>Guest screen mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.ui" line="334"/>
         <source>Show what apps/games you are playing on emulator on your Discord profile.</source>
         <translation>在您的 Discord 個人檔案中顯示模擬器正在執行的應用程式或遊戲。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="308"/>
+        <location filename="../src/settings_dialog.ui" line="337"/>
         <source>Enable Discord Rich Presence</source>
         <translation>啟用 Discord 活動狀態</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="496"/>
+        <location filename="../src/settings_dialog.ui" line="525"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="517"/>
+        <location filename="../src/settings_dialog.ui" line="546"/>
         <source>Image</source>
         <translation>圖片</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="553"/>
+        <location filename="../src/settings_dialog.ui" line="582"/>
         <source>Color</source>
         <translation>顏色</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="588"/>
+        <location filename="../src/settings_dialog.ui" line="617"/>
         <source>Opacity</source>
         <translation>不透明度</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="611"/>
+        <location filename="../src/settings_dialog.ui" line="640"/>
         <source>TextLabel</source>
         <translation>文字標籤</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="665"/>
+        <location filename="../src/settings_dialog.ui" line="694"/>
         <source>Disable window name with emulator version</source>
         <translation>不在視窗名稱中顯示模擬器版本</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="672"/>
+        <location filename="../src/settings_dialog.ui" line="701"/>
         <source>Disable status bar</source>
         <translation>隱藏狀態列</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="738"/>
+        <location filename="../src/settings_dialog.ui" line="767"/>
         <source>System</source>
         <translation>系統</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="744"/>
+        <location filename="../src/settings_dialog.ui" line="773"/>
         <source>Graphics</source>
         <translation>圖形</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="752"/>
+        <location filename="../src/settings_dialog.ui" line="781"/>
         <source>This allows emulated softwares to have recording abilities, and prevent flashing in some old S60v1/S60v2 games.
 Preferred option will automatically enable this on S60v1/S60v2 devices.</source>
         <translation>這讓模擬的軟體具備錄製能力，並避免部分舊款 S60v1/S60v2 遊戲畫面閃爍。
 選擇「偏好」時，會在 S60v1/S60v2 裝置上自動啟用。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="756"/>
+        <location filename="../src/settings_dialog.ui" line="785"/>
         <source>Screen buffer sync</source>
         <translation>螢幕緩衝區同步</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="770"/>
+        <location filename="../src/settings_dialog.ui" line="799"/>
         <source>Preferred</source>
         <translation>偏好</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="775"/>
+        <location filename="../src/settings_dialog.ui" line="804"/>
         <source>Disable</source>
         <translation>停用</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="780"/>
+        <location filename="../src/settings_dialog.ui" line="809"/>
         <source>Enable</source>
         <translation>啟用</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="790"/>
+        <location filename="../src/settings_dialog.ui" line="819"/>
         <source>Allow the emulator to perform native GPU acceleration for Symbian&apos;s GLES1 API.</source>
         <translation>允許模擬器為 Symbian 的 GLES1 API 進行原生 GPU 加速。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="793"/>
+        <location filename="../src/settings_dialog.ui" line="822"/>
         <source>Enable GPU accelerated GLES1</source>
         <translation>啟用 GPU 加速 GLES1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="803"/>
+        <location filename="../src/settings_dialog.ui" line="832"/>
         <source>Devices</source>
         <translation>裝置</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="820"/>
+        <location filename="../src/settings_dialog.ui" line="849"/>
         <source>Current</source>
         <translation>目前</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="843"/>
-        <location filename="../src/settings_dialog.ui" line="1330"/>
+        <location filename="../src/settings_dialog.ui" line="872"/>
+        <location filename="../src/settings_dialog.ui" line="1359"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="867"/>
+        <location filename="../src/settings_dialog.ui" line="896"/>
         <source>Check for any unimported devices and correct existing one&apos;s infos.</source>
         <translation>檢查是否有尚未匯入的裝置，並修正現有裝置的資訊。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="870"/>
+        <location filename="../src/settings_dialog.ui" line="899"/>
         <source>Rescan devices</source>
         <translation>重新掃描裝置</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="877"/>
+        <location filename="../src/settings_dialog.ui" line="906"/>
         <source>Check for faults in current device and fix them so that EKA2L1 can emulate the device.</source>
         <translation>檢查並修正目前裝置的錯誤，讓 EKA2L1 能夠模擬該裝置。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="880"/>
+        <location filename="../src/settings_dialog.ui" line="909"/>
         <source>Validate current device</source>
         <translation>驗證目前裝置</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="898"/>
+        <location filename="../src/settings_dialog.ui" line="927"/>
         <source>Properties</source>
         <translation>屬性</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="906"/>
+        <location filename="../src/settings_dialog.ui" line="935"/>
         <source>Battery level (0 - 100)</source>
         <translation>電量（0 - 100）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="935"/>
-        <location filename="../src/settings_dialog.ui" line="1260"/>
-        <location filename="../src/settings_dialog.ui" line="2029"/>
+        <location filename="../src/settings_dialog.ui" line="964"/>
+        <location filename="../src/settings_dialog.ui" line="1289"/>
+        <location filename="../src/settings_dialog.ui" line="2058"/>
         <source>0</source>
         <translation>0</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="952"/>
+        <location filename="../src/settings_dialog.ui" line="981"/>
         <source>System language</source>
         <translation>系統語言</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="989"/>
+        <location filename="../src/settings_dialog.ui" line="1018"/>
         <source>Check</source>
         <translation>檢查</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1006"/>
+        <location filename="../src/settings_dialog.ui" line="1035"/>
         <source>The name that will be displayed in emulated applications or games. Allow maximum of 30 characters.</source>
         <translation>將顯示於模擬應用程式或遊戲中的名稱。最多 30 個字元。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1009"/>
+        <location filename="../src/settings_dialog.ui" line="1038"/>
         <source>Friendly phone name</source>
         <translation>手機暱稱</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1034"/>
+        <location filename="../src/settings_dialog.ui" line="1063"/>
         <source>Hardware emulation</source>
         <translation>硬體模擬</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1048"/>
+        <location filename="../src/settings_dialog.ui" line="1077"/>
         <source>CPU emulator</source>
         <translation>CPU 模擬器</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1056"/>
+        <location filename="../src/settings_dialog.ui" line="1085"/>
         <source>Dynarmic (CPU recompiler)</source>
         <translation>Dynarmic（CPU 重編譯器）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1061"/>
+        <location filename="../src/settings_dialog.ui" line="1090"/>
         <source>Dyncom (CPU interpreter)</source>
         <translation>Dyncom（CPU 解譯器）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1073"/>
+        <location filename="../src/settings_dialog.ui" line="1102"/>
         <source>Choose the level of accuracy for timing operations.&lt;br&gt;The higher the level, the more CPU power is consumed, but potentially faster operation in some apps!</source>
         <translation>選擇計時操作的準確度。&lt;br&gt;準確度越高，耗用的 CPU 資源越多，但部分應用程式可能執行得更快！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1076"/>
+        <location filename="../src/settings_dialog.ui" line="1105"/>
         <source>Real-time accuracy</source>
         <translation>即時準確度</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1084"/>
+        <location filename="../src/settings_dialog.ui" line="1113"/>
         <source>Low</source>
         <translation>低</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1089"/>
+        <location filename="../src/settings_dialog.ui" line="1118"/>
         <source>Mid</source>
         <translation>中</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1094"/>
+        <location filename="../src/settings_dialog.ui" line="1123"/>
         <source>High</source>
         <translation>高</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1107"/>
+        <location filename="../src/settings_dialog.ui" line="1136"/>
         <source>Audio</source>
         <translation>音訊</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1115"/>
+        <location filename="../src/settings_dialog.ui" line="1144"/>
         <source>SF2 bank</source>
         <translation>SF2 音色庫</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1142"/>
-        <location filename="../src/settings_dialog.ui" line="1183"/>
+        <location filename="../src/settings_dialog.ui" line="1171"/>
+        <location filename="../src/settings_dialog.ui" line="1212"/>
         <source>Reset</source>
         <translation>重設</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1156"/>
+        <location filename="../src/settings_dialog.ui" line="1185"/>
         <source>HSB bank</source>
         <translation>HSB 音色庫</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1200"/>
+        <location filename="../src/settings_dialog.ui" line="1229"/>
         <source>MIDI backend</source>
         <translation>MIDI 後端</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1214"/>
+        <location filename="../src/settings_dialog.ui" line="1243"/>
         <source>TinySoundFont (High-quality, support SF2)</source>
         <translation>TinySoundFont（高品質，支援 SF2）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1219"/>
+        <location filename="../src/settings_dialog.ui" line="1248"/>
         <source>MiniBAE (Lower-quality, support HSB)</source>
         <translation>MiniBAE（品質較低，支援 HSB）</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1237"/>
+        <location filename="../src/settings_dialog.ui" line="1266"/>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1279"/>
+        <location filename="../src/settings_dialog.ui" line="1308"/>
         <source>Control</source>
         <translation>控制</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1294"/>
+        <location filename="../src/settings_dialog.ui" line="1323"/>
         <source>Profile</source>
         <translation>設定檔</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1317"/>
+        <location filename="../src/settings_dialog.ui" line="1346"/>
         <source>Add</source>
         <translation>新增</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="856"/>
-        <location filename="../src/settings_dialog.ui" line="1343"/>
+        <location filename="../src/settings_dialog.ui" line="885"/>
+        <location filename="../src/settings_dialog.ui" line="1372"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1361"/>
+        <location filename="../src/settings_dialog.ui" line="1390"/>
         <source>Note: One of the bindings is associated with a mouse button, touchscreen functionalities will be disabled.</source>
         <translation>注意：其中一個綁定與滑鼠按鍵相關聯，觸控螢幕功能將會停用。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1370"/>
+        <location filename="../src/settings_dialog.ui" line="1399"/>
         <source>Edit Key</source>
         <translation>編輯按鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1397"/>
+        <location filename="../src/settings_dialog.ui" line="1426"/>
         <source>Left softkey</source>
         <translation>左軟鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1435"/>
+        <location filename="../src/settings_dialog.ui" line="1464"/>
         <source>Up arrow</source>
         <translation>上方向鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1467"/>
+        <location filename="../src/settings_dialog.ui" line="1496"/>
         <source>Right softkey</source>
         <translation>右軟鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1503"/>
+        <location filename="../src/settings_dialog.ui" line="1532"/>
         <source>Left arrow</source>
         <translation>左方向鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1535"/>
+        <location filename="../src/settings_dialog.ui" line="1564"/>
         <source>Middle softkey</source>
         <translation>中軟鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1567"/>
+        <location filename="../src/settings_dialog.ui" line="1596"/>
         <source>Right arrow</source>
         <translation>右方向鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1603"/>
+        <location filename="../src/settings_dialog.ui" line="1632"/>
         <source>Green softkey</source>
         <translation>通話鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1635"/>
+        <location filename="../src/settings_dialog.ui" line="1664"/>
         <source>Down arrow</source>
         <translation>下方向鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1667"/>
+        <location filename="../src/settings_dialog.ui" line="1696"/>
         <source>Red softkey</source>
         <translation>結束鍵</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1703"/>
+        <location filename="../src/settings_dialog.ui" line="1732"/>
         <source>1</source>
         <translation>1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1735"/>
+        <location filename="../src/settings_dialog.ui" line="1764"/>
         <source>2</source>
         <translation>2</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1767"/>
+        <location filename="../src/settings_dialog.ui" line="1796"/>
         <source>3</source>
         <translation>3</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1803"/>
+        <location filename="../src/settings_dialog.ui" line="1832"/>
         <source>4</source>
         <translation>4</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1835"/>
+        <location filename="../src/settings_dialog.ui" line="1864"/>
         <source>5</source>
         <translation>5</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1867"/>
+        <location filename="../src/settings_dialog.ui" line="1896"/>
         <source>6</source>
         <translation>6</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1897"/>
+        <location filename="../src/settings_dialog.ui" line="1926"/>
         <source>7</source>
         <translation>7</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1929"/>
+        <location filename="../src/settings_dialog.ui" line="1958"/>
         <source>8</source>
         <translation>8</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1961"/>
+        <location filename="../src/settings_dialog.ui" line="1990"/>
         <source>9</source>
         <translation>9</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1997"/>
+        <location filename="../src/settings_dialog.ui" line="2026"/>
         <source>*</source>
         <translation>*</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="2061"/>
+        <location filename="../src/settings_dialog.ui" line="2090"/>
         <source>#</source>
         <translation>#</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="238"/>
+        <location filename="../src/settings_dialog.cpp" line="242"/>
         <source>Hosts</source>
         <translation>主機對應</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="321"/>
+        <location filename="../src/settings_dialog.cpp" line="327"/>
         <source>Default</source>
         <translation>預設</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="461"/>
+        <location filename="../src/settings_dialog.cpp" line="468"/>
         <source>Choose the data folder</source>
         <translation>選擇資料資料夾</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="463"/>
-        <location filename="../src/settings_dialog.cpp" line="1163"/>
-        <location filename="../src/settings_dialog.cpp" line="1188"/>
+        <location filename="../src/settings_dialog.cpp" line="470"/>
+        <location filename="../src/settings_dialog.cpp" line="1215"/>
+        <location filename="../src/settings_dialog.cpp" line="1240"/>
         <source>Relaunch needed</source>
         <translation>需要重新啟動</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="463"/>
+        <location filename="../src/settings_dialog.cpp" line="470"/>
         <source>This change requires relaunching the emulator.&lt;br&gt;Do you want to continue?</source>
         <translation>此變更需要重新啟動模擬器。&lt;br&gt;要繼續嗎？</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="545"/>
+        <location filename="../src/settings_dialog.cpp" line="552"/>
         <source>Please wait</source>
         <translation>請稍候</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="546"/>
+        <location filename="../src/settings_dialog.cpp" line="553"/>
         <source>Validation is in process. Please do not exit or launch applications until this operation is done.</source>
         <translation>驗證進行中。在此作業完成前，請勿結束程式或啟動應用程式。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="566"/>
+        <location filename="../src/settings_dialog.cpp" line="573"/>
         <source>Validation done!</source>
         <translation>驗證完成！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="566"/>
+        <location filename="../src/settings_dialog.cpp" line="573"/>
         <source>The validation has successfully completed!</source>
         <translation>驗證已順利完成！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="577"/>
+        <location filename="../src/settings_dialog.cpp" line="584"/>
         <source>Enter new device name</source>
         <translation>輸入新的裝置名稱</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="602"/>
+        <location filename="../src/settings_dialog.cpp" line="609"/>
         <source>Delete device?</source>
         <translation>刪除裝置？</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="602"/>
+        <location filename="../src/settings_dialog.cpp" line="609"/>
         <source>This device&apos;s data will be deleted along with it.&lt;br&gt;The emulator will relaunch to finish.</source>
         <translation>此裝置的資料將一併刪除。&lt;br&gt;模擬器會重新啟動以完成作業。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="702"/>
+        <location filename="../src/settings_dialog.cpp" line="709"/>
         <source>Unbind</source>
         <translation>解除綁定</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="751"/>
+        <location filename="../src/settings_dialog.cpp" line="759"/>
         <source>Waiting for input</source>
         <translation>等待輸入</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="766"/>
-        <location filename="../src/settings_dialog.cpp" line="812"/>
+        <location filename="../src/settings_dialog.cpp" line="774"/>
+        <location filename="../src/settings_dialog.cpp" line="848"/>
         <source>Mouse button %1</source>
         <translation>滑鼠按鍵 %1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="768"/>
+        <location filename="../src/settings_dialog.cpp" line="776"/>
         <source>Controller %1 : Button %2</source>
         <translation>控制器 %1 ：按鈕 %2</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="879"/>
-        <location filename="../src/settings_dialog.cpp" line="903"/>
+        <location filename="../src/settings_dialog.cpp" line="789"/>
+        <source>Save states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="810"/>
+        <source>Save state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="811"/>
+        <source>Load latest state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="915"/>
+        <location filename="../src/settings_dialog.cpp" line="939"/>
         <source>Enter profile name</source>
         <translation>輸入設定檔名稱</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="887"/>
+        <location filename="../src/settings_dialog.cpp" line="923"/>
         <source>Profile creation failed</source>
         <translation>建立設定檔失敗</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="887"/>
-        <location filename="../src/settings_dialog.cpp" line="911"/>
+        <location filename="../src/settings_dialog.cpp" line="923"/>
+        <location filename="../src/settings_dialog.cpp" line="947"/>
         <source>A profile with that name already exists!</source>
         <translation>已有同名設定檔！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="911"/>
+        <location filename="../src/settings_dialog.cpp" line="947"/>
         <source>Profile rename failed</source>
         <translation>重新命名設定檔失敗</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="926"/>
+        <location filename="../src/settings_dialog.cpp" line="962"/>
         <source>Profile deletion failed</source>
         <translation>刪除設定檔失敗</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="926"/>
+        <location filename="../src/settings_dialog.cpp" line="962"/>
         <source>This is the only profile left!</source>
         <translation>這是僅剩的設定檔！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="964"/>
+        <location filename="../src/settings_dialog.cpp" line="1000"/>
         <source>&lt;b&gt;Configuration for:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;設定對象：&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="967"/>
-        <location filename="../src/settings_dialog.cpp" line="973"/>
+        <location filename="../src/settings_dialog.cpp" line="1003"/>
+        <location filename="../src/settings_dialog.cpp" line="1009"/>
         <source>None</source>
         <translation>無</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1082"/>
+        <location filename="../src/settings_dialog.cpp" line="1037"/>
+        <source>Decided by app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="1041"/>
+        <source>Mode %1 (%2×%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="1134"/>
         <source>IMEI sequence contains non-numeric character!</source>
         <translation>IMEI 序列含有非數字字元！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1085"/>
+        <location filename="../src/settings_dialog.cpp" line="1137"/>
         <source>IMEI sequence has invalid sum!</source>
         <translation>IMEI 序列的檢查碼無效！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1088"/>
+        <location filename="../src/settings_dialog.cpp" line="1140"/>
         <source>IMEI sequence length must be 15!</source>
         <translation>IMEI 序列長度必須為 15！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1094"/>
+        <location filename="../src/settings_dialog.cpp" line="1146"/>
         <source>Unidentified error!</source>
         <translation>不明的錯誤！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1101"/>
+        <location filename="../src/settings_dialog.cpp" line="1153"/>
         <source>IMEI valid!</source>
         <translation>IMEI 有效！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1101"/>
+        <location filename="../src/settings_dialog.cpp" line="1153"/>
         <source>The IMEI sequence is valid!</source>
         <translation>IMEI 序列有效！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1104"/>
+        <location filename="../src/settings_dialog.cpp" line="1156"/>
         <source>IMEI invalid!</source>
         <translation>IMEI 無效！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1114"/>
+        <location filename="../src/settings_dialog.cpp" line="1166"/>
         <source>Your IMEI is invalid because: %1.&lt;br&gt;Do you want to edit the current IMEI instead of closing? Choosing &quot;No&quot; will save the current IMEI value.</source>
         <translation>您的 IMEI 無效，原因：%1。&lt;br&gt;要改為編輯目前的 IMEI，而不是關閉嗎？選擇「否」將儲存目前的 IMEI 值。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1116"/>
+        <location filename="../src/settings_dialog.cpp" line="1168"/>
         <source>Cancel closing</source>
         <translation>取消關閉</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1163"/>
+        <location filename="../src/settings_dialog.cpp" line="1215"/>
         <source>This change will be effective on the next launch of the emulator.</source>
         <translation>此變更將於下次啟動模擬器時生效。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1171"/>
+        <location filename="../src/settings_dialog.cpp" line="1223"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1171"/>
+        <location filename="../src/settings_dialog.cpp" line="1223"/>
         <source>Are you sure about this? Your current theme will be reset, all message boxes that have been disabled will be re-enabled, and all recent mounts will be cleared.</source>
         <translation>確定要這麼做嗎？目前的主題將被重設、所有已停用的訊息方塊將重新啟用，最近的掛載紀錄也將清除。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1188"/>
+        <location filename="../src/settings_dialog.cpp" line="1240"/>
         <source>The language will be updated on the next launch of the emulator.</source>
         <translation>語言將於下次啟動模擬器時更新。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1215"/>
+        <location filename="../src/settings_dialog.cpp" line="1267"/>
         <source>Pick the screen background color</source>
         <translation>選取螢幕背景顏色</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1280"/>
+        <location filename="../src/settings_dialog.cpp" line="1332"/>
         <source>Successfully changed</source>
         <translation>修改成功</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1280"/>
+        <location filename="../src/settings_dialog.cpp" line="1332"/>
         <source>Next time the application requests to play a new MIDI, the choosen backend will be used!</source>
         <translation>下次應用程式要求播放新的 MIDI 時，將使用所選的後端！</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1293"/>
+        <location filename="../src/settings_dialog.cpp" line="1345"/>
         <source>Choose the HSB bank file</source>
         <translation>選擇 HSB 音色庫檔案</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1316"/>
+        <location filename="../src/settings_dialog.cpp" line="1368"/>
         <source>Choose the SF2 bank file</source>
         <translation>選擇 SF2 音色庫檔案</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1352"/>
+        <location filename="../src/settings_dialog.cpp" line="1404"/>
         <source>Emulator reset needed</source>
         <translation>需要重設模擬器</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1352"/>
+        <location filename="../src/settings_dialog.cpp" line="1404"/>
         <source>This change will be effective after resetting the emulator through Emulation menu, or on the next launch of the emulator.</source>
         <translation>此變更將在透過「模擬」選單重設模擬器後，或於下次啟動模擬器時生效。</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1434"/>
+        <location filename="../src/settings_dialog.cpp" line="1512"/>
         <source>Choose the background image</source>
         <translation>選擇背景圖片</translation>
     </message>
@@ -2249,37 +2342,37 @@ Preferred option will automatically enable this on S60v1/S60v2 devices.</source>
         <translation>正在解壓縮… %p%</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="93"/>
+        <location filename="../src/updater.cpp" line="94"/>
         <source>Update failed</source>
         <translation>更新失敗</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="102"/>
+        <location filename="../src/updater.cpp" line="103"/>
         <source>Downloaded update is not a zip file!</source>
         <translation>下載的更新不是 zip 檔！</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="150"/>
+        <location filename="../src/updater.cpp" line="151"/>
         <source>The downloaded archive zip is corrupted</source>
         <translation>下載的 zip 封存檔已損毀</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="138"/>
+        <location filename="../src/updater.cpp" line="139"/>
         <source>Extracted: %1</source>
         <translation>已解壓縮：%1</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="167"/>
+        <location filename="../src/updater.cpp" line="168"/>
         <source>Update&apos;s archive file does not exist!</source>
         <translation>更新的封存檔不存在！</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="182"/>
+        <location filename="../src/updater.cpp" line="183"/>
         <source>Update success</source>
         <translation>更新成功</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="182"/>
+        <location filename="../src/updater.cpp" line="183"/>
         <source>Update success. Relaunch the emulator?</source>
         <translation>更新成功。要重新啟動模擬器嗎？</translation>
     </message>

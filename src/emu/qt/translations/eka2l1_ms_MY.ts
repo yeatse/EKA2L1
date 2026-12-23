@@ -4,7 +4,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/utils.cpp" line="129"/>
+        <location filename="../src/utils.cpp" line="130"/>
         <source>EKA2L1 - Symbian OS emulator</source>
         <translation type="unfinished">EKA2L1 - Symbian OS emulator</translation>
     </message>
@@ -83,7 +83,7 @@
 <context>
     <name>applist_device_combo</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="93"/>
+        <location filename="../src/applistwidget.cpp" line="83"/>
         <source>Device</source>
         <translation>Peranti</translation>
     </message>
@@ -91,7 +91,7 @@
 <context>
     <name>applist_search_bar</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="61"/>
+        <location filename="../src/applistwidget.cpp" line="51"/>
         <source>Search</source>
         <translation>Carian</translation>
     </message>
@@ -99,42 +99,42 @@
 <context>
     <name>applist_widget</name>
     <message>
-        <location filename="../src/applistwidget.cpp" line="725"/>
+        <location filename="../src/applistwidget.cpp" line="533"/>
         <source>&lt;br&gt;App UID: 0x%1</source>
         <translation>App UID: 0x</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="797"/>
+        <location filename="../src/applistwidget.cpp" line="604"/>
         <source>Enter a new name</source>
         <translation type="unfinished">Enter a new name</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="806"/>
+        <location filename="../src/applistwidget.cpp" line="613"/>
         <source>Update name failed</source>
         <translation type="unfinished">Update name failed</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="806"/>
+        <location filename="../src/applistwidget.cpp" line="613"/>
         <source>An error occured while trying to rename the app!</source>
         <translation type="unfinished">An error occured while trying to rename the app!</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="815"/>
+        <location filename="../src/applistwidget.cpp" line="622"/>
         <source>Delete app failed</source>
         <translation type="unfinished">Delete app failed</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="815"/>
+        <location filename="../src/applistwidget.cpp" line="622"/>
         <source>An error occured while trying to delete the app!</source>
         <translation type="unfinished">An error occured while trying to delete the app!</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="835"/>
+        <location filename="../src/applistwidget.cpp" line="642"/>
         <source>Rename</source>
         <translation>Namakan semula</translation>
     </message>
     <message>
-        <location filename="../src/applistwidget.cpp" line="836"/>
+        <location filename="../src/applistwidget.cpp" line="643"/>
         <source>Delete</source>
         <translation>Padam</translation>
     </message>
@@ -351,107 +351,107 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="117"/>
+        <location filename="../src/device_install_dialog.cpp" line="118"/>
         <source>Choose the firmware variant to install</source>
         <translation>Pilih variasi perisian tegar untuk dipasang</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="200"/>
+        <location filename="../src/device_install_dialog.cpp" line="201"/>
         <source>Installation completed</source>
         <translation>Pemasangan selesai</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="201"/>
+        <location filename="../src/device_install_dialog.cpp" line="202"/>
         <source>Device %1 (%2) has been successfully installed!</source>
         <translation>Peranti telah berjaya dipasang!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="209"/>
+        <location filename="../src/device_install_dialog.cpp" line="210"/>
         <source>The device has already been installed!</source>
         <translation>Peranti sudah dipasang!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="213"/>
+        <location filename="../src/device_install_dialog.cpp" line="214"/>
         <source>Fail to determine product information from the dump!</source>
         <translation>Gagal untuk menentukan informasi produk dari longakan!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="217"/>
+        <location filename="../src/device_install_dialog.cpp" line="218"/>
         <source>One of the FPSX files provided in the firmware is corrupted!</source>
         <translation>Salah satu fail FPSX diberikan dalam perisian mengalami kerosakan!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="221"/>
+        <location filename="../src/device_install_dialog.cpp" line="222"/>
         <source>An unknown error has occured. Please contact the developers with your log!</source>
         <translation>Masalah yang tidak pasti telah terjadi. Sila hubungi pembangun dengan log anda!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="225"/>
+        <location filename="../src/device_install_dialog.cpp" line="226"/>
         <source>The disk space is insufficient to perform the device install! Please free your disk space!</source>
         <translation type="unfinished">The disk space is insufficient to perform the device install! Please free your disk space!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="229"/>
+        <location filename="../src/device_install_dialog.cpp" line="230"/>
         <source>Some files provided for installation do not exist anymore. Please keep them intact until the installation is done!</source>
         <translation>Fail disumbangkan untuk pemasangan tidak lagi wujud. Tolong biarkan fail kekal sehingga proses pemasangan selesai!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="233"/>
+        <location filename="../src/device_install_dialog.cpp" line="234"/>
         <source>The ROFS in the firmware file is corrupted! Please make sure your firmware files are not corrupted.</source>
         <translation type="unfinished">The ROFS in the firmware file is corrupted! Please make sure your firmware files are not corrupted.</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="237"/>
+        <location filename="../src/device_install_dialog.cpp" line="238"/>
         <source>Fail to copy ROM file!</source>
         <translation>Gagal menyalin file ROM!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="241"/>
+        <location filename="../src/device_install_dialog.cpp" line="242"/>
         <source>The provided ROM is corrupted! Please make sure your ROM is valid!</source>
         <translation type="unfinished">The provided ROM is corrupted! Please make sure your ROM is valid!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="245"/>
+        <location filename="../src/device_install_dialog.cpp" line="246"/>
         <source>The provided RPKG is corrupted! Please make sure your RPKG is valid!</source>
         <translation type="unfinished">The provided RPKG is corrupted! Please make sure your RPKG is valid!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="249"/>
+        <location filename="../src/device_install_dialog.cpp" line="250"/>
         <source>The provided VPL file is invalid. Please check your firmware files again!</source>
         <translation type="unfinished">The provided VPL file is invalid. Please check your firmware files again!</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="257"/>
+        <location filename="../src/device_install_dialog.cpp" line="258"/>
         <source>Installation failed</source>
         <translation>Pemasangan gagal</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="266"/>
+        <location filename="../src/device_install_dialog.cpp" line="267"/>
         <source>Choose VPL file</source>
         <translation>Pilih fail VPL</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="267"/>
+        <location filename="../src/device_install_dialog.cpp" line="268"/>
         <source>VPL file (*.vpl);;All files (*.*)</source>
         <translation type="unfinished">VPL file (*.vpl);;All files (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="276"/>
+        <location filename="../src/device_install_dialog.cpp" line="277"/>
         <source>Choose the ROM</source>
         <translation>Pilih ROM</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="277"/>
+        <location filename="../src/device_install_dialog.cpp" line="278"/>
         <source>ROM file (*.rom *.ROM);;All files (*.*)</source>
         <translation type="unfinished">ROM file (*.rom *.ROM);;All files (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="301"/>
+        <location filename="../src/device_install_dialog.cpp" line="302"/>
         <source>Choose the RPKG</source>
         <translation>Pilih RPKG</translation>
     </message>
     <message>
-        <location filename="../src/device_install_dialog.cpp" line="302"/>
+        <location filename="../src/device_install_dialog.cpp" line="303"/>
         <source>RPKG file (*.rpkg *.RPKG);;All files (*.*</source>
         <translation type="unfinished">RPKG file (*.rpkg *.RPKG);;All files (*.*</translation>
     </message>
@@ -699,163 +699,178 @@
         <translation>Pelagakan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="137"/>
+        <location filename="../src/mainwindow.ui" line="140"/>
         <source>Bluetooth</source>
         <translation type="unfinished">Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="141"/>
+        <location filename="../src/mainwindow.ui" line="144"/>
         <source>Netplay</source>
         <translation type="unfinished">Netplay</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="150"/>
+        <location filename="../src/mainwindow.ui" line="153"/>
         <source>Control</source>
         <translation>Pengawalan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="165"/>
+        <location filename="../src/mainwindow.ui" line="168"/>
+        <source>Save state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="173"/>
+        <source>Load latest state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="178"/>
+        <source>Load state...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.ui" line="183"/>
         <source>About</source>
         <translation>Tentang</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="170"/>
+        <location filename="../src/mainwindow.ui" line="188"/>
         <source>Package</source>
         <translation>Pakej</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="175"/>
+        <location filename="../src/mainwindow.ui" line="193"/>
         <source>Device</source>
         <translation>Peranti</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="180"/>
+        <location filename="../src/mainwindow.ui" line="198"/>
         <source>Package manager</source>
         <translation>Pengurus Pakej</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="188"/>
+        <location filename="../src/mainwindow.ui" line="206"/>
         <source>Settings</source>
         <translation>Tetapan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="196"/>
+        <location filename="../src/mainwindow.ui" line="214"/>
         <source>Pause</source>
         <translation>Berhenti seketika</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="201"/>
+        <location filename="../src/mainwindow.ui" line="219"/>
         <source>Stop</source>
         <translation>Berhenti</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="206"/>
+        <location filename="../src/mainwindow.ui" line="224"/>
         <source>Restart</source>
         <translation>Mulakan semula</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="211"/>
+        <location filename="../src/mainwindow.ui" line="229"/>
         <source>Threads</source>
         <translation>Bebenang</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="216"/>
+        <location filename="../src/mainwindow.ui" line="234"/>
         <source>Mutexes</source>
         <translation type="unfinished">Mutexes</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="221"/>
+        <location filename="../src/mainwindow.ui" line="239"/>
         <source>Chunks</source>
         <translation type="unfinished">Chunks</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="226"/>
+        <location filename="../src/mainwindow.ui" line="244"/>
         <source>Window tree</source>
         <translation>Tetingkap pokok</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="234"/>
+        <location filename="../src/mainwindow.ui" line="252"/>
         <source>Fullscreen</source>
         <translation>Skrin penuh</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="245"/>
+        <location filename="../src/mainwindow.ui" line="263"/>
         <source>Recent dumps</source>
         <translation>Longgokan terbaru</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="285"/>
+        <location filename="../src/mainwindow.ui" line="303"/>
         <source>Folder</source>
         <translation>Fail</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="295"/>
+        <location filename="../src/mainwindow.ui" line="313"/>
         <source>Refresh app list</source>
         <translation type="unfinished">Refresh app list</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="300"/>
+        <location filename="../src/mainwindow.ui" line="318"/>
         <source>Friends&apos;s IP addresses</source>
         <translation type="unfinished">Friends&apos;s IP addresses</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="305"/>
+        <location filename="../src/mainwindow.ui" line="323"/>
         <source>Button mapping editor</source>
         <translation type="unfinished">Button mapping editor</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="310"/>
+        <location filename="../src/mainwindow.ui" line="328"/>
         <source>Touch mapping editor</source>
         <translation type="unfinished">Touch mapping editor</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="315"/>
+        <location filename="../src/mainwindow.ui" line="333"/>
         <source>N-Gage card game</source>
         <translation type="unfinished">N-Gage card game</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="320"/>
+        <location filename="../src/mainwindow.ui" line="338"/>
         <source>Check for update</source>
         <translation type="unfinished">Check for update</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="325"/>
+        <location filename="../src/mainwindow.ui" line="343"/>
         <source>Launch process</source>
         <translation type="unfinished">Launch process</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="335"/>
+        <location filename="../src/mainwindow.ui" line="353"/>
         <source>Configure</source>
         <translation type="unfinished">Configure</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.ui" line="346"/>
+        <location filename="../src/mainwindow.ui" line="364"/>
         <source>Stretch to fill window (ignore aspect ratio)</source>
         <translation type="unfinished">Stretch to fill window (ignore aspect ratio)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="321"/>
+        <location filename="../src/mainwindow.cpp" line="357"/>
         <source>Clear menu</source>
         <translation>Kosongkan menu</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="398"/>
+        <location filename="../src/mainwindow.cpp" line="451"/>
         <source>Touchscreen disabled</source>
         <translation>Skrin-sentuh nyahaktif</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="398"/>
+        <location filename="../src/mainwindow.cpp" line="451"/>
         <source>Some of your current keybinds are associated with mouse buttons. Therefore emulated touchscreen is disabled.&lt;br&gt;&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt;&lt;br&gt;Touchscreen can be re-enabled by rebinding mouse buttons with keyboard keys.</source>
         <translation type="unfinished">Some of your current keybinds are associated with mouse buttons. Therefore emulated touchscreen is disabled.&lt;br&gt;&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt;&lt;br&gt;Touchscreen can be re-enabled by rebinding mouse buttons with keyboard keys.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="399"/>
-        <location filename="../src/mainwindow.cpp" line="486"/>
+        <location filename="../src/mainwindow.cpp" line="452"/>
+        <location filename="../src/mainwindow.cpp" line="538"/>
         <source>Don&apos;t show this again</source>
         <translation>Jangan tunjuk mesej ini lagi</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="485"/>
+        <location filename="../src/mainwindow.cpp" line="537"/>
         <source>No device installed</source>
         <translation>Tiada pemasangan peranti</translation>
     </message>
@@ -864,342 +879,390 @@
         <translation type="vanished">Kamu tiada memasang sebarang peranti. Sila memasang peranti atau ikuti arahan pemasangan di muka surat Github EKA2L1.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="485"/>
+        <location filename="../src/mainwindow.cpp" line="537"/>
         <source>You have not installed any device. Please visit &lt;a href=&quot;%1&quot;&gt;EKA2L1 wiki&lt;/a&gt; to get started or install a device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="499"/>
+        <location filename="../src/mainwindow.cpp" line="551"/>
         <source>Browsing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="499"/>
+        <location filename="../src/mainwindow.cpp" line="551"/>
         <source>App list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="757"/>
+        <location filename="../src/mainwindow.cpp" line="769"/>
+        <source>State saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="813"/>
+        <location filename="../src/mainwindow.cpp" line="836"/>
+        <source>There is no state to load.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="817"/>
+        <source>This state can&apos;t be loaded now: the game has opened or closed windows since. Return to the screen you saved on and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="821"/>
+        <source>The state of this game can&apos;t be saved or loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="825"/>
+        <source>The game is busy. Try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="829"/>
+        <location filename="../src/mainwindow.cpp" line="836"/>
+        <source>Save states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="841"/>
+        <location filename="../src/mainwindow.cpp" line="890"/>
+        <source>State loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="848"/>
+        <source>Load state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="855"/>
+        <source>No states have been saved in this session yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="953"/>
         <source>Installing &lt;b&gt;%1&lt;/b&gt;</source>
         <translation type="unfinished">Installing &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="770"/>
+        <location filename="../src/mainwindow.cpp" line="966"/>
         <source>Choose the N-Gage game card folder</source>
         <translation type="unfinished">Choose the N-Gage game card folder</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="778"/>
+        <location filename="../src/mainwindow.cpp" line="974"/>
         <source>Installing N-Gage game...</source>
         <translation type="unfinished">Installing N-Gage game...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="795"/>
+        <location filename="../src/mainwindow.cpp" line="991"/>
         <source>Install success!</source>
         <translation type="unfinished">Install success!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="795"/>
+        <location filename="../src/mainwindow.cpp" line="991"/>
         <source>Successfully install N-Gage card game: &lt;b&gt;%1&lt;/b&gt;</source>
         <translation type="unfinished">Successfully install N-Gage card game: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="801"/>
+        <location filename="../src/mainwindow.cpp" line="997"/>
         <source>Can&apos;t find the game data folder!</source>
         <translation type="unfinished">Can&apos;t find the game data folder!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="805"/>
+        <location filename="../src/mainwindow.cpp" line="1001"/>
         <source>There is more than one game in the given card game folder!</source>
         <translation type="unfinished">There is more than one game in the given card game folder!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="809"/>
+        <location filename="../src/mainwindow.cpp" line="1005"/>
         <source>The game information file does not exist in the card game folder!</source>
         <translation type="unfinished">The game information file does not exist in the card game folder!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="813"/>
+        <location filename="../src/mainwindow.cpp" line="1009"/>
         <source>The game information file has been corrupted. Please check your data&apos;s validity!</source>
         <translation type="unfinished">The game information file has been corrupted. Please check your data&apos;s validity!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="817"/>
+        <location filename="../src/mainwindow.cpp" line="1013"/>
         <source>General error occured...</source>
         <translation type="unfinished">General error occured...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="822"/>
-        <location filename="../src/mainwindow.cpp" line="824"/>
-        <location filename="../src/mainwindow.cpp" line="1812"/>
+        <location filename="../src/mainwindow.cpp" line="1018"/>
+        <location filename="../src/mainwindow.cpp" line="1020"/>
+        <location filename="../src/mainwindow.cpp" line="2021"/>
         <source>Install failed</source>
         <translation type="unfinished">Install failed</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="822"/>
+        <location filename="../src/mainwindow.cpp" line="1018"/>
         <source>Installation failed with error:
   -%1</source>
         <translation type="unfinished">Installation failed with error:
   -%1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="824"/>
+        <location filename="../src/mainwindow.cpp" line="1020"/>
         <source>Installation of %1% failed with error:
   -%2</source>
         <translation type="unfinished">Installation of %1% failed with error:
   -%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="892"/>
+        <location filename="../src/mainwindow.cpp" line="1088"/>
         <source>MMC ID found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="892"/>
+        <location filename="../src/mainwindow.cpp" line="1088"/>
         <source>MMC ID found in folder name. Using it as current MMC ID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="901"/>
-        <location filename="../src/mainwindow.cpp" line="1222"/>
+        <location filename="../src/mainwindow.cpp" line="1097"/>
+        <location filename="../src/mainwindow.cpp" line="1429"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="904"/>
+        <location filename="../src/mainwindow.cpp" line="1100"/>
         <source>Extracting game dump files</source>
         <translation type="unfinished">Extracting game dump files</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="921"/>
+        <location filename="../src/mainwindow.cpp" line="1117"/>
         <source>Mounting aborted</source>
         <translation type="unfinished">Mounting aborted</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="926"/>
+        <location filename="../src/mainwindow.cpp" line="1122"/>
         <source>The ZIP file is corrupted!</source>
         <translation>Fail ZIP rosak!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="931"/>
+        <location filename="../src/mainwindow.cpp" line="1127"/>
         <source>The ZIP does not have System folder in the root folder. System folder must exist in a game dump.</source>
         <translation type="unfinished">The ZIP does not have System folder in the root folder. System folder must exist in a game dump.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="937"/>
+        <location filename="../src/mainwindow.cpp" line="1133"/>
         <source>The choosen file is not a ZIP file!</source>
         <translation type="unfinished">The choosen file is not a ZIP file!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="954"/>
+        <location filename="../src/mainwindow.cpp" line="1150"/>
         <source>Game card problem</source>
         <translation>Kad permainan bermasalah</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="954"/>
+        <location filename="../src/mainwindow.cpp" line="1150"/>
         <source>The game card dump has case-sensitive files. This may cause problems with the emulator.</source>
         <translation type="unfinished">The game card dump has case-sensitive files. This may cause problems with the emulator.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="958"/>
+        <location filename="../src/mainwindow.cpp" line="1154"/>
         <source>Game card dump folder correction</source>
         <translation>Pembetulan fail longgokan kad permainan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="958"/>
+        <location filename="../src/mainwindow.cpp" line="1154"/>
         <source>The selected path seems to be incorrect.&lt;br&gt;Do you want the emulator to correct it?</source>
         <translation type="unfinished">The selected path seems to be incorrect.&lt;br&gt;Do you want the emulator to correct it?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1016"/>
+        <location filename="../src/mainwindow.cpp" line="1212"/>
         <source>Choose the game card dump folder</source>
         <translation>Pilih longgokan kad permainan fail</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1036"/>
+        <location filename="../src/mainwindow.cpp" line="1232"/>
         <source>Choose the game card zip</source>
         <translation>Pilih kad permainan zip</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1097"/>
-        <location filename="../src/mainwindow.cpp" line="1108"/>
-        <location filename="../src/mainwindow.cpp" line="1112"/>
-        <location filename="../src/mainwindow.cpp" line="1116"/>
+        <location filename="../src/mainwindow.cpp" line="1297"/>
+        <location filename="../src/mainwindow.cpp" line="1308"/>
+        <location filename="../src/mainwindow.cpp" line="1312"/>
+        <location filename="../src/mainwindow.cpp" line="1316"/>
         <source>Application exited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1097"/>
+        <location filename="../src/mainwindow.cpp" line="1297"/>
         <source>The application exited normally</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1108"/>
+        <location filename="../src/mainwindow.cpp" line="1308"/>
         <source>The application was killed with code: %1/%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1112"/>
+        <location filename="../src/mainwindow.cpp" line="1312"/>
         <source>The application panicked with code: %1/%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1116"/>
+        <location filename="../src/mainwindow.cpp" line="1316"/>
         <source>The application terminated with code: %1/%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1145"/>
+        <location filename="../src/mainwindow.cpp" line="1349"/>
         <source>Playing %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1146"/>
+        <location filename="../src/mainwindow.cpp" line="1350"/>
         <source>In game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1169"/>
+        <location filename="../src/mainwindow.cpp" line="1376"/>
         <source>Launch failed</source>
         <translation type="unfinished">Launch failed</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1169"/>
+        <location filename="../src/mainwindow.cpp" line="1376"/>
         <source>Fail to launch the selected application!</source>
         <translation type="unfinished">Fail to launch the selected application!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1186"/>
+        <location filename="../src/mainwindow.cpp" line="1393"/>
         <source>Document</source>
         <translation>Dokumen</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1204"/>
+        <location filename="../src/mainwindow.cpp" line="1411"/>
         <source>Choose a language for the package</source>
         <translation>Pilih pakej bahasa</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1225"/>
+        <location filename="../src/mainwindow.cpp" line="1432"/>
         <source>Installing package progress</source>
         <translation>Progres pemasangan pakej</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1252"/>
+        <location filename="../src/mainwindow.cpp" line="1456"/>
         <source>Installation aborted</source>
         <translation>Pemasangan ditamatkan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1252"/>
+        <location filename="../src/mainwindow.cpp" line="1456"/>
         <source>The installation has been canceled</source>
         <translation>Pemasangan telah dihentikan</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1257"/>
+        <location filename="../src/mainwindow.cpp" line="1461"/>
         <source>Installation failed</source>
         <translation>Pemasangan gagal</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1257"/>
+        <location filename="../src/mainwindow.cpp" line="1461"/>
         <source>Fail to install package at path: %1. Ensure the path points to a valid SIS/SISX file.</source>
         <translation>Pemasangan pakej gagal pada arah: Pastikan arah yang ditujukan sahih fail SIS/SISX.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1264"/>
+        <location filename="../src/mainwindow.cpp" line="1468"/>
         <source>Installation success</source>
         <translation>Pemasangan berjaya</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1264"/>
+        <location filename="../src/mainwindow.cpp" line="1468"/>
         <source>Package has been successfully installed</source>
         <translation>Pakej telah berjaya dipasang dengan berjaya</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1289"/>
+        <location filename="../src/mainwindow.cpp" line="1493"/>
         <source>Choose the file to install</source>
         <translation>Pilih fail untuk dipasang</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1289"/>
+        <location filename="../src/mainwindow.cpp" line="1493"/>
         <source>SIS file (*.sis *.sisx)</source>
         <translation>Fail SIS (*.sis *.sisx)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1484"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Load theme failed!</source>
         <translation>Gagal memuatkan tema!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1484"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>The Dark theme&apos;s style file can&apos;t be found!</source>
         <translation>Fail tema gelap tidak ditemui!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1630"/>
+        <location filename="../src/mainwindow.cpp" line="1839"/>
         <source>Continue to modify friends&apos; IP addresses</source>
         <translation type="unfinished">Continue to modify friends&apos; IP addresses</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1631"/>
+        <location filename="../src/mainwindow.cpp" line="1840"/>
         <source>This dialog will show all stored IP addresses, which has the potential of revealing others&apos; personal information.&lt;br&gt;Do you wish to continue?</source>
         <translation type="unfinished">This dialog will show all stored IP addresses, which has the potential of revealing others&apos; personal information.&lt;br&gt;Do you wish to continue?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1648"/>
+        <location filename="../src/mainwindow.cpp" line="1857"/>
         <source>Bluetooth manager service not available!</source>
         <translation type="unfinished">Bluetooth manager service not available!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1648"/>
+        <location filename="../src/mainwindow.cpp" line="1857"/>
         <source>The emulated device does not have a bluetooth manager service! Bluetooth is not supported.</source>
         <translation type="unfinished">The emulated device does not have a bluetooth manager service! Bluetooth is not supported.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1765"/>
+        <location filename="../src/mainwindow.cpp" line="1974"/>
         <source>Choose the JAR file to install</source>
         <translation type="unfinished">Choose the JAR file to install</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1765"/>
+        <location filename="../src/mainwindow.cpp" line="1974"/>
         <source>JAR file (*.jar)</source>
         <translation type="unfinished">JAR file (*.jar)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1773"/>
+        <location filename="../src/mainwindow.cpp" line="1982"/>
         <source>%1 version %2 (by %3) has been installed!</source>
         <translation type="unfinished">%1 version %2 (by %3) has been installed!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1776"/>
+        <location filename="../src/mainwindow.cpp" line="1985"/>
         <source>Install success</source>
         <translation type="unfinished">Install success</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1788"/>
+        <location filename="../src/mainwindow.cpp" line="1997"/>
         <source>Can not add the JAR to the apps database!</source>
         <translation type="unfinished">Can not add the JAR to the apps database!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1792"/>
+        <location filename="../src/mainwindow.cpp" line="2001"/>
         <source>The given file is not a valid JAR file!</source>
         <translation type="unfinished">The given file is not a valid JAR file!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1796"/>
+        <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>Can not find the JAR file!</source>
         <translation type="unfinished">Can not find the JAR file!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1800"/>
+        <location filename="../src/mainwindow.cpp" line="2009"/>
         <source>The JAR needs MIDP-2.0, but the emulator only support MIDP-1.0 JAR running on S60v1 devices!</source>
         <translation type="unfinished">The JAR needs MIDP-2.0, but the emulator only support MIDP-1.0 JAR running on S60v1 devices!</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1804"/>
+        <location filename="../src/mainwindow.cpp" line="2013"/>
         <source>The JAR can not be installed for this current device! Only S60v1 devices can install this JAR at the moment</source>
         <translation type="unfinished">The JAR can not be installed for this current device! Only S60v1 devices can install this JAR at the moment</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1808"/>
+        <location filename="../src/mainwindow.cpp" line="2017"/>
         <source>An unexpected error has happened. Error code: %1</source>
         <translation type="unfinished">An unexpected error has happened. Error code: %1</translation>
     </message>
@@ -1300,803 +1363,833 @@
         <translation type="unfinished">Time delay (0-1000us)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="205"/>
+        <location filename="../src/settings_dialog.ui" line="234"/>
         <source>Screen scale factor</source>
         <translation type="unfinished">Screen scale factor</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="213"/>
+        <location filename="../src/settings_dialog.ui" line="242"/>
         <source>Fit the window</source>
         <translation type="unfinished">Fit the window</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="243"/>
+        <location filename="../src/settings_dialog.ui" line="272"/>
         <source>Save screen scale and rotations</source>
         <translation>Simpan kebesaran dan putaran skrin</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="253"/>
+        <location filename="../src/settings_dialog.ui" line="282"/>
         <source>Inherit these settings for child processes</source>
         <translation type="unfinished">Inherit these settings for child processes</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="260"/>
+        <location filename="../src/settings_dialog.ui" line="289"/>
         <source>Use shader for upscaling</source>
         <translation type="unfinished">Use shader for upscaling</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="276"/>
+        <location filename="../src/settings_dialog.ui" line="305"/>
         <source>Upscale shader</source>
         <translation type="unfinished">Upscale shader</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="292"/>
+        <location filename="../src/settings_dialog.ui" line="321"/>
         <source>Hide system applications across all devices</source>
         <translation type="unfinished">Hide system applications across all devices</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="295"/>
+        <location filename="../src/settings_dialog.ui" line="324"/>
         <source>Hide system applications</source>
         <translation type="unfinished">Hide system applications</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="327"/>
+        <location filename="../src/settings_dialog.ui" line="356"/>
         <source>Debugging</source>
         <translation>Menyahpepijat</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="341"/>
+        <location filename="../src/settings_dialog.ui" line="370"/>
         <source>CPU read</source>
         <translation>Bacaan CPU</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="348"/>
+        <location filename="../src/settings_dialog.ui" line="377"/>
         <source>CPU write</source>
         <translation>Tulisan CPU</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="355"/>
+        <location filename="../src/settings_dialog.ui" line="384"/>
         <source>This option will not be saved after emulator shutdown. Non-effective when GDBStub is enabled.</source>
         <translation type="unfinished">This option will not be saved after emulator shutdown. Non-effective when GDBStub is enabled.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="358"/>
+        <location filename="../src/settings_dialog.ui" line="387"/>
         <source>CPU step</source>
         <translation>Jangkah CPU</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="371"/>
+        <location filename="../src/settings_dialog.ui" line="400"/>
         <source>System calls</source>
         <translation>Panggilan sistem</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="378"/>
+        <location filename="../src/settings_dialog.ui" line="407"/>
         <source>IPC</source>
         <translation>IPC</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="385"/>
+        <location filename="../src/settings_dialog.ui" line="414"/>
         <source>Enable kernel tracing that is used in driver. Slowdown expected on enable.</source>
         <translation type="unfinished">Enable kernel tracing that is used in driver. Slowdown expected on enable.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="388"/>
+        <location filename="../src/settings_dialog.ui" line="417"/>
         <source>Enable B-Trace</source>
         <translation>Aktifkan Jejak-B</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="408"/>
+        <location filename="../src/settings_dialog.ui" line="437"/>
         <source>Log filter</source>
         <translation type="unfinished">Log filter</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="425"/>
+        <location filename="../src/settings_dialog.ui" line="454"/>
         <source>Apply</source>
         <translation type="unfinished">Apply</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="434"/>
+        <location filename="../src/settings_dialog.ui" line="463"/>
         <source>Show log console (Windows only)</source>
         <translation type="unfinished">Show log console (Windows only)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="444"/>
+        <location filename="../src/settings_dialog.ui" line="473"/>
         <source>Data</source>
         <translation>Data</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="452"/>
+        <location filename="../src/settings_dialog.ui" line="481"/>
         <source>Emulator data path</source>
         <translation type="unfinished">Emulator data path</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="462"/>
-        <location filename="../src/settings_dialog.ui" line="531"/>
-        <location filename="../src/settings_dialog.ui" line="1135"/>
-        <location filename="../src/settings_dialog.ui" line="1176"/>
+        <location filename="../src/settings_dialog.ui" line="491"/>
+        <location filename="../src/settings_dialog.ui" line="560"/>
+        <location filename="../src/settings_dialog.ui" line="1164"/>
+        <location filename="../src/settings_dialog.ui" line="1205"/>
         <source>Browse</source>
         <translation>Layar</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="471"/>
+        <location filename="../src/settings_dialog.ui" line="500"/>
         <source>Clear all UI configurations</source>
         <translation>Kosongkan semua konfigurasi UI</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="482"/>
+        <location filename="../src/settings_dialog.ui" line="511"/>
         <source>Interface</source>
         <translation>Antaramuka</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="488"/>
+        <location filename="../src/settings_dialog.ui" line="517"/>
         <source>Emulator display</source>
         <translation>Paparan antaramuka</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="566"/>
+        <location filename="../src/settings_dialog.ui" line="595"/>
         <source>Pick</source>
         <translation type="unfinished">Pick</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="624"/>
+        <location filename="../src/settings_dialog.ui" line="653"/>
         <source>Hide mouse cursor</source>
         <translation>Hilangkan arah tetikus</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="631"/>
+        <location filename="../src/settings_dialog.ui" line="660"/>
         <source>Enable nearest neighbor filtering</source>
         <translation>Aktifkan tapisan kejiranan terdekat</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="638"/>
+        <location filename="../src/settings_dialog.ui" line="667"/>
         <source>By default, the emulator only allows resizing the emulator display to the minimum of the phone screen&apos;s size, multiply with the system display scale, to suit most users&apos;s eyes</source>
         <translation type="unfinished">By default, the emulator only allows resizing the emulator display to the minimum of the phone screen&apos;s size, multiply with the system display scale, to suit most users&apos;s eyes</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="641"/>
+        <location filename="../src/settings_dialog.ui" line="670"/>
         <source>Allow resizing display to phone screen&apos;s true size in pixels</source>
         <translation type="unfinished">Allow resizing display to phone screen&apos;s true size in pixels</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="653"/>
+        <location filename="../src/settings_dialog.ui" line="682"/>
         <source>User interface</source>
         <translation>Antara muka pengguna</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="688"/>
+        <location filename="../src/settings_dialog.ui" line="717"/>
         <source>Language</source>
         <translation type="unfinished">Language</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="710"/>
+        <location filename="../src/settings_dialog.ui" line="739"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="718"/>
+        <location filename="../src/settings_dialog.ui" line="747"/>
         <source>Light</source>
         <translation>Terang</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="723"/>
+        <location filename="../src/settings_dialog.ui" line="752"/>
         <source>Dark</source>
         <translation>Gelap</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="659"/>
+        <location filename="../src/settings_dialog.ui" line="688"/>
         <source>Enable this will make window has the constant name of &quot;EKA2L1&quot;, with no additional info.</source>
         <translation type="unfinished">Enable this will make window has the constant name of &quot;EKA2L1&quot;, with no additional info.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="305"/>
+        <location filename="../src/settings_dialog.ui" line="205"/>
+        <source>Guest screen mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.ui" line="334"/>
         <source>Show what apps/games you are playing on emulator on your Discord profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="308"/>
+        <location filename="../src/settings_dialog.ui" line="337"/>
         <source>Enable Discord Rich Presence</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="496"/>
+        <location filename="../src/settings_dialog.ui" line="525"/>
         <source>Background</source>
         <translation type="unfinished">Background</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="517"/>
+        <location filename="../src/settings_dialog.ui" line="546"/>
         <source>Image</source>
         <translation type="unfinished">Image</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="553"/>
+        <location filename="../src/settings_dialog.ui" line="582"/>
         <source>Color</source>
         <translation type="unfinished">Color</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="588"/>
+        <location filename="../src/settings_dialog.ui" line="617"/>
         <source>Opacity</source>
         <translation type="unfinished">Opacity</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="611"/>
+        <location filename="../src/settings_dialog.ui" line="640"/>
         <source>TextLabel</source>
         <translation type="unfinished">TextLabel</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="665"/>
+        <location filename="../src/settings_dialog.ui" line="694"/>
         <source>Disable window name with emulator version</source>
         <translation type="unfinished">Disable window name with emulator version</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="672"/>
+        <location filename="../src/settings_dialog.ui" line="701"/>
         <source>Disable status bar</source>
         <translation>Nyahaktif kedudukan bar</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="738"/>
+        <location filename="../src/settings_dialog.ui" line="767"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="744"/>
+        <location filename="../src/settings_dialog.ui" line="773"/>
         <source>Graphics</source>
         <translation type="unfinished">Graphics</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="752"/>
+        <location filename="../src/settings_dialog.ui" line="781"/>
         <source>This allows emulated softwares to have recording abilities, and prevent flashing in some old S60v1/S60v2 games.
 Preferred option will automatically enable this on S60v1/S60v2 devices.</source>
         <translation type="unfinished">This allows emulated softwares to have recording abilities, and prevent flashing in some old S60v1/S60v2 games.
 Preferred option will automatically enable this on S60v1/S60v2 devices.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="756"/>
+        <location filename="../src/settings_dialog.ui" line="785"/>
         <source>Screen buffer sync</source>
         <translation type="unfinished">Screen buffer sync</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="770"/>
+        <location filename="../src/settings_dialog.ui" line="799"/>
         <source>Preferred</source>
         <translation type="unfinished">Preferred</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="775"/>
+        <location filename="../src/settings_dialog.ui" line="804"/>
         <source>Disable</source>
         <translation type="unfinished">Disable</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="780"/>
+        <location filename="../src/settings_dialog.ui" line="809"/>
         <source>Enable</source>
         <translation type="unfinished">Enable</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="790"/>
+        <location filename="../src/settings_dialog.ui" line="819"/>
         <source>Allow the emulator to perform native GPU acceleration for Symbian&apos;s GLES1 API.</source>
         <translation type="unfinished">Allow the emulator to perform native GPU acceleration for Symbian&apos;s GLES1 API.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="793"/>
+        <location filename="../src/settings_dialog.ui" line="822"/>
         <source>Enable GPU accelerated GLES1</source>
         <translation type="unfinished">Enable GPU accelerated GLES1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="803"/>
+        <location filename="../src/settings_dialog.ui" line="832"/>
         <source>Devices</source>
         <translation>Peranti</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="820"/>
+        <location filename="../src/settings_dialog.ui" line="849"/>
         <source>Current</source>
         <translation>Semasa</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="843"/>
-        <location filename="../src/settings_dialog.ui" line="1330"/>
+        <location filename="../src/settings_dialog.ui" line="872"/>
+        <location filename="../src/settings_dialog.ui" line="1359"/>
         <source>Rename</source>
         <translation>Namakan semula</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="867"/>
+        <location filename="../src/settings_dialog.ui" line="896"/>
         <source>Check for any unimported devices and correct existing one&apos;s infos.</source>
         <translation type="unfinished">Check for any unimported devices and correct existing one&apos;s infos.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="870"/>
+        <location filename="../src/settings_dialog.ui" line="899"/>
         <source>Rescan devices</source>
         <translation>Imbas kembali peranti</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="877"/>
+        <location filename="../src/settings_dialog.ui" line="906"/>
         <source>Check for faults in current device and fix them so that EKA2L1 can emulate the device.</source>
         <translation type="unfinished">Check for faults in current device and fix them so that EKA2L1 can emulate the device.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="880"/>
+        <location filename="../src/settings_dialog.ui" line="909"/>
         <source>Validate current device</source>
         <translation type="unfinished">Validate current device</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="898"/>
+        <location filename="../src/settings_dialog.ui" line="927"/>
         <source>Properties</source>
         <translation type="unfinished">Properties</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="906"/>
+        <location filename="../src/settings_dialog.ui" line="935"/>
         <source>Battery level (0 - 100)</source>
         <translation type="unfinished">Battery level (0 - 100)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="935"/>
-        <location filename="../src/settings_dialog.ui" line="1260"/>
-        <location filename="../src/settings_dialog.ui" line="2029"/>
+        <location filename="../src/settings_dialog.ui" line="964"/>
+        <location filename="../src/settings_dialog.ui" line="1289"/>
+        <location filename="../src/settings_dialog.ui" line="2058"/>
         <source>0</source>
         <translation type="unfinished">0</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="952"/>
+        <location filename="../src/settings_dialog.ui" line="981"/>
         <source>System language</source>
         <translation>Sistem Bahasa</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="989"/>
+        <location filename="../src/settings_dialog.ui" line="1018"/>
         <source>Check</source>
         <translation type="unfinished">Check</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1006"/>
+        <location filename="../src/settings_dialog.ui" line="1035"/>
         <source>The name that will be displayed in emulated applications or games. Allow maximum of 30 characters.</source>
         <translation type="unfinished">The name that will be displayed in emulated applications or games. Allow maximum of 30 characters.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1009"/>
+        <location filename="../src/settings_dialog.ui" line="1038"/>
         <source>Friendly phone name</source>
         <translation type="unfinished">Friendly phone name</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1034"/>
+        <location filename="../src/settings_dialog.ui" line="1063"/>
         <source>Hardware emulation</source>
         <translation type="unfinished">Hardware emulation</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1048"/>
+        <location filename="../src/settings_dialog.ui" line="1077"/>
         <source>CPU emulator</source>
         <translation type="unfinished">CPU emulator</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1056"/>
+        <location filename="../src/settings_dialog.ui" line="1085"/>
         <source>Dynarmic (CPU recompiler)</source>
         <translation type="unfinished">Dynarmic (CPU recompiler)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1061"/>
+        <location filename="../src/settings_dialog.ui" line="1090"/>
         <source>Dyncom (CPU interpreter)</source>
         <translation type="unfinished">Dyncom (CPU interpreter)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1073"/>
+        <location filename="../src/settings_dialog.ui" line="1102"/>
         <source>Choose the level of accuracy for timing operations.&lt;br&gt;The higher the level, the more CPU power is consumed, but potentially faster operation in some apps!</source>
         <translation type="unfinished">Choose the level of accuracy for timing operations.&lt;br&gt;The higher the level, the more CPU power is consumed, but potentially faster operation in some apps!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1076"/>
+        <location filename="../src/settings_dialog.ui" line="1105"/>
         <source>Real-time accuracy</source>
         <translation type="unfinished">Real-time accuracy</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1084"/>
+        <location filename="../src/settings_dialog.ui" line="1113"/>
         <source>Low</source>
         <translation type="unfinished">Low</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1089"/>
+        <location filename="../src/settings_dialog.ui" line="1118"/>
         <source>Mid</source>
         <translation type="unfinished">Mid</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1094"/>
+        <location filename="../src/settings_dialog.ui" line="1123"/>
         <source>High</source>
         <translation type="unfinished">High</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1107"/>
+        <location filename="../src/settings_dialog.ui" line="1136"/>
         <source>Audio</source>
         <translation>Bunyi</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1115"/>
+        <location filename="../src/settings_dialog.ui" line="1144"/>
         <source>SF2 bank</source>
         <translation type="unfinished">SF2 bank</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1142"/>
-        <location filename="../src/settings_dialog.ui" line="1183"/>
+        <location filename="../src/settings_dialog.ui" line="1171"/>
+        <location filename="../src/settings_dialog.ui" line="1212"/>
         <source>Reset</source>
         <translation type="unfinished">Reset</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1156"/>
+        <location filename="../src/settings_dialog.ui" line="1185"/>
         <source>HSB bank</source>
         <translation type="unfinished">HSB bank</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1200"/>
+        <location filename="../src/settings_dialog.ui" line="1229"/>
         <source>MIDI backend</source>
         <translation type="unfinished">MIDI backend</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1214"/>
+        <location filename="../src/settings_dialog.ui" line="1243"/>
         <source>TinySoundFont (High-quality, support SF2)</source>
         <translation type="unfinished">TinySoundFont (High-quality, support SF2)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1219"/>
+        <location filename="../src/settings_dialog.ui" line="1248"/>
         <source>MiniBAE (Lower-quality, support HSB)</source>
         <translation type="unfinished">MiniBAE (Lower-quality, support HSB)</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1237"/>
+        <location filename="../src/settings_dialog.ui" line="1266"/>
         <source>Volume</source>
         <translation>Kelantangan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1279"/>
+        <location filename="../src/settings_dialog.ui" line="1308"/>
         <source>Control</source>
         <translation>Pengawalan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1294"/>
+        <location filename="../src/settings_dialog.ui" line="1323"/>
         <source>Profile</source>
         <translation>Profil</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1317"/>
+        <location filename="../src/settings_dialog.ui" line="1346"/>
         <source>Add</source>
         <translation>Tambah</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="856"/>
-        <location filename="../src/settings_dialog.ui" line="1343"/>
+        <location filename="../src/settings_dialog.ui" line="885"/>
+        <location filename="../src/settings_dialog.ui" line="1372"/>
         <source>Delete</source>
         <translation>Padam</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1361"/>
+        <location filename="../src/settings_dialog.ui" line="1390"/>
         <source>Note: One of the bindings is associated with a mouse button, touchscreen functionalities will be disabled.</source>
         <translation type="unfinished">Note: One of the bindings is associated with a mouse button, touchscreen functionalities will be disabled.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1370"/>
+        <location filename="../src/settings_dialog.ui" line="1399"/>
         <source>Edit Key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1397"/>
+        <location filename="../src/settings_dialog.ui" line="1426"/>
         <source>Left softkey</source>
         <translation>Kekunci kiri</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1435"/>
+        <location filename="../src/settings_dialog.ui" line="1464"/>
         <source>Up arrow</source>
         <translation>Anak panah atas</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1467"/>
+        <location filename="../src/settings_dialog.ui" line="1496"/>
         <source>Right softkey</source>
         <translation>Kekunci kanan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1503"/>
+        <location filename="../src/settings_dialog.ui" line="1532"/>
         <source>Left arrow</source>
         <translation>Anak panah kiri</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1535"/>
+        <location filename="../src/settings_dialog.ui" line="1564"/>
         <source>Middle softkey</source>
         <translation>Kekunci tengah</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1567"/>
+        <location filename="../src/settings_dialog.ui" line="1596"/>
         <source>Right arrow</source>
         <translation>Anak panah kanan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1603"/>
+        <location filename="../src/settings_dialog.ui" line="1632"/>
         <source>Green softkey</source>
         <translation>Kekunci hijau</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1635"/>
+        <location filename="../src/settings_dialog.ui" line="1664"/>
         <source>Down arrow</source>
         <translation>Anak panah bawah</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1667"/>
+        <location filename="../src/settings_dialog.ui" line="1696"/>
         <source>Red softkey</source>
         <translation>Kekunci merah</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1703"/>
+        <location filename="../src/settings_dialog.ui" line="1732"/>
         <source>1</source>
         <translation type="unfinished">1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1735"/>
+        <location filename="../src/settings_dialog.ui" line="1764"/>
         <source>2</source>
         <translation type="unfinished">2</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1767"/>
+        <location filename="../src/settings_dialog.ui" line="1796"/>
         <source>3</source>
         <translation type="unfinished">3</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1803"/>
+        <location filename="../src/settings_dialog.ui" line="1832"/>
         <source>4</source>
         <translation type="unfinished">4</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1835"/>
+        <location filename="../src/settings_dialog.ui" line="1864"/>
         <source>5</source>
         <translation type="unfinished">5</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1867"/>
+        <location filename="../src/settings_dialog.ui" line="1896"/>
         <source>6</source>
         <translation type="unfinished">6</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1897"/>
+        <location filename="../src/settings_dialog.ui" line="1926"/>
         <source>7</source>
         <translation type="unfinished">7</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1929"/>
+        <location filename="../src/settings_dialog.ui" line="1958"/>
         <source>8</source>
         <translation type="unfinished">8</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1961"/>
+        <location filename="../src/settings_dialog.ui" line="1990"/>
         <source>9</source>
         <translation type="unfinished">9</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="1997"/>
+        <location filename="../src/settings_dialog.ui" line="2026"/>
         <source>*</source>
         <translation type="unfinished">*</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.ui" line="2061"/>
+        <location filename="../src/settings_dialog.ui" line="2090"/>
         <source>#</source>
         <translation type="unfinished">#</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="238"/>
+        <location filename="../src/settings_dialog.cpp" line="242"/>
         <source>Hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="321"/>
+        <location filename="../src/settings_dialog.cpp" line="327"/>
         <source>Default</source>
         <translation type="unfinished">Default</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="461"/>
+        <location filename="../src/settings_dialog.cpp" line="468"/>
         <source>Choose the data folder</source>
         <translation>Pilih fail data</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="463"/>
-        <location filename="../src/settings_dialog.cpp" line="1163"/>
-        <location filename="../src/settings_dialog.cpp" line="1188"/>
+        <location filename="../src/settings_dialog.cpp" line="470"/>
+        <location filename="../src/settings_dialog.cpp" line="1215"/>
+        <location filename="../src/settings_dialog.cpp" line="1240"/>
         <source>Relaunch needed</source>
         <translation>Pelancaran semula diperlukan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="463"/>
+        <location filename="../src/settings_dialog.cpp" line="470"/>
         <source>This change requires relaunching the emulator.&lt;br&gt;Do you want to continue?</source>
         <translation type="unfinished">This change requires relaunching the emulator.&lt;br&gt;Do you want to continue?</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="545"/>
+        <location filename="../src/settings_dialog.cpp" line="552"/>
         <source>Please wait</source>
         <translation>Sila tunggu sebentar</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="546"/>
+        <location filename="../src/settings_dialog.cpp" line="553"/>
         <source>Validation is in process. Please do not exit or launch applications until this operation is done.</source>
         <translation type="unfinished">Validation is in process. Please do not exit or launch applications until this operation is done.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="566"/>
+        <location filename="../src/settings_dialog.cpp" line="573"/>
         <source>Validation done!</source>
         <translation>Validasi siap!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="566"/>
+        <location filename="../src/settings_dialog.cpp" line="573"/>
         <source>The validation has successfully completed!</source>
         <translation type="unfinished">The validation has successfully completed!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="577"/>
+        <location filename="../src/settings_dialog.cpp" line="584"/>
         <source>Enter new device name</source>
         <translation>Masukkan nama peranti baharu</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="602"/>
+        <location filename="../src/settings_dialog.cpp" line="609"/>
         <source>Delete device?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="602"/>
+        <location filename="../src/settings_dialog.cpp" line="609"/>
         <source>This device&apos;s data will be deleted along with it.&lt;br&gt;The emulator will relaunch to finish.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="702"/>
+        <location filename="../src/settings_dialog.cpp" line="709"/>
         <source>Unbind</source>
         <translation>Terlerai</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="751"/>
+        <location filename="../src/settings_dialog.cpp" line="759"/>
         <source>Waiting for input</source>
         <translation type="unfinished">Waiting for input</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="766"/>
-        <location filename="../src/settings_dialog.cpp" line="812"/>
+        <location filename="../src/settings_dialog.cpp" line="774"/>
+        <location filename="../src/settings_dialog.cpp" line="848"/>
         <source>Mouse button %1</source>
         <translation type="unfinished">Mouse button %1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="768"/>
+        <location filename="../src/settings_dialog.cpp" line="776"/>
         <source>Controller %1 : Button %2</source>
         <translation type="unfinished">Controller %1 : Button %2</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="879"/>
-        <location filename="../src/settings_dialog.cpp" line="903"/>
+        <location filename="../src/settings_dialog.cpp" line="789"/>
+        <source>Save states</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="810"/>
+        <source>Save state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="811"/>
+        <source>Load latest state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="915"/>
+        <location filename="../src/settings_dialog.cpp" line="939"/>
         <source>Enter profile name</source>
         <translation>Masukkan nama profil</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="887"/>
+        <location filename="../src/settings_dialog.cpp" line="923"/>
         <source>Profile creation failed</source>
         <translation>Gagal menghasilkan profil</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="887"/>
-        <location filename="../src/settings_dialog.cpp" line="911"/>
+        <location filename="../src/settings_dialog.cpp" line="923"/>
+        <location filename="../src/settings_dialog.cpp" line="947"/>
         <source>A profile with that name already exists!</source>
         <translation>Profil dengan nama tersebut sudah wujud!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="911"/>
+        <location filename="../src/settings_dialog.cpp" line="947"/>
         <source>Profile rename failed</source>
         <translation>Gagal menamakan semula profil</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="926"/>
+        <location filename="../src/settings_dialog.cpp" line="962"/>
         <source>Profile deletion failed</source>
         <translation>Penghapusan profil gagal</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="926"/>
+        <location filename="../src/settings_dialog.cpp" line="962"/>
         <source>This is the only profile left!</source>
         <translation>Hanya profil ini sahaja tinggal!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="964"/>
+        <location filename="../src/settings_dialog.cpp" line="1000"/>
         <source>&lt;b&gt;Configuration for:&lt;/b&gt; %1</source>
         <translation type="unfinished">&lt;b&gt;Configuration for:&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="967"/>
-        <location filename="../src/settings_dialog.cpp" line="973"/>
+        <location filename="../src/settings_dialog.cpp" line="1003"/>
+        <location filename="../src/settings_dialog.cpp" line="1009"/>
         <source>None</source>
         <translation>Tiada</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1082"/>
+        <location filename="../src/settings_dialog.cpp" line="1037"/>
+        <source>Decided by app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="1041"/>
+        <source>Mode %1 (%2×%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/settings_dialog.cpp" line="1134"/>
         <source>IMEI sequence contains non-numeric character!</source>
         <translation type="unfinished">IMEI sequence contains non-numeric character!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1085"/>
+        <location filename="../src/settings_dialog.cpp" line="1137"/>
         <source>IMEI sequence has invalid sum!</source>
         <translation type="unfinished">IMEI sequence has invalid sum!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1088"/>
+        <location filename="../src/settings_dialog.cpp" line="1140"/>
         <source>IMEI sequence length must be 15!</source>
         <translation type="unfinished">IMEI sequence length must be 15!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1094"/>
+        <location filename="../src/settings_dialog.cpp" line="1146"/>
         <source>Unidentified error!</source>
         <translation>Masalah yang tidak dikenal pasti!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1101"/>
+        <location filename="../src/settings_dialog.cpp" line="1153"/>
         <source>IMEI valid!</source>
         <translation>IMEI sah!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1101"/>
+        <location filename="../src/settings_dialog.cpp" line="1153"/>
         <source>The IMEI sequence is valid!</source>
         <translation type="unfinished">The IMEI sequence is valid!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1104"/>
+        <location filename="../src/settings_dialog.cpp" line="1156"/>
         <source>IMEI invalid!</source>
         <translation>IMEI tidak sah!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1114"/>
+        <location filename="../src/settings_dialog.cpp" line="1166"/>
         <source>Your IMEI is invalid because: %1.&lt;br&gt;Do you want to edit the current IMEI instead of closing? Choosing &quot;No&quot; will save the current IMEI value.</source>
         <translation type="unfinished">Your IMEI is invalid because: %1.&lt;br&gt;Do you want to edit the current IMEI instead of closing? Choosing &quot;No&quot; will save the current IMEI value.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1116"/>
+        <location filename="../src/settings_dialog.cpp" line="1168"/>
         <source>Cancel closing</source>
         <translation>Batal penutupan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1163"/>
+        <location filename="../src/settings_dialog.cpp" line="1215"/>
         <source>This change will be effective on the next launch of the emulator.</source>
         <translation type="unfinished">This change will be effective on the next launch of the emulator.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1171"/>
+        <location filename="../src/settings_dialog.cpp" line="1223"/>
         <source>Confirmation</source>
         <translation>Pengesahan</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1171"/>
+        <location filename="../src/settings_dialog.cpp" line="1223"/>
         <source>Are you sure about this? Your current theme will be reset, all message boxes that have been disabled will be re-enabled, and all recent mounts will be cleared.</source>
         <translation>Adakah kamu yakin tentang ini? Tema sekarang akan dikosongkan, semua kotak mesej yang dinyahaktif akan di aktifkan kembali, dan semua pendukung baharu akan di kosongkan.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1188"/>
+        <location filename="../src/settings_dialog.cpp" line="1240"/>
         <source>The language will be updated on the next launch of the emulator.</source>
         <translation>Bahasa akan di naik taraf selepas pelancaran semula pelagak.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1215"/>
+        <location filename="../src/settings_dialog.cpp" line="1267"/>
         <source>Pick the screen background color</source>
         <translation type="unfinished">Pick the screen background color</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1280"/>
+        <location filename="../src/settings_dialog.cpp" line="1332"/>
         <source>Successfully changed</source>
         <translation type="unfinished">Successfully changed</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1280"/>
+        <location filename="../src/settings_dialog.cpp" line="1332"/>
         <source>Next time the application requests to play a new MIDI, the choosen backend will be used!</source>
         <translation type="unfinished">Next time the application requests to play a new MIDI, the choosen backend will be used!</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1293"/>
+        <location filename="../src/settings_dialog.cpp" line="1345"/>
         <source>Choose the HSB bank file</source>
         <translation type="unfinished">Choose the HSB bank file</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1316"/>
+        <location filename="../src/settings_dialog.cpp" line="1368"/>
         <source>Choose the SF2 bank file</source>
         <translation type="unfinished">Choose the SF2 bank file</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1352"/>
+        <location filename="../src/settings_dialog.cpp" line="1404"/>
         <source>Emulator reset needed</source>
         <translation type="unfinished">Emulator reset needed</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1352"/>
+        <location filename="../src/settings_dialog.cpp" line="1404"/>
         <source>This change will be effective after resetting the emulator through Emulation menu, or on the next launch of the emulator.</source>
         <translation type="unfinished">This change will be effective after resetting the emulator through Emulation menu, or on the next launch of the emulator.</translation>
     </message>
     <message>
-        <location filename="../src/settings_dialog.cpp" line="1434"/>
+        <location filename="../src/settings_dialog.cpp" line="1512"/>
         <source>Choose the background image</source>
         <translation type="unfinished">Choose the background image</translation>
     </message>
@@ -2261,37 +2354,37 @@ Preferred option will automatically enable this on S60v1/S60v2 devices.</transla
         <translation type="unfinished">Extracting ... %p%</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="93"/>
+        <location filename="../src/updater.cpp" line="94"/>
         <source>Update failed</source>
         <translation type="unfinished">Update failed</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="102"/>
+        <location filename="../src/updater.cpp" line="103"/>
         <source>Downloaded update is not a zip file!</source>
         <translation type="unfinished">Downloaded update is not a zip file!</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="150"/>
+        <location filename="../src/updater.cpp" line="151"/>
         <source>The downloaded archive zip is corrupted</source>
         <translation type="unfinished">The downloaded archive zip is corrupted</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="138"/>
+        <location filename="../src/updater.cpp" line="139"/>
         <source>Extracted: %1</source>
         <translation type="unfinished">Extracted: %1</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="167"/>
+        <location filename="../src/updater.cpp" line="168"/>
         <source>Update&apos;s archive file does not exist!</source>
         <translation type="unfinished">Update&apos;s archive file does not exist!</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="182"/>
+        <location filename="../src/updater.cpp" line="183"/>
         <source>Update success</source>
         <translation type="unfinished">Update success</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="182"/>
+        <location filename="../src/updater.cpp" line="183"/>
         <source>Update success. Relaunch the emulator?</source>
         <translation type="unfinished">Update success. Relaunch the emulator?</translation>
     </message>
