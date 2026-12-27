@@ -22,7 +22,7 @@
 #include <utils/err.h>
 
 namespace eka2l1::epoc::sms {
-    std::unique_ptr<epoc::socket::socket> datagram_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
+    epoc::socket::socket_ptr datagram_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
         if (socket_count_ >= SMS_MAX_SOCKS) {
             LOG_ERROR(SERVICE_SMS, "Number of SMS socket instances exceed maximum!");
             return nullptr;

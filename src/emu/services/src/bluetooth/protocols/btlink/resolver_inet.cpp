@@ -38,7 +38,7 @@ namespace eka2l1::epoc::bt {
         class btlink_control_inet_socket final : public btinet_socket {
         public:
             btlink_control_inet_socket(btlink_inet_protocol *protocol,
-                std::unique_ptr<epoc::socket::socket> &inet_socket)
+                epoc::socket::socket_ptr &inet_socket)
                 : btinet_socket(protocol, inet_socket) {
             }
 
@@ -58,14 +58,14 @@ namespace eka2l1::epoc::bt {
         };
     }
 
-    std::unique_ptr<epoc::socket::socket> btlink_inet_protocol::make_socket(const std::uint32_t family_id,
+    epoc::socket::socket_ptr btlink_inet_protocol::make_socket(const std::uint32_t family_id,
         const std::uint32_t protocol_id, const socket::socket_type sock_type) {
         // Link-manager sockets do not carry user data. They are nevertheless
         // opened as raw sockets by Bluetooth clients to issue HCI/link-manager
         // ioctls (for example, to change the scan mode). Reuse the common
         // Bluetooth socket implementation without a backing TCP socket so
         // those control operations remain available.
-        std::unique_ptr<epoc::socket::socket> empty_socket;
+        epoc::socket::socket_ptr empty_socket;
         return std::make_unique<btlink_control_inet_socket>(this, empty_socket);
     }
 

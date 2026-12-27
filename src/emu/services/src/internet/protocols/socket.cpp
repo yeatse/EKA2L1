@@ -336,8 +336,8 @@ namespace eka2l1::epoc::internet {
         return false;
     }
 
-    std::unique_ptr<epoc::socket::socket> inet_bridged_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
-        std::unique_ptr<epoc::socket::socket> sock = std::make_unique<inet_socket>(this);
+    epoc::socket::socket_ptr inet_bridged_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
+        epoc::socket::socket_ptr sock = std::make_unique<inet_socket>(this);
         inet_socket *sock_casted = reinterpret_cast<inet_socket*>(sock.get());
 
         if (!sock_casted->open(family_id, protocol_id, sock_type)) {
@@ -359,8 +359,7 @@ namespace eka2l1::epoc::internet {
         , accept_socket_ptr_(nullptr)
         , accept_server_(nullptr)
         , opaque_handle_(nullptr)
-        , opaque_send_info_(nullptr)
-        , opaque_write_info_(nullptr)
+        , send_request_(nullptr)
         , protocol_(0)
         , bytes_written_(nullptr)
         , bytes_read_(nullptr)
@@ -375,7 +374,9 @@ namespace eka2l1::epoc::internet {
         create_frequent_common_tasks();
     }
 
-    void inet_socket::close_down() {
+    void inet_socket::release() {
+        released_ = true;
+
         cancel_ioctl();
         if (connect_request_) {
             connect_request_->owner = nullptr;
@@ -390,53 +391,56 @@ namespace eka2l1::epoc::internet {
 
         // A listening socket can be destroyed before the empty socket supplied
         // to Accept(). Detach that socket while both objects are still alive so
-        // its destructor cannot call back through a stale accept_server_ pointer.
+        // its release cannot call back through a stale accept_server_ pointer.
         cancel_accept();
 
-        if (opaque_handle_) {
-            if (protocol_ == INET_TCP_PROTOCOL_ID) {
-                looper_->one_shot([opaque_handle_copy = this->opaque_handle_] {
-                    if (uv_tcp_close_reset(reinterpret_cast<uv_tcp_t *>(opaque_handle_copy), [](uv_handle_t *handle) {
-                            delete reinterpret_cast<uv_tcp_t *>(handle);
-                        })
-                        < 0) {
-                        uv_close(reinterpret_cast<uv_handle_t*>(opaque_handle_copy), [](uv_handle_t *handle) {
-                            delete reinterpret_cast<uv_tcp_t *>(handle);
-                        });
-                    }
-                });
-            } else {
-                looper_->one_shot([opaque_handle_copy = this->opaque_handle_] {
-                    uv_udp_t *udp_h = reinterpret_cast<uv_udp_t*>(opaque_handle_copy);
-                    uv_udp_recv_stop(udp_h);
+        // Nothing may reach the guest from here on.
+        connect_done_info_ = epoc::notify_info();
+        bind_done_info_ = epoc::notify_info();
+        send_done_info_ = epoc::notify_info();
+        recv_done_info_ = epoc::notify_info();
+        shutdown_info_ = epoc::notify_info();
+        receive_done_cb_ = nullptr;
+        {
+            const std::lock_guard<std::mutex> guard(hook_lock_);
+            socket_accepted_hook_ = nullptr;
+        }
 
-                    uv_close(reinterpret_cast<uv_handle_t*>(udp_h), [](uv_handle_t *handle) {
-                        delete reinterpret_cast<uv_udp_t *>(handle);
-                    });
-                });
+        if (!looper_->started()) {
+            delete this;
+            return;
+        }
+
+        // Tasks and callbacks on the looper still refer to this object.
+        looper_->one_shot([this] { delete_when_idle(); });
+    }
+
+    void inet_socket::delete_when_idle() {
+        if (!opaque_handle_) {
+            delete this;
+            return;
+        }
+
+        // libuv ends every outstanding request of the handle before this callback.
+        const auto closed = [](uv_handle_t *handle) {
+            delete reinterpret_cast<inet_socket *>(handle->data);
+        };
+
+        if (protocol_ == INET_TCP_PROTOCOL_ID) {
+            if (uv_tcp_close_reset(reinterpret_cast<uv_tcp_t *>(opaque_handle_), closed) < 0) {
+                uv_close(reinterpret_cast<uv_handle_t *>(opaque_handle_), closed);
             }
-
-            opaque_handle_ = nullptr;
-            protocol_ = 0;
-        }
-
-        if (opaque_send_info_) {
-            uv_udp_send_t *send = reinterpret_cast<uv_udp_send_t*>(opaque_send_info_);
-            delete send;
-
-            opaque_send_info_ = nullptr;
-        }
-
-        if (opaque_write_info_) {
-            uv_write_t *write = reinterpret_cast<uv_write_t*>(opaque_write_info_);
-            delete write;
-
-            opaque_write_info_ = nullptr;
+        } else {
+            uv_close(reinterpret_cast<uv_handle_t *>(opaque_handle_), closed);
         }
     }
 
     inet_socket::~inet_socket() {
-        close_down();
+        if (protocol_ == INET_TCP_PROTOCOL_ID) {
+            delete reinterpret_cast<uv_tcp_t *>(opaque_handle_);
+        } else {
+            delete reinterpret_cast<uv_udp_t *>(opaque_handle_);
+        }
     }
 
     bool inet_socket::info(protocol_description &description) const {
@@ -531,7 +535,15 @@ namespace eka2l1::epoc::internet {
         kern->lock();
 
         if (params.result_ < 0) {
-            LOG_ERROR(SERVICE_INTERNET, "Socket failed to be initialize, error code={}", errno);
+            LOG_ERROR(SERVICE_INTERNET, "Socket failed to be initialize, error code={}", params.result_);
+
+            // libuv does not own a handle whose initialization failed.
+            if (protocol_id == INET_TCP_PROTOCOL_ID) {
+                delete reinterpret_cast<uv_tcp_t *>(opaque_handle_);
+            } else {
+                delete reinterpret_cast<uv_udp_t *>(opaque_handle_);
+            }
+            opaque_handle_ = nullptr;
             return false;
         }
 
@@ -540,61 +552,69 @@ namespace eka2l1::epoc::internet {
         return true;
     }
 
+    std::shared_ptr<libuv::task> inet_socket::create_task(std::function<void()> work) {
+        return libuv::create_task([this, work = std::move(work)]() {
+            if (!released_) {
+                work();
+            }
+        });
+    }
+
     void inet_socket::create_frequent_tcp_tasks() {
-        listen_task_ = libuv::create_task([this]() {
+        listen_task_ = create_task([this]() {
             listen_impl_async();
         });
 
-        accept_task_ = libuv::create_task([this]() {
+        accept_task_ = create_task([this]() {
             const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
             handle_accept_impl();
         });
 
-        send_task_ = libuv::create_task([this]() {
+        send_task_ = create_task([this]() {
             tcp_send_impl_async();
         });
 
-        recv_task_ = libuv::create_task([this]() {
+        recv_task_ = create_task([this]() {
             tcp_recv_impl_async();
         });
 
-        cancel_recv_task_ = libuv::create_task([this]() {
+        cancel_recv_task_ = create_task([this]() {
             tcp_cancel_recv_impl_async();
         });
 
-        shutdown_task_ = libuv::create_task([this]() {
+        shutdown_task_ = create_task([this]() {
             tcp_shutdown_impl_async();
         });
     }
 
     void inet_socket::create_frequent_udp_tasks() {
-        connect_task_ = libuv::create_task([this]() {
+        connect_task_ = create_task([this]() {
             udp_connect_impl_async();
         });
         
-        send_task_ = libuv::create_task([this]() {
+        send_task_ = create_task([this]() {
             udp_send_impl_async();
         });
 
-        recv_task_ = libuv::create_task([this]() {
+        recv_task_ = create_task([this]() {
             udp_recv_impl_async();
         });
         
-        cancel_recv_task_ = libuv::create_task([this]() {
+        cancel_recv_task_ = create_task([this]() {
             udp_cancel_recv_impl_async();
         });
 
-        shutdown_task_ = libuv::create_task([this]() {
+        shutdown_task_ = create_task([this]() {
             udp_shutdown_impl_async();
         });
     }
 
     void inet_socket::create_frequent_common_tasks() {
-        bind_task_ = libuv::create_task([this]() {
+        bind_task_ = create_task([this]() {
             bind_impl_async();
         });
 
-        bind_callback_task_ = libuv::create_task([this]() {
+        bind_callback_task_ = create_task([this]() {
             bind_callback_impl_async();
         });
     }
@@ -649,7 +669,9 @@ namespace eka2l1::epoc::internet {
 
     void inet_socket::complete_connect_done_info(const int err) {
         const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
-        handle_connect_done_error_code(err);
+        if (!connect_done_info_.empty()) {
+            handle_connect_done_error_code(err);
+        }
     }
 
     void inet_socket::udp_connect_impl_async() {
@@ -787,11 +809,8 @@ namespace eka2l1::epoc::internet {
 
     void inet_socket::bind_impl_async() {
         const int result = bind_host();
-        kernel_system *kern = bind_done_info_.requester->get_kernel_object_owner();
-
-        kern->lock();
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         bind_done_info_.complete(result);
-        kern->unlock();
     }
 
     void inet_socket::bind(const epoc::socket::saddress &addr, epoc::notify_info &info) {
@@ -828,6 +847,10 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::handle_new_connection() {
+        if (released_) {
+            return;
+        }
+
         const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         connection_pending_ = true;
         handle_accept_impl();
@@ -889,8 +912,6 @@ namespace eka2l1::epoc::internet {
             return;
         }
 
-        accept_socket_ptr_->accept_server_ = this;
-
         if (!accept_socket_ptr_->opaque_handle_) {
             accept_socket_ptr_->opaque_handle_ = new uv_tcp_t;
             accept_socket_ptr_->protocol_ = INET_TCP_PROTOCOL_ID;
@@ -929,7 +950,7 @@ namespace eka2l1::epoc::internet {
         accept_done_info_.complete(epoc::error_none);
     }
 
-    void inet_socket::accept(std::unique_ptr<epoc::socket::socket> *pending_sock, epoc::notify_info &complete_info) {
+    void inet_socket::accept(epoc::socket::socket_ptr *pending_sock, epoc::notify_info &complete_info) {
         if (!accept_done_info_.empty()) {
             LOG_ERROR(SERVICE_INTERNET, "Accept is called when pending accept is not yet finished!");
             complete_info.complete(epoc::error_permission_denied);
@@ -940,6 +961,7 @@ namespace eka2l1::epoc::internet {
         *pending_sock = std::make_unique<inet_socket>(papa_);
 
         accept_socket_ptr_ = reinterpret_cast<inet_socket*>(pending_sock->get());
+        accept_socket_ptr_->accept_server_ = this;
         accept_done_info_ = complete_info;
 
         looper_->post_task(accept_task_);
@@ -1007,15 +1029,19 @@ namespace eka2l1::epoc::internet {
         return epoc::error_none;
     }
 
-    void inet_socket::complete_send_done_info(const int err) {
-        kernel_system *kern = nullptr;
-        if (!send_done_info_.empty()) {
-            kern = send_done_info_.requester->get_kernel_object_owner();
-        } else {
+    void inet_socket::complete_send_done_info(const void *request, const int err) {
+        if (released_) {
             return;
         }
 
-        kern->lock();
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        // The guest may have cancelled this send and started another one.
+        if (request != send_request_) {
+            return;
+        }
+
+        send_request_ = nullptr;
+        bytes_written_ = nullptr;
 
         if (err != 0) {
             LOG_ERROR(SERVICE_INTERNET, "Send failed with UV error code {}, please handle it!", err);
@@ -1023,11 +1049,8 @@ namespace eka2l1::epoc::internet {
         } else {
             send_done_info_.complete(epoc::error_none);
         }
-
-        bytes_written_ = nullptr;
-        kern->unlock();
     }
-    
+
     bool retrieve_local_ip_info(epoc::socket::saddress &broadcast, epoc::socket::saddress *my_selfip) {
         inet_interface_info info_temp;
         inet_socket_interface_iterator iterator;
@@ -1053,30 +1076,41 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::udp_send_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        if (send_done_info_.empty() || send_request_) {
+            return;
+        }
+
         uv_udp_t *udp = reinterpret_cast<uv_udp_t *>(opaque_handle_);
-        uv_udp_send_t *send_info = reinterpret_cast<uv_udp_send_t *>(opaque_send_info_);
+        uv_udp_send_t *request = new uv_udp_send_t;
+        request->data = this;
 
         uv_udp_set_broadcast(udp, 1);
-        const int res = uv_udp_send(send_info, udp, &send_buf_, 1, reinterpret_cast<const sockaddr*>(&send_dest_), [](uv_udp_send_t *send_info, int status) {
-            inet_socket *socket = reinterpret_cast<inet_socket*>(send_info->data);
-            socket->complete_send_done_info(status);
+        const int res = uv_udp_send(request, udp, &send_buf_, 1, reinterpret_cast<const sockaddr*>(&send_dest_), [](uv_udp_send_t *request, int status) {
+            reinterpret_cast<inet_socket*>(request->data)->complete_send_done_info(request, status);
+            delete request;
         });
 
         if (res < 0) {
             LOG_ERROR(SERVICE_INTERNET, "Sending UDP packet failed with libuv's code {}", res);
-            complete_send_done_info(res);
+            delete request;
+            bytes_written_ = nullptr;
+            send_done_info_.complete(epoc::error_general);
+            return;
         }
+
+        send_request_ = request;
     }
 
     void inet_socket::tcp_send_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        if (send_done_info_.empty() || send_request_) {
+            return;
+        }
+
         uv_stream_t *stream = reinterpret_cast<uv_stream_t *>(opaque_handle_);
-        uv_write_t *write = reinterpret_cast<uv_write_t *>(opaque_write_info_);
 
         if (non_blocking_) {
-            const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
-            if (send_done_info_.empty()) {
-                return;
-            }
             const int written = uv_try_write(stream, &send_buf_, 1);
             if (bytes_written_) {
                 *bytes_written_ = written > 0 ? written : 0;
@@ -1087,15 +1121,23 @@ namespace eka2l1::epoc::internet {
             return;
         }
 
-        int err = uv_write(write, stream, &send_buf_, 1, [](uv_write_t *req, int status) {
-            inet_socket *socket = reinterpret_cast<inet_socket *>(req->data);
-            socket->complete_send_done_info(status);
+        uv_write_t *request = new uv_write_t;
+        request->data = this;
+
+        const int err = uv_write(request, stream, &send_buf_, 1, [](uv_write_t *request, int status) {
+            reinterpret_cast<inet_socket *>(request->data)->complete_send_done_info(request, status);
+            delete request;
         });
 
         if (err < 0) {
-            LOG_ERROR(SERVICE_BLUETOOTH, "Sending TCP packet failed with libuv's error {}", err);
-            complete_send_done_info(err);
+            LOG_ERROR(SERVICE_INTERNET, "Sending TCP packet failed with libuv's error {}", err);
+            delete request;
+            bytes_written_ = nullptr;
+            send_done_info_.complete(epoc::error_general);
+            return;
         }
+
+        send_request_ = request;
     }
 
     void inet_socket::send(const std::uint8_t *data, std::uint32_t data_size, std::uint32_t *sent_size, const epoc::socket::saddress *addr_ptr, std::uint32_t flags, epoc::notify_info &complete_info) {
@@ -1164,19 +1206,6 @@ namespace eka2l1::epoc::internet {
             LOG_TRACE(SERVICE_INTERNET, "Send data with non-zero flags, please notice! (flag={})", flags);
         }
 
-        if (protocol_ == INET_UDP_PROTOCOL_ID) {
-            if (!opaque_send_info_) {
-                opaque_send_info_ = new uv_udp_send_t;
-                reinterpret_cast<uv_udp_send_t*>(opaque_send_info_)->data = this;
-            }
-        } else {
-            // Address is not important here.
-            if (!opaque_write_info_) {
-                opaque_write_info_ = new uv_write_t;
-                reinterpret_cast<uv_write_t *>(opaque_write_info_)->data = this;
-            }
-        }
-
         looper_->post_task(send_task_);
     }
 
@@ -1189,8 +1218,18 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::handle_udp_delivery(const std::int64_t bytes_read_arg, const void *buf_ptr, const void *addr) {
+        if (released_) {
+            return;
+        }
+
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         const uv_buf_t *buf = reinterpret_cast<const uv_buf_t*>(buf_ptr);
         const sockaddr *recv_addr = reinterpret_cast<const sockaddr*>(addr);
+
+        if (recv_done_info_.empty()) {
+            uv_udp_recv_stop(reinterpret_cast<uv_udp_t*>(opaque_handle_));
+            return;
+        }
 
         if (recv_addr_ && recv_addr) {
             // sorry...
@@ -1200,12 +1239,6 @@ namespace eka2l1::epoc::internet {
 
         // No need, you should stop for now
         uv_udp_recv_stop(reinterpret_cast<uv_udp_t*>(opaque_handle_));
-
-        kernel_system *kern = nullptr;
-
-        if (!recv_done_info_.empty()) {
-            kern = recv_done_info_.requester->get_kernel_object_owner();
-        }
 
         int error_code = epoc::error_none;
 
@@ -1233,16 +1266,14 @@ namespace eka2l1::epoc::internet {
             }
         }
 
-        kern->lock();
-        // Just complete now!
-        if (!recv_done_info_.empty()) {
-            recv_done_info_.complete(error_code);
-        }
-
-        kern->unlock();
+        recv_done_info_.complete(error_code);
     }
 
     void inet_socket::handle_tcp_delivery(const std::int64_t bytes_read_arg, const void *buf_ptr) {
+        if (released_) {
+            return;
+        }
+
         const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         // libuv reports EAGAIN as a zero-byte callback; the receive remains pending.
         if (bytes_read_arg == 0) {
@@ -1250,6 +1281,18 @@ namespace eka2l1::epoc::internet {
         }
 
         const uv_buf_t *buf = reinterpret_cast<const uv_buf_t*>(buf_ptr);
+
+        if (recv_done_info_.empty()) {
+            // The receive was cancelled; the next one takes the data.
+            uv_read_stop(reinterpret_cast<uv_stream_t*>(opaque_handle_));
+            if (bytes_read_arg > 0) {
+                if (!stream_data_buffer_) {
+                    stream_data_buffer_ = std::make_unique<common::ring_buffer<char, 0x80000>>();
+                }
+                stream_data_buffer_->push(buf->base, static_cast<std::size_t>(bytes_read_arg));
+            }
+            return;
+        }
 
         int error_code = epoc::error_none;
         std::uint32_t bytes_taken = 0;
@@ -1304,13 +1347,15 @@ namespace eka2l1::epoc::internet {
             receive_done_cb_ = nullptr;
         }
 
-        // Just complete now!
-        if (!recv_done_info_.empty()) {
-            recv_done_info_.complete(error_code);
-        }
+        recv_done_info_.complete(error_code);
     }
 
     void inet_socket::udp_recv_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        if (recv_done_info_.empty()) {
+            return;
+        }
+
         uv_udp_t *udp = reinterpret_cast<uv_udp_t*>(opaque_handle_);
         
         uv_udp_set_broadcast(udp, 1);
@@ -1322,6 +1367,11 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::tcp_recv_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        if (recv_done_info_.empty()) {
+            return;
+        }
+
         uv_stream_t *tcp_stream = reinterpret_cast<uv_stream_t*>(opaque_handle_);
 
         int start_err = uv_read_start(tcp_stream, [](uv_handle_t *handle, std::size_t suggested_size, uv_buf_t *buf) {
@@ -1330,8 +1380,10 @@ namespace eka2l1::epoc::internet {
             reinterpret_cast<inet_socket*>(stream->data)->handle_tcp_delivery(static_cast<std::int64_t>(nread), buf);
         });
 
-        if (start_err != 0) {
-            LOG_TRACE(SERVICE_BLUETOOTH, "Error trying to receive TCP data. Libuv's error code is {}", start_err);
+        if ((start_err != 0) && (start_err != UV_EALREADY)) {
+            LOG_ERROR(SERVICE_INTERNET, "Error trying to receive TCP data. Libuv's error code is {}", start_err);
+            receive_done_cb_ = nullptr;
+            recv_done_info_.complete(start_err == UV_ENOTCONN ? epoc::error_not_ready : epoc::error_general);
         }
     }
 
@@ -1414,34 +1466,18 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::tcp_cancel_recv_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
+        // A receive that the guest issued after the cancel keeps reading.
         if (recv_done_info_.empty()) {
-            return;
+            uv_read_stop(reinterpret_cast<uv_stream_t*>(opaque_handle_));
         }
-
-        uv_read_stop(reinterpret_cast<uv_stream_t*>(opaque_handle_));
-
-        // Don't call
-        receive_done_cb_ = nullptr;
-
-        kernel_system *kern = recv_done_info_.requester->get_kernel_object_owner();
-
-        kern->lock();
-        recv_done_info_.complete(epoc::error_cancel);
-        kern->unlock();
     }
 
     void inet_socket::udp_cancel_recv_impl_async() {
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         if (recv_done_info_.empty()) {
-            return;
+            uv_udp_recv_stop(reinterpret_cast<uv_udp_t *>(opaque_handle_));
         }
-
-        uv_udp_recv_stop(reinterpret_cast<uv_udp_t *>(opaque_handle_));
-        
-        kernel_system *kern = recv_done_info_.requester->get_kernel_object_owner();
-
-        kern->lock();
-        recv_done_info_.complete(epoc::error_cancel);
-        kern->unlock();
     }
 
     void inet_socket::cancel_receive() {
@@ -1449,10 +1485,16 @@ namespace eka2l1::epoc::internet {
             return;
         }
 
+        // The guest may look at the status as soon as the cancel call returns.
+        receive_done_cb_ = nullptr;
+        recv_done_info_.complete(epoc::error_cancel);
+
         looper_->post_task(cancel_recv_task_);
     }
 
     void inet_socket::cancel_send() {
+        send_request_ = nullptr;
+        bytes_written_ = nullptr;
         send_done_info_.complete(epoc::error_cancel);
     }
 
@@ -1465,21 +1507,15 @@ namespace eka2l1::epoc::internet {
     }
 
     void inet_socket::complete_shutdown_info(const int err) {
-        if (shutdown_info_.empty()) {
+        if (released_) {
             return;
         }
 
-        kernel_system *kern = shutdown_info_.requester->get_kernel_object_owner();
-        kern->lock();
-
+        const std::lock_guard<kernel_system> guard(*papa_->get_kernel_system());
         if (err < 0) {
             LOG_ERROR(SERVICE_INTERNET, "Shutdown encountered libuv error code {}", err);
-            shutdown_info_.complete(epoc::error_general);
-        } else {
-            shutdown_info_.complete(epoc::error_none);
         }
-
-        kern->unlock();
+        shutdown_info_.complete(err < 0 ? epoc::error_general : epoc::error_none);
     }
 
     void inet_socket::tcp_shutdown_impl_async() {

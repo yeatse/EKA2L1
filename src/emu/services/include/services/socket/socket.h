@@ -57,9 +57,28 @@ namespace eka2l1::epoc::socket {
 
     using receive_done_callback = std::function<void(const std::int64_t received)>;
 
+    struct socket;
+
+    struct socket_deleter {
+        socket_deleter() = default;
+
+        template <typename T>
+        socket_deleter(const std::default_delete<T> &) {
+        }
+
+        void operator()(socket *target) const;
+    };
+
+    using socket_ptr = std::unique_ptr<socket, socket_deleter>;
+
     struct socket {
     public:
         virtual ~socket() = default;
+
+        /// Ends the life of the socket. An implementation may outlive the call until its host I/O has stopped.
+        virtual void release() {
+            delete this;
+        }
 
         virtual bool info(protocol_description &description) const { return false; }
 
@@ -192,7 +211,7 @@ namespace eka2l1::epoc::socket {
          * @param pending_sock      Pointer to the socket object to be created.
          * @param complete_info     Notify info signaled when accept process is done.
          */
-        virtual void accept(std::unique_ptr<socket> *pending_sock, epoc::notify_info &complete_info);
+        virtual void accept(socket_ptr *pending_sock, epoc::notify_info &complete_info);
 
         virtual void shutdown(epoc::notify_info &complete_info, int reason);
 
@@ -213,4 +232,8 @@ namespace eka2l1::epoc::socket {
             cancel_ioctl();
         }
     };
+
+    inline void socket_deleter::operator()(socket *target) const {
+        target->release();
+    }
 }

@@ -116,7 +116,7 @@ namespace eka2l1 {
         };
 
         class socket_socket : public socket_subsession {
-            std::unique_ptr<socket> sock_;
+            socket_ptr sock_;
 
         protected:
             void get_option(service::ipc_context *ctx);
@@ -142,7 +142,7 @@ namespace eka2l1 {
             void shutdown(service::ipc_context *ctx);
 
         public:
-            explicit socket_socket(socket_client_session *parent, std::unique_ptr<socket> &sock);
+            explicit socket_socket(socket_client_session *parent, socket_ptr &sock);
 
             void dispatch(service::ipc_context *ctx) override;
 

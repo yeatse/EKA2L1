@@ -107,8 +107,8 @@ namespace eka2l1::epoc::bt {
         return epoc::socket::SOCKET_MESSAGE_SIZE_NO_LIMIT;
     }
 
-    std::unique_ptr<epoc::socket::socket> l2cap_inet_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
-        std::unique_ptr<epoc::socket::socket> net_socket = inet_protocol_->make_socket(internet::INET6_ADDRESS_FAMILY, internet::INET_TCP_PROTOCOL_ID, socket::socket_type_stream);
+    epoc::socket::socket_ptr l2cap_inet_protocol::make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) {
+        epoc::socket::socket_ptr net_socket = inet_protocol_->make_socket(internet::INET6_ADDRESS_FAMILY, internet::INET_TCP_PROTOCOL_ID, socket::socket_type_stream);
         return std::make_unique<l2cap_inet_socket>(this, net_socket);
     }
 }

@@ -34,7 +34,7 @@ namespace eka2l1::epoc::bt {
     private:
         hci_scan_enable_ioctl_val scan_value_;
 
-        std::unique_ptr<epoc::socket::socket> inet_socket_;
+        epoc::socket::socket_ptr inet_socket_;
         asker_inet info_asker_;
 
     protected:
@@ -45,14 +45,14 @@ namespace eka2l1::epoc::bt {
         bool remote_calculated_;
 
     public:
-        explicit btinet_socket(btlink_inet_protocol *protocol, std::unique_ptr<epoc::socket::socket> &inet_socket);
+        explicit btinet_socket(btlink_inet_protocol *protocol, epoc::socket::socket_ptr &inet_socket);
         virtual ~btinet_socket() override;
 
         bool set_option(const std::uint32_t option_id, const std::uint32_t option_family,
             std::uint8_t *buffer, const std::size_t avail_size) override;
 
         void bind(const epoc::socket::saddress &addr, epoc::notify_info &info) override;
-        void accept(std::unique_ptr<epoc::socket::socket> *pending_sock, epoc::notify_info &complete_info) override;
+        void accept(epoc::socket::socket_ptr *pending_sock, epoc::notify_info &complete_info) override;
         void send(const std::uint8_t *data, const std::uint32_t data_size, std::uint32_t *sent_size, const epoc::socket::saddress *addr, std::uint32_t flags, epoc::notify_info &complete_info) override;
         void receive(std::uint8_t *data, const std::uint32_t data_size, std::uint32_t *sent_size, epoc::socket::saddress *addr,
             std::uint32_t flags, epoc::notify_info &complete_info, epoc::socket::receive_done_callback done_callback) override;

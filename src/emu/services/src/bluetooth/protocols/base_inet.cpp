@@ -33,7 +33,7 @@ extern "C" {
 }
 
 namespace eka2l1::epoc::bt {
-    btinet_socket::btinet_socket(btlink_inet_protocol *protocol, std::unique_ptr<epoc::socket::socket> &inet_socket)
+    btinet_socket::btinet_socket(btlink_inet_protocol *protocol, epoc::socket::socket_ptr &inet_socket)
         : inet_socket_(std::move(inet_socket))
         , info_asker_(reinterpret_cast<midman_inet*>(protocol->get_midman()))
         , scan_value_(HCI_INQUIRY_AND_PAGE_SCAN)
@@ -288,7 +288,7 @@ namespace eka2l1::epoc::bt {
         return inet_socket_->listen(backlog);
     }
 
-    void btinet_socket::accept(std::unique_ptr<epoc::socket::socket> *pending_sock, epoc::notify_info &complete_info) {
+    void btinet_socket::accept(epoc::socket::socket_ptr *pending_sock, epoc::notify_info &complete_info) {
         *pending_sock = protocol_->make_empty_base_link_socket();
 
         btinet_socket *casted_pending_sock_ptr = reinterpret_cast<btinet_socket*>(pending_sock->get());

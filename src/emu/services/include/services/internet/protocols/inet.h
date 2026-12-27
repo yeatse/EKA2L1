@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <services/internet/protocols/common.h>
 #include <services/socket/protocol.h>
 #include <services/socket/socket.h>
@@ -194,8 +195,7 @@ namespace eka2l1::epoc::internet {
         void *opaque_handle_;
         std::shared_ptr<inet_connect_request> connect_request_;
         std::shared_ptr<inet_select_request> select_request_;
-        void *opaque_send_info_;
-        void *opaque_write_info_;
+        const void *send_request_;
 
         std::uint32_t protocol_;
         std::uint32_t family_ = INET_ADDRESS_FAMILY;
@@ -245,6 +245,9 @@ namespace eka2l1::epoc::internet {
 
         std::shared_ptr<libuv::looper> looper_;
 
+        /// Set once the guest closed the socket. The object then only waits for the looper to let go of it.
+        std::atomic<bool> released_ { false };
+
         std::shared_ptr<libuv::task> connect_task_;
         std::shared_ptr<libuv::task> listen_task_;
         std::shared_ptr<libuv::task> bind_task_;
@@ -269,11 +272,12 @@ namespace eka2l1::epoc::internet {
         uv_buf_t send_buf_;
         sockaddr_in6 send_dest_;
 
-        void close_down();
+        void delete_when_idle();
         std::uint32_t poll_status() const;
         std::uint32_t bytes_available() const;
         void handle_connect_done_error_code(const int error_code);
         std::size_t retrieve_next_interface_info(std::uint8_t *buffer, const std::size_t avail_size);
+        std::shared_ptr<libuv::task> create_task(std::function<void()> work);
         void create_frequent_tcp_tasks();
         void create_frequent_udp_tasks();
         void create_frequent_common_tasks();
@@ -301,6 +305,7 @@ namespace eka2l1::epoc::internet {
     public:
         explicit inet_socket(inet_bridged_protocol *papa);
         ~inet_socket() override;
+        void release() override;
 
         bool info(protocol_description &description) const override;
         void ioctl(std::uint32_t command, epoc::notify_info &complete_info, std::uint8_t *buffer,
@@ -314,7 +319,7 @@ namespace eka2l1::epoc::internet {
         void send(const std::uint8_t *data, const std::uint32_t data_size, std::uint32_t *sent_size, const epoc::socket::saddress *addr, std::uint32_t flags, epoc::notify_info &complete_info) override;
         void receive(std::uint8_t *data, const std::uint32_t data_size, std::uint32_t *sent_size, epoc::socket::saddress *addr,
             std::uint32_t flags, epoc::notify_info &complete_info, epoc::socket::receive_done_callback done_callback) override;
-        void accept(std::unique_ptr<epoc::socket::socket> *pending_sock, epoc::notify_info &complete_info) override;
+        void accept(epoc::socket::socket_ptr *pending_sock, epoc::notify_info &complete_info) override;
         void shutdown(epoc::notify_info &complete_info, int reason) override;
 
         std::int32_t local_name(epoc::socket::saddress &result, std::uint32_t &result_len) override;
@@ -334,7 +339,7 @@ namespace eka2l1::epoc::internet {
         void set_listen_event(const int result);
 
         void complete_connect_done_info(const int err);
-        void complete_send_done_info(const int err);
+        void complete_send_done_info(const void *request, const int err);
         void complete_shutdown_info(const int err);
         void prepare_buffer_for_recv(const std::size_t suggested_size, void *buf_ptr);
         void handle_udp_delivery(const std::int64_t bytes_read, const void *buf_ptr, const void *addr);
@@ -397,7 +402,7 @@ namespace eka2l1::epoc::internet {
             return epoc::socket::byte_order_little_endian;
         }
 
-        std::unique_ptr<epoc::socket::socket> make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
+        epoc::socket::socket_ptr make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
 
         virtual std::unique_ptr<epoc::socket::net_database> make_net_database(const std::uint32_t id, const std::uint32_t family_id) override {
             return nullptr;

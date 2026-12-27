@@ -421,7 +421,7 @@ namespace eka2l1 {
             return;
         }
 
-        std::unique_ptr<epoc::socket::socket> sock_impl = target_pr->make_socket(addr_family.value(), protocol.value(), static_cast<epoc::socket::socket_type>(sock_type.value()));
+        epoc::socket::socket_ptr sock_impl = target_pr->make_socket(addr_family.value(), protocol.value(), static_cast<epoc::socket::socket_type>(sock_type.value()));
 
         if (!sock_impl) {
             LOG_ERROR(SERVICE_ESOCK, "The protocol {} does not support opening socket!", common::ucs2_to_utf8(target_pr->name()));
@@ -497,7 +497,7 @@ namespace eka2l1 {
             return;
         }
 
-        std::unique_ptr<epoc::socket::socket> sock_impl = target_pr->make_socket(open_info->addr_family_, open_info->protocol_, static_cast<epoc::socket::socket_type>(open_info->socket_type_));
+        epoc::socket::socket_ptr sock_impl = target_pr->make_socket(open_info->addr_family_, open_info->protocol_, static_cast<epoc::socket::socket_type>(open_info->socket_type_));
 
         if (!sock_impl) {
             LOG_ERROR(SERVICE_ESOCK, "The protocol {} does not support opening socket!", common::ucs2_to_utf8(target_pr->name()));
@@ -520,7 +520,7 @@ namespace eka2l1 {
     void socket_client_session::so_create_null(service::ipc_context *ctx) {
         // Null session are used to receive socket returned by accept call. It's nearly the same way
         // how BSD socket works
-        std::unique_ptr<epoc::socket::socket> sock_impl = nullptr;
+        epoc::socket::socket_ptr sock_impl = nullptr;
         socket_subsession_instance so_inst = std::make_unique<epoc::socket::socket_socket>(this, sock_impl);
 
         const std::uint32_t id = static_cast<std::uint32_t>(subsessions_.add(so_inst));

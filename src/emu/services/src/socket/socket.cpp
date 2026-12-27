@@ -91,7 +91,7 @@ namespace eka2l1::epoc::socket {
         return epoc::error_not_supported;
     }
 
-    void socket::accept(std::unique_ptr<socket> *pending_sock, epoc::notify_info &complete_info) {
+    void socket::accept(socket_ptr *pending_sock, epoc::notify_info &complete_info) {
         LOG_ERROR(SERVICE_ESOCK, "Socket accept unimplemented!");
         complete_info.complete(epoc::error_not_supported);
     }
@@ -119,7 +119,7 @@ namespace eka2l1::epoc::socket {
         complete_info.complete(epoc::error_not_supported);
     }
 
-    socket_socket::socket_socket(socket_client_session *parent, std::unique_ptr<socket> &sock)
+    socket_socket::socket_socket(socket_client_session *parent, socket_ptr &sock)
         : socket_subsession(parent)
         , sock_(std::move(sock)) {
     }
