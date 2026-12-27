@@ -388,7 +388,7 @@ namespace eka2l1::dispatch {
         BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11DE, gl_get_program_iv_emu, "glGetProgramiv"),
         //BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11DF, gl_get_renderbuffer_parameteriv_emu, "glGetRenderbufferParameteriv"),
         BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E0, gl_get_shader_info_log_emu, "glGetShaderInfoLog"),
-        //BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E1, gl_get_shader_precision_format_emu, "glGetShaderPrecisionFormat"),
+        BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E1, gl_get_shader_precision_format_emu, "glGetShaderPrecisionFormat"),
         BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E2, gl_get_shader_source_emu, "glGetShaderSource"),
         BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E3, gl_get_shader_iv_emu, "glGetShaderiv"),
         BRIDGE_REGISTER_DISPATCHER_SYMBOL(0x11E4, gl_get_vertex_attrib_pointerv_emu, "glGetVertexAttribPointerv"),

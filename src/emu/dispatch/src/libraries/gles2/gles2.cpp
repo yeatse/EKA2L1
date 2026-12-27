@@ -1827,6 +1827,34 @@ APPLY_PENDING_ROUTES:
         shader_obj->set_source(concentrated_source);
     }
 
+    BRIDGE_FUNC_LIBRARY(void, gl_get_shader_precision_format_emu, std::uint32_t shader_type, std::uint32_t precision_type, std::int32_t *range, std::int32_t *precision) {
+        egl_context_es2 *ctx = get_es2_active_context(sys);
+        if (!ctx) {
+            return;
+        }
+
+        dispatch::egl_controller &controller = sys->get_dispatcher()->get_egl_controller();
+
+        // GL_LOW_FLOAT..GL_HIGH_FLOAT, GL_LOW_INT..GL_HIGH_INT
+        const bool is_float = (precision_type >= 0x8DF0) && (precision_type <= 0x8DF2);
+        const bool is_int = (precision_type >= 0x8DF3) && (precision_type <= 0x8DF5);
+
+        if ((!is_float && !is_int) || ((shader_type != GL_VERTEX_SHADER_EMU) && (shader_type != GL_FRAGMENT_SHADER_EMU))) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
+
+        // The host shaders use 32-bit floats and integers for every precision.
+        if (range) {
+            range[0] = is_float ? 127 : 31;
+            range[1] = is_float ? 127 : 30;
+        }
+
+        if (precision) {
+            *precision = is_float ? 23 : 0;
+        }
+    }
+
     BRIDGE_FUNC_LIBRARY(void, gl_get_shader_iv_emu, std::uint32_t shader, std::uint32_t pname, std::int32_t *params) {
         egl_context_es2 *ctx = get_es2_active_context(sys);
         if (!ctx) {

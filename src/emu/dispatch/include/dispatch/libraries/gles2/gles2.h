@@ -31,6 +31,7 @@ namespace eka2l1::dispatch {
     BRIDGE_FUNC_LIBRARY(void, gl_shader_source_emu, std::uint32_t shader, std::int32_t count, eka2l1::ptr<const char> *strings,
         const std::int32_t *length);
     BRIDGE_FUNC_LIBRARY(void, gl_get_shader_iv_emu, std::uint32_t shader, std::uint32_t pname, std::int32_t *params);
+    BRIDGE_FUNC_LIBRARY(void, gl_get_shader_precision_format_emu, std::uint32_t shader_type, std::uint32_t precision_type, std::int32_t *range, std::int32_t *precision);
     BRIDGE_FUNC_LIBRARY(void, gl_compile_shader_emu, std::uint32_t shader);
     BRIDGE_FUNC_LIBRARY(bool, gl_is_shader_emu, std::uint32_t name);
     BRIDGE_FUNC_LIBRARY(bool, gl_is_program_emu, std::uint32_t name);
