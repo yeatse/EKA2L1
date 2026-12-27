@@ -27,11 +27,16 @@
 #include <kernel/timing.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <mutex>
 #include <thread>
 #include <vector>
 
 namespace eka2l1 {
+    namespace {
+        const bool log_timer_waits = std::getenv("EKA2L1_TIMER_WAITS") != nullptr;
+    }
     ntimer::ntimer(const std::uint32_t cpu_hz) {
         CPU_HZ_ = cpu_hz;
         should_stop_ = false;
@@ -133,7 +138,13 @@ namespace eka2l1 {
                     if (*next_microseconds > IGNORE_AND_GO_PASS_MICROSECS) {
                         // High accuracy wakes a little early and polls up to the deadline.
                         const std::uint64_t margin = (acc_level_ == realtime_level_high) ? IGNORE_AND_GO_PASS_MICROSECS : 0;
-                        new_event_evt_.wait_for(*next_microseconds - margin);
+                        const auto until = log_timer_waits ? teletimer_->microseconds() + *next_microseconds - margin : 0;
+                        const bool triggered = new_event_evt_.wait_for(*next_microseconds - margin);
+                        if (log_timer_waits) {
+                            const auto now = teletimer_->microseconds();
+                            if (now > until + 2000)
+                                std::fprintf(stderr, "EKWait %llu %llu %llu %u\n", now, *next_microseconds - margin, now - until, unsigned(triggered));
+                        }
                     }
                 } else {
                     new_event_evt_.wait();
@@ -168,6 +179,7 @@ namespace eka2l1 {
 
             // Copy under the lock: register_event may grow the vector meanwhile
             timed_callback callback = event_types_[evt.event_type].callback;
+            const auto started = log_timer_waits ? teletimer_->microseconds() : 0;
             callback_running_ = true;
             unq.unlock();
 
@@ -176,6 +188,11 @@ namespace eka2l1 {
             }
 
             unq.lock();
+            if (log_timer_waits) {
+                const auto now = teletimer_->microseconds();
+                std::fprintf(stderr, "EKFire %llu %d %llu %llu %llu %llu\n", now, evt.event_type, evt.event_user_data,
+                             evt.event_time, started, now - started);
+            }
             callback_running_ = false;
             callback_done_.notify_all();
         }
@@ -203,6 +220,10 @@ namespace eka2l1 {
         evt.event_time = deadline;
         evt.event_type = event_type;
         evt.event_user_data = userdata;
+        if (log_timer_waits) {
+            std::fprintf(stderr, "EKSet %llu %d %llu %llu %s\n", teletimer_->microseconds(), event_type, userdata,
+                         deadline, event_types_[event_type].name.c_str());
+        }
 
         bool should_nof = (events_.empty()) || (events_.back().event_time > evt.event_time);
         events_.push_back(evt);

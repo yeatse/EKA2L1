@@ -23,8 +23,15 @@
 #include <drivers/audio/backend/cubeb/stream_cubeb.h>
 #include <drivers/audio/backend/baeplat_impl.h>
 
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
+#include <thread>
+#include <vector>
 
 #if EKA2L1_PLATFORM(WIN32)
 #include <objbase.h>
@@ -33,6 +40,71 @@
 #endif
 
 namespace eka2l1::drivers {
+    // A microphone for unattended tests: EKA2L1_MIC_TONE=HZ records a tone that swells
+    // from silence to full scale every two seconds. The real input is never opened.
+    struct tone_input_stream : public audio_input_stream {
+    private:
+        data_callback callback_;
+        double frequency_;
+        std::atomic<bool> running_{ false };
+        std::atomic<std::uint64_t> frames_{ 0 };
+        std::thread thread_;
+
+        void run() {
+            const std::size_t count = sample_rate_ / 100;
+            std::vector<std::int16_t> buffer(count * channels_);
+            auto next = std::chrono::steady_clock::now();
+            while (running_) {
+                for (std::size_t i = 0; i < count; i++) {
+                    const double time = static_cast<double>(frames_ + i) / sample_rate_;
+                    const double level = std::fmod(time, 2.0) / 2.0;
+                    const auto sample = static_cast<std::int16_t>(32000.0 * level * std::sin(6.283185307179586 * frequency_ * time));
+                    std::fill_n(buffer.begin() + i * channels_, channels_, sample);
+                }
+                callback_(buffer.data(), count);
+                frames_ += count;
+                next += std::chrono::milliseconds(10);
+                std::this_thread::sleep_until(next);
+            }
+        }
+
+    public:
+        explicit tone_input_stream(audio_driver *driver, const std::uint32_t sample_rate, const std::uint8_t channels,
+            data_callback callback, const double frequency)
+            : audio_input_stream(driver, sample_rate, channels)
+            , callback_(std::move(callback))
+            , frequency_(frequency) {
+        }
+
+        ~tone_input_stream() override {
+            stop();
+        }
+
+        bool start() override {
+            if (!running_.exchange(true)) {
+                thread_ = std::thread([this] { run(); });
+            }
+            return true;
+        }
+
+        bool stop() override {
+            running_ = false;
+            if (thread_.joinable()) {
+                thread_.join();
+            }
+            return true;
+        }
+
+        bool is_recording() override {
+            return running_;
+        }
+
+        bool current_frame_position(std::uint64_t *pos) override {
+            *pos = frames_;
+            return true;
+        }
+    };
+
     static void cubeb_log_redirector(const char *fmt, ...) {
         char message[512];
 
@@ -103,6 +175,10 @@ namespace eka2l1::drivers {
         // If it does not work, just try our luck... ;D
         common::android::prepare_audio_record();
 #endif
+
+        if (const char *tone = std::getenv("EKA2L1_MIC_TONE")) {
+            return std::make_unique<tone_input_stream>(this, sample_rate, channels, callback, std::atof(tone));
+        }
 
         return std::make_unique<cubeb_audio_input_stream>(this, context_, sample_rate, channels, callback);
     }

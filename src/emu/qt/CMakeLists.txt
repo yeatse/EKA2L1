@@ -320,6 +320,9 @@ get_target_property(QMAKE_EXE Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
 get_filename_component(QT_BIN_DIR "${QMAKE_EXE}" DIRECTORY)
 
 if(APPLE)
+    target_sources(eka2l1_qt PRIVATE macos/guest_activity.mm)
+    set_source_files_properties(macos/guest_activity.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    target_link_libraries(eka2l1_qt PRIVATE "-framework Foundation")
     set_target_properties(eka2l1_qt PROPERTIES
        MACOSX_BUNDLE True
        MACOSX_BUNDLE_GUI_IDENTIFIER my.github.eka2l1

@@ -35,12 +35,29 @@ namespace eka2l1::arm {
         // every load_context, since nobody tells us when the address space flips.
         bool asid_instruction_cache_ = false;
 
+        bool exact_aborts_ = false;
+
+        void interpret();
+
     public:
         explicit dyncom_core(arm::exclusive_monitor *monitor, const std::size_t page_bits);
         ~dyncom_core() override;
 
         arm::exclusive_monitor *exmonitor() {
             return monitor_;
+        }
+
+        void want_exact_aborts() override {
+            exact_aborts_ = true;
+        }
+
+        bool exact_aborts() const {
+            return exact_aborts_;
+        }
+
+        [[noreturn]] void abort_misaligned(const std::uint32_t addr) {
+            abort = { true, false, true, addr };
+            throw abort;
         }
 
         r12l1::tlb *mem_cache() {

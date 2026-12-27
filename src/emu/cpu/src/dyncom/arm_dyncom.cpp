@@ -23,6 +23,8 @@
 
 #include <common/log.h>
 
+#include <bit>
+
 namespace eka2l1::arm {
     dyncom_core::dyncom_core(arm::exclusive_monitor *monitor, const std::size_t page_bits)
         : monitor_(monitor)
@@ -38,11 +40,36 @@ namespace eka2l1::arm {
     dyncom_core::~dyncom_core() {
     }
 
+    void dyncom_core::interpret() {
+        try {
+            InterpreterMainLoop(state_.get(), ticks_executed_);
+        } catch (const memory_abort &) {
+            ARMul_State &cpu = *state_;
+            ticks_executed_ = 1;
+            cpu.Cpsr = (cpu.Cpsr & 0x0fffffdf) | (cpu.NFlag << 31) | (cpu.ZFlag << 30) | (cpu.CFlag << 29) | (cpu.VFlag << 28) | (cpu.TFlag << 5);
+
+            // The interpreter writes the base back before the access.
+            std::uint32_t inst = 0;
+            if (!cpu.TFlag && read_code(cpu.Reg[15], &inst)) {
+                std::uint32_t &base = cpu.Reg[(inst >> 16) & 15];
+                const bool up = inst & (1 << 23);
+                if ((inst & 0x0E200000) == 0x08200000) {
+                    const std::uint32_t bytes = std::popcount(inst & 0xFFFF) * 4;
+                    base += up ? -bytes : bytes;
+                } else if ((inst & 0x0E000000) == 0x04000000 && (!(inst & (1 << 24)) || (inst & (1 << 21)))) {
+                    const std::uint32_t offset = inst & 0xFFF;
+                    base += up ? -offset : offset;
+                }
+            }
+            abort_handler(this);
+        }
+    }
+
     void dyncom_core::run(const std::uint32_t instruction_count) {
         ticks_executed_ = 0;
         state_->NumInstrsToExecute = instruction_count;
 
-        InterpreterMainLoop(state_.get(), ticks_executed_);
+        interpret();
     }
 
     void dyncom_core::stop() {
@@ -53,7 +80,7 @@ namespace eka2l1::arm {
         ticks_executed_ = 0;
         state_->NumInstrsToExecute = 1;
 
-        InterpreterMainLoop(state_.get(), ticks_executed_);
+        interpret();
     }
 
     std::uint32_t dyncom_core::get_reg(size_t idx) {

@@ -686,6 +686,9 @@ void main_window::on_device_set_requested(const int index) {
 
     save_ui_layouts();
     displayer_->setVisible(false);
+#if defined(Q_OS_MACOS)
+    guest_activity_.set_active(false);
+#endif
 
     eka2l1::system *system = emulator_state_.symsys.get();
     if (system) {
@@ -744,6 +747,9 @@ void main_window::on_restart_requested() {
 }
 
 void main_window::on_pause_toggled(bool checked) {
+#if defined(Q_OS_MACOS)
+    guest_activity_.set_active(!checked && ui_->action_pause->isEnabled());
+#endif
     if (checked) {
         emulator_state_.should_emu_pause = true;
 
@@ -1271,6 +1277,9 @@ void main_window::switch_to_game_display_mode() {
     restore_ui_layouts();
 
     ui_->action_pause->setEnabled(true);
+#if defined(Q_OS_MACOS)
+    guest_activity_.set_active(!ui_->action_pause->isChecked());
+#endif
     ui_->action_restart->setEnabled(true);
     refresh_state_actions();
     ui_->action_rotate_drop_menu->setEnabled(true);

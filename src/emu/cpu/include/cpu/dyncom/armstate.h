@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <cpu/cache_model.h>
 #include <array>
 #include <common/bytes.h>
 #include <common/types.h>
@@ -167,27 +168,32 @@ public:
     // little-endian value (matching the previous TLB-hit behaviour); writes swap
     // first so the stored bytes match.
     std::uint8_t ReadMemory8(std::uint32_t address) const {
+        CACHE_LOAD(address);
         if (std::uint8_t *ptr = mem_cache_->lookup(address))
             return *ptr;
         return ReadMemory8Slow(address);
     }
     std::uint16_t ReadMemory16(std::uint32_t address) const {
+        CACHE_LOAD(address);
         if (std::uint16_t *ptr = reinterpret_cast<std::uint16_t *>(mem_cache_->lookup(address)))
             return *ptr;
         return ReadMemory16Slow(address);
     }
     std::uint32_t ReadMemory32(std::uint32_t address) const {
+        CACHE_LOAD(address);
         if (std::uint32_t *ptr = reinterpret_cast<std::uint32_t *>(mem_cache_->lookup(address)))
             return *ptr;
         return ReadMemory32Slow(address);
     }
     std::uint64_t ReadMemory64(std::uint32_t address) const {
+        CACHE_LOAD(address);
         if (std::uint64_t *ptr = reinterpret_cast<std::uint64_t *>(mem_cache_->lookup(address)))
             return *ptr;
         return ReadMemory64Slow(address);
     }
     std::uint32_t ReadCode(std::uint32_t address) const;
     void WriteMemory8(std::uint32_t address, std::uint8_t data) {
+        CACHE_STORE(address);
         if (std::uint8_t *ptr = mem_cache_->lookup(address)) {
             *ptr = data;
             return;
@@ -195,6 +201,7 @@ public:
         WriteMemory8Slow(address, data);
     }
     void WriteMemory16(std::uint32_t address, std::uint16_t data) {
+        CACHE_STORE(address);
         if (InBigEndianMode())
             data = eka2l1::common::byte_swap(data);
         if (std::uint16_t *ptr = reinterpret_cast<std::uint16_t *>(mem_cache_->lookup(address))) {
@@ -204,6 +211,7 @@ public:
         WriteMemory16Slow(address, data);
     }
     void WriteMemory32(std::uint32_t address, std::uint32_t data) {
+        CACHE_STORE(address);
         if (InBigEndianMode())
             data = eka2l1::common::byte_swap(data);
         if (std::uint32_t *ptr = reinterpret_cast<std::uint32_t *>(mem_cache_->lookup(address))) {
@@ -213,6 +221,7 @@ public:
         WriteMemory32Slow(address, data);
     }
     void WriteMemory64(std::uint32_t address, std::uint64_t data) {
+        CACHE_STORE(address);
         if (InBigEndianMode())
             data = eka2l1::common::byte_swap(data);
         if (std::uint64_t *ptr = reinterpret_cast<std::uint64_t *>(mem_cache_->lookup(address))) {
@@ -236,6 +245,7 @@ public:
     };
 
     std::uint32_t ReadMemory32Block(std::uint32_t address, block_cursor &c) const {
+        CACHE_LOAD(address);
         const std::uint32_t page_off = address & static_cast<std::uint32_t>(mem_cache_->page_mask);
         if (c.page_host && (address - page_off) == c.page_base)
             return *reinterpret_cast<std::uint32_t *>(c.page_host + page_off);
@@ -249,6 +259,7 @@ public:
     }
 
     void WriteMemory32Block(std::uint32_t address, std::uint32_t data, block_cursor &c) {
+        CACHE_STORE(address);
         if (InBigEndianMode())
             data = eka2l1::common::byte_swap(data);
         const std::uint32_t page_off = address & static_cast<std::uint32_t>(mem_cache_->page_mask);
@@ -277,6 +288,8 @@ public:
     void WriteMemory32Slow(std::uint32_t address, std::uint32_t data);
     void WriteMemory64Slow(std::uint32_t address, std::uint64_t data);
 
+    // ARMv6 only transfers several words at a multiple of 4. Aborts if the guest can handle this.
+    void CheckMisalignedBlock(std::uint32_t address) const;
     void RaiseException(const int type, const std::uint32_t data);
     void RaiseSystemCall(std::uint32_t val);
 

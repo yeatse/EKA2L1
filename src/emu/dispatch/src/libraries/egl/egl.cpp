@@ -18,6 +18,7 @@
  */
 
 #include <dispatch/libraries/egl/egl.h>
+#include <cpu/arm_profile.h>
 #include <dispatch/libraries/gles1/def.h>
 #include <dispatch/libraries/gles2/def.h>
 #include <dispatch/libraries/gles_shared/gles_shared.h>
@@ -711,6 +712,7 @@ namespace eka2l1::dispatch {
                     surface->backed_window_->content_changed(true);
                 }
             }
+            arm::instruction_meter::present();
             // Still publish the snapshot on the compositor's next boundary.
             // Interval zero lets the client prepare its next frame in parallel.
             surface->backed_window_->try_update(surface->wait_for_vsync_ ? sys->get_kernel_system()->crr_thread() : nullptr);

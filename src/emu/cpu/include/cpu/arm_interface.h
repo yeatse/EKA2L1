@@ -119,6 +119,24 @@ namespace eka2l1::arm {
         system_call_handler_func system_call_handler;
         handle_exception_func exception_handler;
 
+        /**
+         * A memory access that the thread wants to handle itself. The kernel sets it from exception_handler;
+         * the core then drops the instruction with all registers as they were before, and calls abort_handler.
+         */
+        struct memory_abort {
+            bool pending = false;
+            bool write = false;
+            bool misaligned = false; // a transfer of several words, which ARMv6 only takes at a multiple of 4
+            std::uint32_t address = 0;
+        } abort;
+
+        std::function<void(core *)> abort_handler;
+
+        /**
+         * Leave the registers exact at every memory access from now on. Translators may need slower code for this.
+         */
+        virtual void want_exact_aborts() {}
+
         // Optional: true when guest memory at this address never changes while translated code
         // may depend on it. Translators may then fold PC-relative literal loads.
         std::function<bool(std::uint32_t)> is_read_only;
