@@ -176,7 +176,7 @@ namespace eka2l1 {
 
             if (msg) {
                 ar(msg->own_thr, msg->function, msg->args, msg->msg_session, msg->session_ptr_lle, msg->request_sts,
-                    msg->msg_status, msg->id, msg->thread_handle_low, msg->ref_count, msg->type,
+                    msg->msg_status, msg->id, msg->thread_handle_low, msg->closed_by, msg->closing_server, msg->ref_count, msg->type,
                     msg->session_msg_link, msg->delivered_msg_link);
             }
         }

@@ -1235,6 +1235,16 @@ namespace eka2l1 {
         msg->ref_count = 0;
     }
 
+    void kernel_system::end_closed_messages(const kernel::uid server, const std::uint32_t disconnect_msg) {
+        for (auto &msg : msgs_) {
+            if (msg && (msg->ref_count > 0) && msg->closed_by
+                && (disconnect_msg ? (msg->closed_by == disconnect_msg) : (msg->closing_server == server))) {
+                msg->ref_count = 1;
+                msg->unref();
+            }
+        }
+    }
+
     /*! \brief Completely destroy a message. */
     void kernel_system::destroy_msg(ipc_msg_ptr msg) {
         (msgs_.begin() + msg->id - 1)->reset();

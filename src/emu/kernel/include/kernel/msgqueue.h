@@ -57,6 +57,7 @@ namespace eka2l1::kernel {
         bool notify_free(epoc::notify_info &info);
 
         void cancel_data_available(kernel::thread *requester);
+        void cancel_space_available(kernel::thread *requester);
 
         void clear_available_callback();
         void set_available_callback(msg_queue_callback callback, void *userdata);

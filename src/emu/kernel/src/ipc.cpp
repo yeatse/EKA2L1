@@ -148,6 +148,8 @@ namespace eka2l1 {
             }
 
             msg_session = nullptr;
+            closed_by = 0;
+            closing_server = 0;
         }
     }
 }

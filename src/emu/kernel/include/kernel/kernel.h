@@ -509,6 +509,11 @@ namespace eka2l1 {
 
         void free_msg(ipc_msg_ptr msg);
 
+        /*! \brief Release the messages that a server still held when their session closed: those of
+         *         one disconnect message, or without one all of the server.
+         */
+        void end_closed_messages(const kernel::uid server, const std::uint32_t disconnect_msg);
+
         /*! \brief Completely destroy a message. */
         void destroy_msg(ipc_msg_ptr msg);
 
