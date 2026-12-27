@@ -139,6 +139,8 @@ namespace eka2l1::dispatch {
         for (auto &ctx: contexts_) {
             if (ctx) {
                 ctx->destroy(driver_, cmd_builder);
+                // The last context of a share group is the one to release its objects.
+                ctx.reset();
                 freed_once = true;
             }
         }
