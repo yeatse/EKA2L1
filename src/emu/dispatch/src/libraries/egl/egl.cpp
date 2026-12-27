@@ -879,6 +879,34 @@ namespace eka2l1::dispatch {
         return EGL_TRUE;
     }
     
+    // Any process can have the surface behind one of its windows. Returns a visible one.
+    static epoc::canvas_base *mark_surface_windows(window_server *server, const std::shared_ptr<epoc::window_surface> &surface) {
+        struct surface_window_walker : public epoc::window_tree_walker {
+            const epoc::window_surface *surface_ = nullptr;
+            epoc::canvas_base *found_ = nullptr;
+
+            bool do_it(epoc::window *win) override {
+                if (win->type == epoc::window_kind::client) {
+                    auto *canvas = reinterpret_cast<epoc::canvas_base *>(win);
+                    if (canvas->background_surface_.surface.get() == surface_) {
+                        canvas->content_changed(true);
+                        if (canvas->is_visible()) {
+                            found_ = canvas;
+                        }
+                    }
+                }
+                return false;
+            }
+        } walker;
+        walker.surface_ = surface.get();
+
+        for (epoc::screen *scr = server->get_screens(); scr; scr = scr->next) {
+            const std::lock_guard<std::mutex> guard(scr->screen_mutex);
+            scr->root->walk_tree_back_to_front(&walker);
+        }
+        return walker.found_;
+    }
+
     BRIDGE_FUNC_LIBRARY(egl_boolean, egl_swap_buffers_emu, egl_display display, egl_surface_handle handle) {
         dispatcher *dp = sys->get_dispatcher();
         dispatch::egl_controller &controller = dp->get_egl_controller();
@@ -906,6 +934,9 @@ namespace eka2l1::dispatch {
         if (surface->standalone_window_) {
             if (ctx && surface->presented_->publish_bitmap(drv, surface->handle_, surface->dimension_)) {
                 controller.notify_endpoints(surface->presented_.get(), sys->get_kernel_system());
+                if (epoc::canvas_base *window = mark_surface_windows(dp->winserv_, surface->presented_)) {
+                    window->try_update(surface->wait_for_vsync_ ? sys->get_kernel_system()->crr_thread() : nullptr);
+                }
             }
         }
 
