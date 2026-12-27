@@ -169,12 +169,15 @@ namespace eka2l1 {
         }
 
         int session::send(ipc_msg_ptr msg) {
-            msg->ref();
-
             if (!eligible_to_send(kern->crr_thread())) {
-                msg->unref();
                 return epoc::error_permission_denied;
             }
+
+            return deliver(msg);
+        }
+
+        int session::deliver(ipc_msg_ptr msg) {
+            msg->ref();
 
             msg->msg_session = (headless_) ? nullptr : this;
             msg->session_ptr_lle = cookie_address;
@@ -186,7 +189,8 @@ namespace eka2l1 {
 
         void session::send_destruct() {
             headless_ = !svr->is_hle();
-            send(disconnect_msg_);
+            // The kernel sends this one, whichever thread ends the owner.
+            deliver(disconnect_msg_);
         }
 
         void session::detatch(const int error_code) {

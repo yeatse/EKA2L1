@@ -543,10 +543,8 @@ namespace eka2l1::epoc {
         process_ptr pr = kern->get<kernel::process>(h);
 
         uint32_t org_flags = pr->get_flags();
-        uint32_t new_flags = ((org_flags & ~clear_mask) | set_mask);
-        new_flags = (new_flags ^ org_flags);
 
-        pr->set_flags(org_flags ^ new_flags);
+        pr->set_flags((org_flags & ~clear_mask) | set_mask);
     }
 
     BRIDGE_FUNC(void, process_set_flags_eka1, std::uint32_t clear_mask, std::uint32_t set_mask, kernel::handle h) {
@@ -2545,9 +2543,8 @@ namespace eka2l1::epoc {
         }
 
         uint32_t org_flags = thr->get_flags();
-        uint32_t new_flags = ((org_flags & ~clear_mask) | set_mask);
 
-        thr->set_flags(org_flags ^ new_flags);
+        thr->set_flags((org_flags & ~clear_mask) | set_mask);
     }
 
     BRIDGE_FUNC(void, thread_set_flags_eka1, std::uint32_t clear_mask, std::uint32_t set_mask, kernel::handle h) {

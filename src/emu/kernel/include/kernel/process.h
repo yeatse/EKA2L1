@@ -137,8 +137,8 @@ namespace eka2l1::kernel {
 
         enum {
             FLAG_NONE = 0,
-            FLAG_KERNEL_PROCESS = 1 << 0,
-            FLAG_CRITICAL = 1 << 1
+            FLAG_ALL_THREADS_CRITICAL = 1 << 0, ///< KThreadFlagProcessCritical, which new threads inherit.
+            FLAG_KERNEL_PROCESS = 1 << 29 ///< Not one of the guest's flags.
         };
 
         mem::mem_model_process_impl mm_impl_;

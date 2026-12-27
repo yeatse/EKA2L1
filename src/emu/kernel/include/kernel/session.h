@@ -73,6 +73,7 @@ namespace eka2l1 {
 
         protected:
             int send(ipc_msg_ptr msg);
+            int deliver(ipc_msg_ptr msg);
             ipc_msg_ptr get_free_msg();
 
             bool eligible_to_send(kernel::thread *thr);
