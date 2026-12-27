@@ -560,6 +560,14 @@ namespace eka2l1 {
         bool should_terminate();
         void do_state(common::chunkyseri &seri);
 
+        /**
+         * \brief Find a loaded image that the loader takes for the same one.
+         *
+         * The name alone does not identify an image: libraries of the same name that differ in their
+         * UIDs or security information can be loaded side by side.
+         */
+        codeseg_ptr find_loaded_image(const std::string &name, const kernel::process_uid_type &uids, const epoc::security_info &sec_info);
+
         codeseg_ptr pull_codeseg_by_uids(const kernel::uid uid0, const kernel::uid uid1,
             const kernel::uid uid2);
 

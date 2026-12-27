@@ -3567,6 +3567,24 @@ namespace eka2l1::epoc {
         return eka2l1::random();
     }
 
+    BRIDGE_FUNC(std::int32_t, math_secure_random, eka2l1::ptr<epoc::des8> value) {
+        kernel::process *crr_pr = kern->crr_process();
+        epoc::des8 *des = value.get(crr_pr);
+        std::uint8_t *data = des ? reinterpret_cast<std::uint8_t *>(des->get_pointer_raw(crr_pr)) : nullptr;
+        if (!data) {
+            return epoc::error_argument;
+        }
+
+        // The standard library takes this from the entropy source of the host.
+        std::random_device source;
+        const std::uint32_t length = des->get_length();
+        for (std::uint32_t i = 0; i < length; i += sizeof(std::uint32_t)) {
+            const std::uint32_t word = source();
+            std::memcpy(data + i, &word, common::min<std::uint32_t>(sizeof(word), length - i));
+        }
+        return epoc::error_none;
+    }
+
     BRIDGE_FUNC(void, add_event, epoc::raw_event *evt) {
         if (!evt) {
             LOG_ERROR(KERNEL, "Event to add is null, ignored");
@@ -6249,6 +6267,7 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0xE6, session_security_info),
         BRIDGE_REGISTER(0xE9, btrace_out),
         BRIDGE_REGISTER(0xF6, thread_user_exiting),
+        BRIDGE_REGISTER(0x109, math_secure_random),
         BRIDGE_REGISTER(0x10B, static_call_done),
         BRIDGE_REGISTER(0x10C, library_entry_call_start),
         BRIDGE_REGISTER(0x10D, library_load_prepare)

@@ -196,6 +196,14 @@ namespace eka2l1 {
             */
             codeseg_ptr load(const guest_path &name);
 
+            /**
+             * \brief Check if the dependencies of an image are first searched in its own directory.
+             *
+             * The EKA2 loader does not do that for \\sys\\bin, so that a library on another drive takes
+             * precedence over the one in the ROM.
+             */
+            bool searches_image_directory(const guest_path &image_path) const;
+
             // Whether the ROM's kernel keys DLL TLS by handle and DLL UID. Early Symbian 9.1 keys by handle only.
             bool is_dll_tls_keyed_by_uid();
 

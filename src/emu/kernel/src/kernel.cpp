@@ -1026,9 +1026,16 @@ namespace eka2l1 {
             heap_max = imgs.first->header.heap_size_max;
 
             // Insert search path (mainly for EKA1)
-            lib_mngr_->search_paths.insert(lib_mngr_->search_paths.begin(), eka2l1::file_directory(full_path, true));
+            const bool search_image_dir = lib_mngr_->searches_image_directory(full_path);
+            if (search_image_dir) {
+                lib_mngr_->search_paths.insert(lib_mngr_->search_paths.begin(), eka2l1::file_directory(full_path, true));
+            }
+
             cs = lib_mngr_->load_as_e32img(*eimg, full_path);
-            lib_mngr_->search_paths.erase(lib_mngr_->search_paths.begin());
+
+            if (search_image_dir) {
+                lib_mngr_->search_paths.erase(lib_mngr_->search_paths.begin());
+            }
         }
 
         // Rom image
@@ -1367,6 +1374,19 @@ namespace eka2l1 {
         }
 
         return reinterpret_cast<codeseg_ptr>(res->get());
+    }
+
+    codeseg_ptr kernel_system::find_loaded_image(const std::string &name, const kernel::process_uid_type &uids, const epoc::security_info &sec_info) {
+        auto res = std::find_if(codesegs_.begin(), codesegs_.end(), [&](const auto &obj) -> bool {
+            codeseg_ptr seg = reinterpret_cast<codeseg_ptr>(obj.get());
+            const epoc::security_info seg_info = seg->get_sec_info();
+
+            return (seg->name() == name) && (seg->get_uids() == uids) && (seg_info.secure_id == sec_info.secure_id)
+                && (seg_info.vendor_id == sec_info.vendor_id) && (seg_info.caps_u[0] == sec_info.caps_u[0])
+                && (seg_info.caps_u[1] == sec_info.caps_u[1]);
+        });
+
+        return (res == codesegs_.end()) ? nullptr : reinterpret_cast<codeseg_ptr>(res->get());
     }
 
     codeseg_ptr kernel_system::pull_codeseg_by_uids(const kernel::uid uid0, const kernel::uid uid1,
