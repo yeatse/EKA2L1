@@ -518,7 +518,18 @@ namespace eka2l1::epoc {
         if (pos_changed || size_changed) {
             // Force a visible region update when the next screen redraw comes
             if (is_visible()) {
-                scr->need_update_visible_regions(true);
+                // A surface moves with its window, without a new frame from the client
+                if (scr->region_redraw_supported()) {
+                    for (const auto &area : visible_region.rects_) {
+                        scr->add_server_redraw_region(area);
+                    }
+                    scr->add_server_redraw_region(abs_rect);
+                    scr->need_update_visible_regions(true);
+                    client->get_ws().get_anim_scheduler()->schedule(client->get_ws().get_graphics_driver(),
+                        scr, client->get_ws().get_ntimer()->microseconds());
+                } else {
+                    scr->need_update_visible_regions(true);
+                }
             }
         }
     }
