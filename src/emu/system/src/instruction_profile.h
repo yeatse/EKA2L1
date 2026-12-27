@@ -69,6 +69,7 @@ namespace eka2l1 {
         std::chrono::milliseconds period{ 0 };
         std::chrono::steady_clock::time_point next_period;
         std::ofstream frames, stacks;
+        std::string svc_file;
         std::uint32_t stack_period = 0, stack_count = 0;
         kernel::process *running_process = nullptr;
 
@@ -102,7 +103,14 @@ namespace eka2l1 {
                     output << t.uid << ',' << id << ',' << thread << ",0," << t.swaps << ',' << ns << ",0,0," << c.slots << ','
                            << c.fallback << ',' << c.svc << ',' << c.dispatches << ',' << t.base << ',' << t.size << '\n';
             output.flush();
-            if (samples.is_open()) samples.flush();
+            if (samples.is_open()) {
+                samples.flush();
+                std::ofstream svcs(svc_file, std::ios::trunc);
+                for (const auto &[id, t] : tasks)
+                    for (const auto &[thread, c] : t.threads)
+                        for (const auto &[key, n] : c.svcs)
+                            svcs << id << ',' << thread << ',' << (key >> 32) << ',' << std::uint32_t(key) << ',' << n << '\n';
+            }
         }
 
         void block_boundary(u64 frame) {
@@ -214,6 +222,7 @@ namespace eka2l1 {
             }
 #endif
             if (std::getenv("EKA2L1_ARM_SAMPLE")) {
+                svc_file = std::string(file) + ".svcs";
                 samples.open(std::string(file) + ".pcs", std::ios::out | std::ios::app);
                 if (samples.is_open() && !samples.tellp())
                     samples << "pid,tid,frame,pc,slots\n";
@@ -242,6 +251,9 @@ namespace eka2l1 {
             }
             auto &meter = running->threads[tid];
             meter.count_blocks = selected_pid && selected_pid == pid;
+            meter.count_svcs = samples.is_open();
+            meter.code_base = running->base;
+            meter.code_size = running->size;
             meter.owner = this;
             meter.on_present = [](void *p, std::string_view marker) {
                 static_cast<instruction_profile *>(p)->publish(marker);

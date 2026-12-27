@@ -29,66 +29,22 @@ namespace eka2l1::mem::flexible {
     }
 
     void pages_segment::alter(const std::uint32_t index, const std::uint32_t count, const prot perm, const bool is_clear) {
-        if ((index + count > TOTAL_PAGE_PER_SEGMENT) || (count == 0)) {
+        if (index + count > TOTAL_PAGE_PER_SEGMENT) {
             return;
         }
 
-        std::uint32_t current_index = index;
-        std::uint32_t end_index = index + count;
-        std::uint32_t qword_index = index >> PAGE_PER_QWORD_SHIFT;
-        std::uint64_t perm_u64 = static_cast<std::uint64_t>(perm) & 0b1111;
+        // The permission of a page takes four bits, the first page's in the lowest ones.
+        const std::uint64_t perm_all = is_clear ? 0 : (static_cast<std::uint64_t>(perm) & 0b1111) * 0x1111111111111111ULL;
+        const std::uint32_t end_index = index + count;
 
-        const std::uint32_t index_in_first_qword = index & PAGE_INDEX_MASK_IN_QWORD;
-        const std::uint32_t count_first_qword = common::min<std::uint32_t>(count, 16 - index_in_first_qword);
-        
-        if (index_in_first_qword != 0) {
-            std::uint64_t mask_set = ((~(FULL_QWORD_MASK >> (count_first_qword << 2))) >> (index_in_first_qword << 2));
-            prots_[qword_index] &= ~mask_set;
+        for (std::uint32_t current = index; current < end_index;) {
+            const std::uint32_t start_in_qword = current & PAGE_INDEX_MASK_IN_QWORD;
+            const std::uint32_t count_in_qword = common::min<std::uint32_t>(end_index - current, PAGE_PER_QWORD - start_in_qword);
+            const std::uint64_t mask = (FULL_QWORD_MASK >> ((PAGE_PER_QWORD - count_in_qword) << 2)) << (start_in_qword << 2);
 
-            if (!is_clear) {
-                for (std::uint32_t i = 0; i < count_first_qword; i++) {
-                    prots_[qword_index] |= (perm_u64 << ((i + index_in_first_qword) << 2));
-                }
-            }
-            
-            qword_index++;
-            current_index += count_first_qword;
-        }
-
-        if (current_index >= end_index) {
-            return;
-        }
-
-        std::uint32_t count_this_iter = 0;
-        std::uint64_t full_mask_built = 0;
-
-        while (current_index < end_index) {
-            count_this_iter = common::min<std::uint32_t>(end_index - current_index, PAGE_PER_QWORD);
-            if (count_this_iter != PAGE_PER_QWORD) {
-                std::uint64_t mask_set = (~(FULL_QWORD_MASK >> (count_this_iter << 2)));
-                prots_[qword_index] &= ~mask_set;
-
-                if (!is_clear) {
-                    for (std::uint32_t i = 0; i < count_this_iter; i++) {
-                        prots_[qword_index] |= (perm_u64 << (i << 2));
-                    }
-                }
-            } else {
-                if (is_clear) {
-                    prots_[qword_index] = 0;
-                } else {
-                    if (!full_mask_built) {
-                        for (std::uint32_t i = 0; i < PAGE_PER_QWORD; i++) {
-                            full_mask_built |= (perm_u64 << (i << 2));
-                        }
-                    }
-
-                    prots_[qword_index] = full_mask_built;
-                }
-            }
-
-            qword_index++;
-            current_index += count_this_iter;
+            std::uint64_t &prots = prots_[current >> PAGE_PER_QWORD_SHIFT];
+            prots = (prots & ~mask) | (perm_all & mask);
+            current += count_in_qword;
         }
     }
 

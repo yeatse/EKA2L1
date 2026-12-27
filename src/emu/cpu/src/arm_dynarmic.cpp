@@ -438,8 +438,19 @@ namespace eka2l1::arm {
         }
 
         void CallSVC(std::uint32_t svc) override {
-            if (auto *meter = instruction_meter::active)
+            if (auto *meter = instruction_meter::active) {
                 ++meter->svc;
+                if (meter->count_svcs) {
+                    // The nearest return address into the program's own code.
+                    std::uint32_t caller = parent.get_reg(14);
+                    const std::uint32_t sp = parent.get_reg(13);
+                    for (std::uint32_t i = 0; caller - meter->code_base >= meter->code_size && i < 96; ++i)
+                        caller = MemoryRead32(sp + i * 4);
+                    if (caller - meter->code_base >= meter->code_size)
+                        caller = parent.get_reg(14);
+                    ++meter->svcs[std::uint64_t(svc) << 32 | caller];
+                }
+            }
             parent.system_call_handler(svc);
         }
 

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <string_view>
+#include <unordered_map>
 #include <tuple>
 
 namespace eka2l1::arm {
@@ -32,7 +33,9 @@ namespace eka2l1::arm {
     // handed to InterpreterFallback. Scheduler accounting stays independent.
     struct instruction_meter {
         std::uint64_t slots = 0, fallback = 0, svc = 0, dispatches = 0;
-        bool count_blocks = false;
+        bool count_blocks = false, count_svcs = false;
+        std::unordered_map<std::uint64_t, std::uint64_t> svcs; // By number << 32 | caller.
+        std::uint32_t code_base = 0, code_size = 0;
         block_meter *blocks = nullptr;
         void (*on_present)(void *, std::string_view) = nullptr;
         void *owner = nullptr;
