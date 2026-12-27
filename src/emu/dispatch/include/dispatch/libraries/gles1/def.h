@@ -272,7 +272,7 @@ namespace eka2l1::dispatch {
         std::uint32_t set_point_parameter(std::uint32_t pname, const float *params);
         float point_size_max(drivers::graphics_driver *driver) const;
 
-        gles_driver_texture *binded_texture() override;
+        gles_driver_texture *binded_texture(const std::uint32_t target) override;
         egl_context_type context_type() const override {
             return EGL_GLES1_CONTEXT;
         }

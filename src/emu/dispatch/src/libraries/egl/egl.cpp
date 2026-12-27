@@ -1651,7 +1651,7 @@ namespace eka2l1::dispatch {
 
         // The default texture object (name 0) is not materialized, so there is nothing to attach the buffer to.
         egl_context_es_shared *es_context = static_cast<egl_context_es_shared *>(current);
-        if (!es_context->binded_texture()) {
+        if (!es_context->binded_texture(GL_TEXTURE_2D_EMU)) {
             return EGL_TRUE;
         }
 
@@ -1660,7 +1660,7 @@ namespace eka2l1::dispatch {
         gl_tex_image_2d_emu(sys, GL_TEXTURE_2D_EMU, 0, format, surface->dimension_.x, surface->dimension_.y, 0, format,
             GL_UNSIGNED_BYTE_EMU, nullptr);
 
-        gles_driver_texture *tex = es_context->binded_texture();
+        gles_driver_texture *tex = es_context->binded_texture(GL_TEXTURE_2D_EMU);
         if (!tex->handle_value()) {
             return EGL_TRUE;
         }

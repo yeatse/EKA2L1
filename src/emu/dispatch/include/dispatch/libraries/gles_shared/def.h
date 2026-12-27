@@ -462,7 +462,7 @@ namespace eka2l1::dispatch {
             namespace_->issuer_ = this;
         }
 
-        virtual gles_driver_texture *binded_texture() {
+        virtual gles_driver_texture *binded_texture(const std::uint32_t target) {
             return nullptr;
         }
 

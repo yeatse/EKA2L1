@@ -384,7 +384,7 @@ namespace eka2l1::dispatch {
         return model_view_mat_stack_.top();
     }
 
-    gles_driver_texture *egl_context_es1::binded_texture() {
+    gles_driver_texture *egl_context_es1::binded_texture(const std::uint32_t target) {
         if (texture_units_[active_texture_unit_].binded_texture_handle_ == 0) {
             return nullptr;
         }
