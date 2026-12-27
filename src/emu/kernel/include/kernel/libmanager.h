@@ -127,6 +127,16 @@ namespace eka2l1 {
         };
 
         /**
+         * \brief Check if the EKA2 loader takes an image over the one found so far.
+         *
+         * \param candidate    Module version of the image.
+         * \param requested    Version the importer was linked against. Empty accepts any, the highest wins.
+         * \param current      Module version of the image found so far, or 0 if there is none.
+         */
+        bool is_better_module_version(const std::uint32_t candidate, const std::optional<std::uint32_t> requested,
+            const std::uint32_t current);
+
+        /**
          * \brief Manage libraries and HLE functions.
 		 * 
 		 * HLE functions are stored here. Libraries and images are also cached
@@ -164,6 +174,9 @@ namespace eka2l1 {
             void apply_trick_or_treat_algo();
             void jump_trampoline_through_svc();
 
+            std::optional<guest_path> find_image(const guest_path &directory, const guest_path &filename,
+                const std::optional<std::uint32_t> requested_version);
+
             std::optional<loader::e32img> load_replacement_image(const guest_path &path, file *original);
 
         public:
@@ -194,7 +207,7 @@ namespace eka2l1 {
              * 
              * Else it will just load E32 Image or a ROM image and returns a codeseg
             */
-            codeseg_ptr load(const guest_path &name);
+            codeseg_ptr load(const guest_path &name, const std::optional<std::uint32_t> requested_version = std::nullopt);
 
             /**
              * \brief Check if the dependencies of an image are first searched in its own directory.

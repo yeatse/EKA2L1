@@ -103,6 +103,86 @@ namespace eka2l1::hle {
         return dll_name + (ext.empty() ? ".dll" : ext);
     }
 
+    // Imports are named as in "euser{000a0000}[100039e5].dll".
+    static std::optional<std::uint32_t> get_requested_module_version(const std::string &dll_name) {
+        const std::size_t begin = dll_name.find('{');
+        if ((begin == std::string::npos) || (dll_name.find('}', begin) != begin + 9)) {
+            return std::nullopt;
+        }
+
+        return static_cast<std::uint32_t>(std::strtoul(dll_name.substr(begin + 1, 8).c_str(), nullptr, 16));
+    }
+
+    enum class version_match {
+        minor_bigger,
+        exact,
+        major_bigger,
+        minor_smaller,
+        major_smaller
+    };
+
+    static version_match compare_module_versions(const std::uint32_t candidate, const std::uint32_t requested) {
+        if (requested == 0) {
+            return version_match::minor_bigger;
+        }
+
+        if (candidate == 0) {
+            return version_match::major_smaller;
+        }
+
+        if ((candidate >> 16) != (requested >> 16)) {
+            return (candidate > requested) ? version_match::major_bigger : version_match::major_smaller;
+        }
+
+        if (candidate == requested) {
+            return version_match::exact;
+        }
+
+        return (candidate > requested) ? version_match::minor_bigger : version_match::minor_smaller;
+    }
+
+    bool is_better_module_version(const std::uint32_t candidate, const std::optional<std::uint32_t> requested,
+        const std::uint32_t current) {
+        const version_match against_current = compare_module_versions(candidate, current);
+        if (!requested) {
+            return (against_current == version_match::minor_bigger) || (against_current == version_match::major_bigger);
+        }
+
+        const version_match candidate_match = compare_module_versions(candidate, *requested);
+        const version_match current_match = compare_module_versions(current, *requested);
+        if (candidate_match != current_match) {
+            return candidate_match < current_match;
+        }
+
+        switch (candidate_match) {
+        case version_match::minor_bigger:
+        case version_match::minor_smaller:
+            return against_current == version_match::minor_bigger;
+
+        case version_match::major_bigger:
+            return (against_current == version_match::minor_bigger) || (against_current == version_match::major_smaller);
+
+        default:
+            return false;
+        }
+    }
+
+    static std::optional<std::uint32_t> read_module_version(file *image) {
+        constexpr std::uint64_t e32_version_offset = 0x18;
+        constexpr std::uint64_t rom_version_offset = 0x70;
+
+        eka2l1::ro_file_stream stream(image);
+        const bool is_e32 = loader::is_e32img(reinterpret_cast<common::ro_stream *>(&stream));
+
+        std::uint32_t version = 0;
+        stream.seek(is_e32 ? e32_version_offset : rom_version_offset, common::seek_where::beg);
+        if (stream.read(&version, sizeof(version)) != sizeof(version)) {
+            return std::nullopt;
+        }
+
+        return version;
+    }
+
     static bool pe_fix_up_iat(memory_system *mem, hle::lib_manager &mngr, const std::uint32_t iat_offset_from_codebase,
         loader::e32img_import_block &import_block, uint32_t &crr_idx, codeseg_ptr &parent_codeseg) {
         const std::string dll_name8 = get_real_dll_name(import_block.dll_name);
@@ -147,13 +227,15 @@ namespace eka2l1::hle {
         const guest_path parent_path = parent_cs->get_full_path();
         codeseg_ptr cs = nullptr;
 
+        const std::optional<std::uint32_t> requested_version = get_requested_module_version(import_block.dll_name);
+
         if (mngr.searches_image_directory(parent_path)) {
             cs = mngr.load(eka2l1::root_name(parent_path, true) + dll_name);
         }
 
         if (!cs) {
             // Freestyle with the path this time.
-            cs = mngr.load(dll_name);
+            cs = mngr.load(dll_name, requested_version);
 
             if (!cs) {
                 LOG_ERROR(KERNEL, "Can't load {}: imported DLL {} not found", parent_cs->name(), dll_name8);
@@ -1296,7 +1378,35 @@ namespace eka2l1::hle {
             || (eka2l1::file_directory(image_path, true) != eka2l1::root_name(image_path, true) + guest_path(u"\\sys\\bin\\"));
     }
 
-    codeseg_ptr lib_manager::load(const guest_path &name) {
+    std::optional<guest_path> lib_manager::find_image(const guest_path &directory, const guest_path &filename,
+        const std::optional<std::uint32_t> requested_version) {
+        std::optional<guest_path> found;
+        std::uint32_t found_version = 0;
+
+        const auto try_drive = [&](const drive_number drv) {
+            const guest_path path = guest_path(std::u16string{ drive_to_char16(drv), u':' }) + directory + filename;
+            if (!io_->exist(path)) {
+                return;
+            }
+
+            symfile image = io_->open_file(path, READ_MODE | BIN_MODE | additional_mode_);
+            const std::optional<std::uint32_t> version = image ? read_module_version(image.get()) : std::nullopt;
+
+            if (version && is_better_module_version(*version, requested_version, found_version)) {
+                found = path;
+                found_version = *version;
+            }
+        };
+
+        for (int drv = drive_y; drv >= drive_a; drv--) {
+            try_drive(static_cast<drive_number>(drv));
+        }
+
+        try_drive(drive_z);
+        return found;
+    }
+
+    codeseg_ptr lib_manager::load(const guest_path &name, const std::optional<std::uint32_t> requested_version) {
         bool is_driver_lib = false;
 
         if (kern_->is_eka1()) {
@@ -1384,6 +1494,17 @@ namespace eka2l1::hle {
                 bool only_once = eka2l1::has_root_name(search_paths[i]);
 
                 if (only_once && !org_root_name.empty()) {
+                    continue;
+                }
+
+                if (!kern_->is_eka1() && !only_once && org_root_name.empty()) {
+                    if (const auto image_path = find_image(search_paths[i], fname, requested_version)) {
+                        if (codeseg_ptr result = load_depend_on_drive(*image_path, is_driver_lib)) {
+                            result->set_full_path(*image_path);
+                            return result;
+                        }
+                    }
+
                     continue;
                 }
 
