@@ -932,6 +932,7 @@ namespace eka2l1::dispatch {
         }
 
         if (surface->standalone_window_) {
+            arm::instruction_meter::present();
             if (ctx && surface->presented_->publish_bitmap(drv, surface->handle_, surface->dimension_)) {
                 controller.notify_endpoints(surface->presented_.get(), sys->get_kernel_system());
                 if (epoc::canvas_base *window = mark_surface_windows(dp->winserv_, surface->presented_)) {

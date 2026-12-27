@@ -201,6 +201,7 @@ namespace eka2l1 {
         arm::exclusive_monitor_instance exmonitor;
         replay_capture replay_capture_;
         instruction_profile arm_profile_;
+        phone_pace pace_;
 
         arm_emulator_type cpu_type;
 
@@ -1205,7 +1206,7 @@ namespace eka2l1 {
 
         if (to_run != nullptr) {
             const bool recording = arm_profile_.enabled() && cpu_type == arm_emulator_type::dynarmic;
-            const auto budget = should_step ? 1 : to_run->get_execution_budget();
+            const auto budget = should_step ? 1 : pace_.limit(to_run->get_execution_budget());
             if (recording) arm_profile_.begin(to_run);
             if (!should_step) {
                 replay_capture_.sample(cpu.get(), to_run);
@@ -1222,10 +1223,13 @@ namespace eka2l1 {
             const auto executed = cpu->get_num_instruction_executed();
             if (recording) arm_profile_.end(cpu.get(), should_step ? 0 : budget, executed);
             to_run->add_ticks(executed);
+            if (pace_.enabled()) pace_.ran(executed);
         }
 
         if (!kern_->should_terminate()) {
+            if (pace_.enabled()) pace_.idle_begins();
             kern_->reschedule();
+            if (pace_.enabled()) pace_.idle_ends();
         } else {
             exit = true;
             return 0;

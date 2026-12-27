@@ -266,7 +266,16 @@ namespace eka2l1::epoc {
     }
 
     void open_font_session_cache_v3::add_glyph(fbscli *cli, const std::uint32_t code, void *the_glyph) {
-        const std::uint32_t real_index = (code & 0x7fffffff) % offset_array.offset_array_count;
+        const std::uint32_t count = offset_array.offset_array_count;
+        std::uint32_t real_index = (code & 0x7fffffff) % count;
+
+        // The client probes linearly from this index, so that fonts can share a character.
+        for (std::uint32_t i = 0; i < count; i++) {
+            if (offset_array.is_entry_empty(cli, (real_index + i) % count)) {
+                real_index = (real_index + i) % count;
+                break;
+            }
+        }
 
         if (!offset_array.is_entry_empty(cli, real_index)) {
             auto glyph_cache = offset_array.get_glyph(cli, real_index);
@@ -823,7 +832,11 @@ namespace eka2l1 {
     if (epoc::does_client_use_pointer_instead_of_offset(this)) {                                                                            \
         cache_entry->font_offset = static_cast<std::int32_t>(reinterpret_cast<type *>(bmp_font)->openfont.ptr_address());                   \
     } else {                                                                                                                                \
-        cache_entry->font_offset = static_cast<std::int32_t>(reinterpret_cast<type *>(bmp_font)->openfont.ptr_address() - cache_entry_ptr); \
+        std::uint32_t open_font_addr = reinterpret_cast<type *>(bmp_font)->openfont.ptr_address();                                          \
+        if (open_font_addr & 1) {                                                                                                           \
+            open_font_addr = serv->host_ptr_to_guest_general_data(bmp_font).ptr_address() + (open_font_addr & ~1U);                         \
+        }                                                                                                                                   \
+        cache_entry->font_offset = static_cast<std::int32_t>(open_font_addr - cache_entry_ptr);                                             \
     }                                                                                                                                       \
     std::memcpy(reinterpret_cast<std::uint8_t *>(cache_entry) + cache_entry->offset, bitmap_data,                                           \
         bitmap_data_size);                                                                                                                  \

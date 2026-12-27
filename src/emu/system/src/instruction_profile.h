@@ -4,14 +4,48 @@
 #include <kernel/codeseg.h>
 #include <kernel/process.h>
 #include <kernel/thread.h>
+#include <algorithm>
 #include <chrono>
 #include <charconv>
 #include <ctime>
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <thread>
 
 namespace eka2l1 {
+    // Limits the guest to the speed of a phone: EKA2L1_ARM_MIPS=284 is the
+    // rate measured on a Nokia 808. High level services and the GPU stay free.
+    class phone_pace {
+        using clock = std::chrono::steady_clock;
+        double ns_per_slot = 0;
+        clock::time_point due = clock::now(), waiting;
+
+    public:
+        phone_pace() {
+            const char *rate = std::getenv("EKA2L1_ARM_MIPS");
+            const double mips = rate ? std::atof(rate) : 0;
+            if (mips > 0) ns_per_slot = 1000.0 / mips;
+        }
+        bool enabled() const { return ns_per_slot > 0; }
+        // Short enough that a woken thread of higher priority waits little.
+        std::uint32_t limit(std::uint32_t budget) const {
+            return enabled() ? std::min<std::uint32_t>(budget, static_cast<std::uint32_t>(200000 / ns_per_slot)) : budget;
+        }
+        void ran(std::uint32_t slots) {
+            const auto now = clock::now();
+            // Translation makes the host late; it may catch up a little.
+            due = std::max(due, now - std::chrono::milliseconds(100)) + std::chrono::nanoseconds(static_cast<std::int64_t>(slots * ns_per_slot));
+            if (due - now > std::chrono::microseconds(150))
+                std::this_thread::sleep_until(due);
+        }
+        void idle_begins() { waiting = clock::now(); }
+        void idle_ends() {
+            const auto idle = clock::now() - waiting;
+            if (idle > std::chrono::microseconds(20)) due += idle;
+        }
+    };
+
     // Opt-in, emulation-thread only. Never changes the scheduling quantum.
     // Capture cumulative counters at a window swap, including the native
     // clock readings from that instant. The current SVC's block is charged
@@ -20,7 +54,7 @@ namespace eka2l1 {
         using u64 = std::uint64_t;
         struct task {
             u64 swaps = 0;
-            std::uint32_t base = 0, size = 0;
+            std::uint32_t base = 0, size = 0, uid = 0;
             std::map<u64, arm::instruction_meter> threads;
         };
         std::map<u64, task> tasks;
@@ -30,6 +64,46 @@ namespace eka2l1 {
         u64 pid = 0, tid = 0;
         task *running = nullptr;
         u64 first = 0, last = 0, selected_pid = 0, initial_slots = 0;
+
+        // Cumulative rows of every process, each EKA2L1_ARM_PERIOD ms.
+        std::chrono::milliseconds period{ 0 };
+        std::chrono::steady_clock::time_point next_period;
+        std::ofstream frames, stacks;
+        std::uint32_t stack_period = 0, stack_count = 0;
+        kernel::process *running_process = nullptr;
+
+        // One record: pid, tid, ns (u64), r0-r15, size, then the top of the stack.
+        void write_stack(arm::core *cpu) {
+            std::uint32_t words[21] = { std::uint32_t(pid), std::uint32_t(tid) };
+            const u64 now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+            words[2] = std::uint32_t(now);
+            words[3] = std::uint32_t(now >> 32);
+            for (std::size_t i = 0; i < 16; ++i) words[4 + i] = cpu->get_reg(i);
+            words[19] = cpu->get_pc();
+            std::string data;
+            for (std::uint32_t at = words[17] & ~3u, end = at + 0x18000; at < end;) {
+                const std::uint32_t size = std::min(end, (at | 0xFFF) + 1) - at;
+                auto *memory = static_cast<char *>(running_process->get_ptr_on_addr_space(at));
+                if (!memory) break;
+                data.append(memory, size);
+                at += size;
+            }
+            words[20] = std::uint32_t(data.size());
+            stacks.write(reinterpret_cast<char *>(words), sizeof(words));
+            stacks.write(data.data(), data.size());
+        }
+        void write_all() {
+            const auto now = std::chrono::steady_clock::now();
+            if (now < next_period) return;
+            next_period = now + period;
+            const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+            for (const auto &[id, t] : tasks)
+                for (const auto &[thread, c] : t.threads)
+                    output << t.uid << ',' << id << ',' << thread << ",0," << t.swaps << ',' << ns << ",0,0," << c.slots << ','
+                           << c.fallback << ',' << c.svc << ',' << c.dispatches << ',' << t.base << ',' << t.size << '\n';
+            output.flush();
+            if (samples.is_open()) samples.flush();
+        }
 
         void block_boundary(u64 frame) {
             auto *meter = arm::instruction_meter::active;
@@ -73,6 +147,15 @@ namespace eka2l1 {
         }
         void publish(std::string_view marker) {
             u64 frame = running->swaps + 1;
+            if (period.count()) {
+                if (!marker.empty()) return;
+                running->swaps = frame;
+                u64 slots = 0;
+                for (const auto &entry : running->threads) slots += entry.second.slots;
+                frames << app << ',' << pid << ',' << tid << ',' << std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch()).count() << ',' << slots << std::endl;
+                return;
+            }
             if (prefix.empty()) {
                 if (!marker.empty()) return;
             } else {
@@ -111,6 +194,10 @@ namespace eka2l1 {
             if (!output.is_open()) return;
             if (!output.tellp())
                 output << "uid,pid,tid,present_tid,frame,wall_ns,thread_ns,process_ns,slots,fallback,svc,quanta,code_base,code_size\n";
+            if (const char *text = std::getenv("EKA2L1_ARM_PERIOD"); text && std::atoi(text) > 0) {
+                period = std::chrono::milliseconds(std::atoi(text));
+                frames.open(std::string(file) + ".frames", std::ios::out | std::ios::app);
+            }
 #if defined(__aarch64__)
             if (const char *range = std::getenv("EKA2L1_ARM_BLOCKS"); range && !prefix.empty()) {
                 const std::string_view text(range);
@@ -130,6 +217,10 @@ namespace eka2l1 {
                 samples.open(std::string(file) + ".pcs", std::ios::out | std::ios::app);
                 if (samples.is_open() && !samples.tellp())
                     samples << "pid,tid,frame,pc,slots\n";
+                if (const char *every = std::getenv("EKA2L1_ARM_STACKS"); every && std::atoi(every) > 0) {
+                    stack_period = std::atoi(every);
+                    stacks.open(std::string(file) + ".stacks", std::ios::binary | std::ios::app);
+                }
             }
         }
         bool enabled() const { return output.is_open(); }
@@ -141,6 +232,8 @@ namespace eka2l1 {
             pid = process->unique_id();
             tid = thread->unique_id();
             running = &tasks[pid];
+            running_process = process;
+            running->uid = app;
             if (!running->size) {
                 if (auto seg = process->get_codeseg()) {
                     running->base = seg->get_code_run_addr(process);
@@ -160,12 +253,16 @@ namespace eka2l1 {
             if (!running) return;
             // Only sample exhaustion of the original budget. Sampling SVC
             // stops instead would disproportionately select syscall veneers.
-            if (samples.is_open() && budget && executed >= budget)
+            const bool sampled = samples.is_open() && budget && executed >= budget;
+            if (sampled && stack_period && ++stack_count % stack_period == 0)
+                write_stack(cpu);
+            if (sampled)
                 samples << pid << ',' << tid << ',' << (running->swaps + 1) << ',' << cpu->get_pc()
                         << ',' << arm::instruction_meter::active->slots << '\n';
             arm::instruction_meter::active->blocks = nullptr;
             arm::instruction_meter::active = nullptr;
             running = nullptr;
+            if (period.count()) write_all();
         }
     };
 }
