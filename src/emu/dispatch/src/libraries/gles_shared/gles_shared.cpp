@@ -843,21 +843,6 @@ namespace eka2l1::dispatch {
 
         cmd_builder_.clip_rect(clip_rect_transformed);
         cmd_builder_.set_viewport(viewport_transformed);
-        
-        // Some games have 0 alphas in some situation!
-        // TODO: This is hack definitely. So removal is ideal.
-        switch (draw_surface_->backed_screen_->disp_mode) {
-        case epoc::display_mode::color16m:
-        case epoc::display_mode::color16mu:
-        case epoc::display_mode::color16ma:
-            cmd_builder_.set_swizzle(draw_surface_->handle_, drivers::channel_swizzle::red, drivers::channel_swizzle::green,
-                drivers::channel_swizzle::blue, drivers::channel_swizzle::one);
-
-            break;
-
-        default:
-            break;
-        }
     }
 
     void egl_context_es_shared::snapshot_state(kernel::state_archive &ar) {
@@ -1801,6 +1786,10 @@ namespace eka2l1::dispatch {
             break;
 
         case GL_MAX_VIEWPORT_DIMS_EMU:
+            params[0] = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            params[1] = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            break;
+
         case GL_MAX_TEXTURE_SIZE_EMU:
             // We clamp on this
             *params = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);

@@ -217,6 +217,9 @@ namespace eka2l1::epoc {
         }
 
         const bool blend = surface_transparent_ && (&attachment == &background_surface_);
+        // The alpha of an opaque surface is undefined, and games leave zeros in it.
+        builder.set_swizzle(handle, drivers::channel_swizzle::red, drivers::channel_swizzle::green, drivers::channel_swizzle::blue,
+            blend ? drivers::channel_swizzle::alpha : drivers::channel_swizzle::one);
         builder.set_feature(drivers::graphics_feature::blend, blend);
         if (blend) {
             builder.blend_formula(drivers::blend_equation::add, drivers::blend_equation::add,

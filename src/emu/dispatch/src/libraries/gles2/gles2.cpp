@@ -1564,6 +1564,52 @@ APPLY_PENDING_ROUTES:
             *params = static_cast<T>(ctx->binded_framebuffer_);
             break;
 
+        case GL_RENDERBUFFER_BINDING_EMU:
+            *params = static_cast<T>(ctx->binded_renderbuffer_);
+            break;
+
+        case GL_MAX_RENDERBUFFER_SIZE_EMU:
+        case GL_MAX_CUBE_MAP_TEXTURE_SIZE_EMU:
+            *params = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            break;
+
+        case GL_IMPLEMENTATION_COLOR_READ_FORMAT_EMU:
+        case GL_IMPLEMENTATION_COLOR_READ_TYPE_EMU: {
+            std::uint32_t format = GL_RGBA_EMU;
+            std::uint32_t type = GL_UNSIGNED_BYTE_EMU;
+
+            if (ctx->binded_framebuffer_) {
+                auto *obj = ctx->objects_.get(ctx->binded_framebuffer_);
+                if (obj && *obj && ((*obj)->object_type() == GLES_OBJECT_FRAMEBUFFER)) {
+                    static_cast<gles_framebuffer_object *>(obj->get())->get_pair_read_specs(format, type);
+                }
+            }
+
+            *params = static_cast<T>((pname == GL_IMPLEMENTATION_COLOR_READ_FORMAT_EMU) ? format : type);
+            break;
+        }
+
+        case GL_SHADER_COMPILER_EMU:
+            *params = static_cast<T>(1);
+            break;
+
+        case GL_SAMPLE_BUFFERS_EMU:
+        case GL_SAMPLES_EMU:
+            *params = static_cast<T>(0);
+            break;
+
+        case GL_SUBPIXEL_BITS_EMU:
+            *params = static_cast<T>(4);
+            break;
+
+        case GL_DEPTH_BITS_EMU:
+            *params = static_cast<T>(24);
+            break;
+
+        case GL_RED_BITS_EMU:
+        case GL_GREEN_BITS_EMU:
+        case GL_BLUE_BITS_EMU:
+        case GL_ALPHA_BITS_EMU:
         case GL_STENCIL_BITS_EMU:
             *params = static_cast<T>(8);
             break;
