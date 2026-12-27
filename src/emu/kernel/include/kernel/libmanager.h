@@ -126,15 +126,27 @@ namespace eka2l1 {
             std::size_t info_index_;
         };
 
+        static constexpr std::uint32_t NO_MODULE_VERSION = 0xFFFFFFFF;
+
         /**
          * \brief Check if the EKA2 loader takes an image over the one found so far.
          *
          * \param candidate    Module version of the image.
          * \param requested    Version the importer was linked against. Empty accepts any, the highest wins.
-         * \param current      Module version of the image found so far, or 0 if there is none.
+         * \param current      Module version of the image found so far, or NO_MODULE_VERSION if there is none.
          */
         bool is_better_module_version(const std::uint32_t candidate, const std::optional<std::uint32_t> requested,
             const std::uint32_t current);
+
+        /**
+         * \brief Check imports against a ROM library of a higher major version than requested.
+         *
+         * The loader tests the entry after the imported one, so a hole there fails the import too.
+         *
+         * \param exports    Export table of the library, a hole being 0.
+         * \param imports    Imports as made by kernel::make_import_info.
+         */
+        bool has_rom_imports(const std::vector<std::uint32_t> &exports, const std::vector<std::uint64_t> &imports);
 
         /**
          * \brief Manage libraries and HLE functions.
@@ -207,6 +219,9 @@ namespace eka2l1 {
              * 
              * Else it will just load E32 Image or a ROM image and returns a codeseg
             */
+            bool can_import(codeseg_ptr library, const std::uint32_t requested_version,
+                const std::vector<std::uint64_t> &imports);
+
             codeseg_ptr load(const guest_path &name, const std::optional<std::uint32_t> requested_version = std::nullopt);
 
             /**

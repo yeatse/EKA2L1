@@ -103,11 +103,11 @@ namespace eka2l1::hle {
         return dll_name + (ext.empty() ? ".dll" : ext);
     }
 
-    // Imports are named as in "euser{000a0000}[100039e5].dll".
-    static std::optional<std::uint32_t> get_requested_module_version(const std::string &dll_name) {
+    // Imports are named as in "euser{000a0000}[100039e5].dll". A name without a version asks for 0.0.
+    static std::uint32_t get_requested_module_version(const std::string &dll_name) {
         const std::size_t begin = dll_name.find('{');
         if ((begin == std::string::npos) || (dll_name.find('}', begin) != begin + 9)) {
-            return std::nullopt;
+            return 0;
         }
 
         return static_cast<std::uint32_t>(std::strtoul(dll_name.substr(begin + 1, 8).c_str(), nullptr, 16));
@@ -122,11 +122,11 @@ namespace eka2l1::hle {
     };
 
     static version_match compare_module_versions(const std::uint32_t candidate, const std::uint32_t requested) {
-        if (requested == 0) {
+        if (requested == NO_MODULE_VERSION) {
             return version_match::minor_bigger;
         }
 
-        if (candidate == 0) {
+        if (candidate == NO_MODULE_VERSION) {
             return version_match::major_smaller;
         }
 
@@ -165,6 +165,19 @@ namespace eka2l1::hle {
         default:
             return false;
         }
+    }
+
+    bool has_rom_imports(const std::vector<std::uint32_t> &exports, const std::vector<std::uint64_t> &imports) {
+        return std::all_of(imports.begin(), imports.end(), [&](const std::uint64_t import) {
+            const std::uint32_t ordinal = static_cast<std::uint32_t>(import & 0xFFFF);
+            if (ordinal > exports.size()) {
+                return false;
+            }
+
+            const bool hole = (ordinal != 0) && (exports[ordinal - 1] == 0);
+            const bool hole_after = (ordinal < exports.size()) && (exports[ordinal] == 0);
+            return !hole && !hole_after;
+        });
     }
 
     static std::optional<std::uint32_t> read_module_version(file *image) {
@@ -227,7 +240,7 @@ namespace eka2l1::hle {
         const guest_path parent_path = parent_cs->get_full_path();
         codeseg_ptr cs = nullptr;
 
-        const std::optional<std::uint32_t> requested_version = get_requested_module_version(import_block.dll_name);
+        const std::uint32_t requested_version = get_requested_module_version(import_block.dll_name);
 
         if (mngr.searches_image_directory(parent_path)) {
             cs = mngr.load(eka2l1::root_name(parent_path, true) + dll_name);
@@ -257,6 +270,11 @@ namespace eka2l1::hle {
             const std::uint16_t adj = static_cast<std::uint16_t>(import_inf >> 16);
 
             dependency_info.import_info_.push_back(kernel::make_import_info(off, ord, adj));
+        }
+
+        if (!mngr.can_import(cs, requested_version, dependency_info.import_info_)) {
+            LOG_ERROR(KERNEL, "Can't load {}: {} fails the loader's import check", parent_cs->name(), import_block.dll_name);
+            return false;
         }
 
         // Add that codeseg as our dependency
@@ -1381,7 +1399,7 @@ namespace eka2l1::hle {
     std::optional<guest_path> lib_manager::find_image(const guest_path &directory, const guest_path &filename,
         const std::optional<std::uint32_t> requested_version) {
         std::optional<guest_path> found;
-        std::uint32_t found_version = 0;
+        std::uint32_t found_version = NO_MODULE_VERSION;
 
         const auto try_drive = [&](const drive_number drv) {
             const guest_path path = guest_path(std::u16string{ drive_to_char16(drv), u':' }) + directory + filename;
@@ -1404,6 +1422,21 @@ namespace eka2l1::hle {
 
         try_drive(drive_z);
         return found;
+    }
+
+    bool lib_manager::can_import(codeseg_ptr library, const std::uint32_t requested_version,
+        const std::vector<std::uint64_t> &imports) {
+        if (!library->is_rom()) {
+            return true;
+        }
+
+        symfile image = io_->open_file(library->get_full_path(), READ_MODE | BIN_MODE | additional_mode_);
+        const std::optional<std::uint32_t> version = image ? read_module_version(image.get()) : std::nullopt;
+        if (!version || (compare_module_versions(*version, requested_version) != version_match::major_bigger)) {
+            return true;
+        }
+
+        return has_rom_imports(library->get_export_table_raw(), imports);
     }
 
     codeseg_ptr lib_manager::load(const guest_path &name, const std::optional<std::uint32_t> requested_version) {

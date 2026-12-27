@@ -159,12 +159,13 @@ TEST_CASE("lib_manager_load_resolves_bare_name_from_loaded_codeseg", "[kernel][l
 
 TEST_CASE("module_version_choice", "kernel") {
     using eka2l1::hle::is_better_module_version;
+    using eka2l1::hle::NO_MODULE_VERSION;
 
     // Nothing found yet: only a lower major version is refused.
-    REQUIRE(is_better_module_version(0x00120315, 0x00120315, 0));
-    REQUIRE(is_better_module_version(0x00120001, 0x00120315, 0));
-    REQUIRE(is_better_module_version(0x00130000, 0x00120315, 0));
-    REQUIRE_FALSE(is_better_module_version(0x000A0000, 0x00120315, 0));
+    REQUIRE(is_better_module_version(0x00120315, 0x00120315, NO_MODULE_VERSION));
+    REQUIRE(is_better_module_version(0x00120001, 0x00120315, NO_MODULE_VERSION));
+    REQUIRE(is_better_module_version(0x00130000, 0x00120315, NO_MODULE_VERSION));
+    REQUIRE_FALSE(is_better_module_version(0x000A0000, 0x00120315, NO_MODULE_VERSION));
 
     // A higher minor version beats the exact one, the exact one all others.
     REQUIRE(is_better_module_version(0x0012270F, 0x00120315, 0x00120315));
@@ -176,7 +177,23 @@ TEST_CASE("module_version_choice", "kernel") {
     REQUIRE(is_better_module_version(0x000B0000, 0x000A0000, 0x000C0000));
     REQUIRE_FALSE(is_better_module_version(0x000C0000, 0x000A0000, 0x000B0000));
 
-    REQUIRE(is_better_module_version(0x000A0000, std::nullopt, 0));
+    // A name without a version asks for 0.0, not for any.
+    REQUIRE(is_better_module_version(0x000A0000, 0, NO_MODULE_VERSION));
+    REQUIRE_FALSE(is_better_module_version(0x00120000, 0, 0x000A0000));
+
+    REQUIRE(is_better_module_version(0x000A0000, std::nullopt, NO_MODULE_VERSION));
     REQUIRE(is_better_module_version(0x000B0000, std::nullopt, 0x000A0000));
     REQUIRE_FALSE(is_better_module_version(0x000A0000, std::nullopt, 0x000A0000));
+}
+
+TEST_CASE("rom_import_check", "kernel") {
+    using eka2l1::hle::has_rom_imports;
+    const std::vector<std::uint32_t> exports = { 0x80001000, 0x80002000, 0, 0x80004000 };
+
+    REQUIRE(has_rom_imports(exports, { 1, 4 }));
+    REQUIRE_FALSE(has_rom_imports(exports, { 3 }));
+    REQUIRE_FALSE(has_rom_imports(exports, { 5 }));
+
+    // The entry after the imported one is a hole.
+    REQUIRE_FALSE(has_rom_imports(exports, { 1, 2 }));
 }
