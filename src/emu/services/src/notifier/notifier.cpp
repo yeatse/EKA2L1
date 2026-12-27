@@ -91,7 +91,8 @@ namespace eka2l1 {
         epoc::notifier::plugin_base *plug = server<notifier_server>()->get_plugin(plugin_uid.value());
         if (!plug) {
             LOG_ERROR(SERVICE_NOTIFIER, "Can't find the plugin with UID 0x{:X}. This is fine (but take note).", plugin_uid.value());
-            ctx->complete(epoc::error_none);
+            // Success with an empty response would read as the user's consent
+            ctx->complete((ctx->msg->function == notfiier_start_and_get_response) ? epoc::error_not_found : epoc::error_none);
 
             return;
         }

@@ -74,7 +74,7 @@ TEST_CASE("TCP connect survives close before and after native submission", "[.in
         uv_idle_init(loop->raw_loop(), &check);
         struct close_check {
             kernel_system *kernel;
-            std::unique_ptr<epoc::socket::socket> *socket;
+            epoc::socket::socket_ptr *socket;
             void *handle;
             bool *observed_submission;
             bool cancel;

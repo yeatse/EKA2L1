@@ -144,9 +144,12 @@ namespace eka2l1::hle {
         const guest_path dll_name(guest_path::from_utf8(dll_name8));
 
         // Use parent drive first
-        const guest_path dll_name_with_drive(eka2l1::root_name(parent_cs->get_full_path(), true) + dll_name);
+        const guest_path parent_path = parent_cs->get_full_path();
+        codeseg_ptr cs = nullptr;
 
-        codeseg_ptr cs = mngr.load(dll_name_with_drive);
+        if (mngr.searches_image_directory(parent_path)) {
+            cs = mngr.load(eka2l1::root_name(parent_path, true) + dll_name);
+        }
 
         if (!cs) {
             // Freestyle with the path this time.
@@ -901,7 +904,17 @@ namespace eka2l1::hle {
     }
 
     codeseg_ptr lib_manager::load_as_e32img(loader::e32img &img, const guest_path &path) {
-        if (auto seg = kern_->get_by_name<kernel::codeseg>(get_e32_codeseg_name_from_path(path))) {
+        epoc::security_info sec_info{};
+        if (img.has_extended_header) {
+            sec_info.caps_u[0] = img.header_extended.info.cap1;
+            sec_info.caps_u[1] = img.header_extended.info.cap2;
+            sec_info.vendor_id = img.header_extended.info.vendor_id;
+            sec_info.secure_id = img.header_extended.info.secure_id;
+        }
+
+        const kernel::process_uid_type uids(static_cast<std::uint32_t>(img.header.uid1), img.header.uid2, img.header.uid3);
+
+        if (auto seg = kern_->find_loaded_image(get_e32_codeseg_name_from_path(path), uids, sec_info)) {
             return seg;
         }
 
@@ -1278,6 +1291,11 @@ namespace eka2l1::hle {
         LOG_INFO(KERNEL, "Using the Belle FP2 executive call numbering");
     }
 
+    bool lib_manager::searches_image_directory(const guest_path &image_path) const {
+        return kern_->is_eka1()
+            || (eka2l1::file_directory(image_path, true) != eka2l1::root_name(image_path, true) + guest_path(u"\\sys\\bin\\"));
+    }
+
     codeseg_ptr lib_manager::load(const guest_path &name) {
         bool is_driver_lib = false;
 
@@ -1413,17 +1431,21 @@ namespace eka2l1::hle {
             return nullptr;
         }
 
-        // Add the codeseg that trying to be loaded path to search path, for dependencies search.
-        search_paths.insert(search_paths.begin(), eka2l1::file_directory(lib_path, true));
-
-        if (auto cs = load_depend_on_drive(lib_path, is_driver_lib)) {
-            cs->set_full_path(lib_path);
-            search_paths.erase(search_paths.begin());
-            return cs;
+        const bool search_image_dir = searches_image_directory(lib_path);
+        if (search_image_dir) {
+            search_paths.insert(search_paths.begin(), eka2l1::file_directory(lib_path, true));
         }
 
-        search_paths.erase(search_paths.begin());
-        return nullptr;
+        codeseg_ptr cs = load_depend_on_drive(lib_path, is_driver_lib);
+        if (cs) {
+            cs->set_full_path(lib_path);
+        }
+
+        if (search_image_dir) {
+            search_paths.erase(search_paths.begin());
+        }
+
+        return cs;
     }
 
     void lib_manager::jump_trampoline_through_svc() {

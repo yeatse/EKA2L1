@@ -169,12 +169,15 @@ namespace eka2l1 {
         }
 
         int session::send(ipc_msg_ptr msg) {
-            msg->ref();
-
             if (!eligible_to_send(kern->crr_thread())) {
-                msg->unref();
                 return epoc::error_permission_denied;
             }
+
+            return deliver(msg);
+        }
+
+        int session::deliver(ipc_msg_ptr msg) {
+            msg->ref();
 
             msg->msg_session = (headless_) ? nullptr : this;
             msg->session_ptr_lle = cookie_address;
@@ -186,7 +189,8 @@ namespace eka2l1 {
 
         void session::send_destruct() {
             headless_ = !svr->is_hle();
-            send(disconnect_msg_);
+            // The kernel sends this one, whichever thread ends the owner.
+            deliver(disconnect_msg_);
         }
 
         void session::detatch(const int error_code) {
@@ -194,11 +198,16 @@ namespace eka2l1 {
                 return;
             }
 
+            // A guest server uses what it has accepted until it handles the disconnect.
+            const bool server_ends_accepted = (error_code == epoc::error_session_closed) && !svr->is_hle()
+                && kern->crr_thread() && !kern->is_wiping();
+
             // Complete all messages in progress
             while (!in_progress_msgs_.empty()) {
                 ipc_msg *msg = E_LOFF(in_progress_msgs_.first()->deque(), ipc_msg, session_msg_link);
 
                 if (msg) {
+                    const bool accepted = (msg->msg_status == ipc_message_status::accepted);
                     if ((msg->msg_status == ipc_message_status::accepted) || (msg->msg_status == ipc_message_status::delivered)) {
                         // During kernel wipeout the owning threads and the scheduler are being
                         // torn down, so signal_request() would dewait a thread whose scheduler
@@ -214,7 +223,14 @@ namespace eka2l1 {
                             }
                         }
 
-                        msg->unref();
+                        if (server_ends_accepted && accepted) {
+                            msg->request_sts = 0;
+                            msg->msg_session = nullptr;
+                            msg->closed_by = disconnect_msg_->id;
+                            msg->closing_server = svr->unique_id();
+                        } else {
+                            msg->unref();
+                        }
                     }
                 }
             }

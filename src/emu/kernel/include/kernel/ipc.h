@@ -117,6 +117,11 @@ namespace eka2l1 {
         std::uint32_t id;
         kernel::handle thread_handle_low = 0;
 
+        // Set when the client closed the session while a guest server still held the
+        // message. The server ends it: directly, or with the disconnect message.
+        std::uint32_t closed_by = 0;
+        std::uint64_t closing_server = 0;
+
         std::atomic<std::uint16_t> ref_count;
         ipc_message_type type;
 

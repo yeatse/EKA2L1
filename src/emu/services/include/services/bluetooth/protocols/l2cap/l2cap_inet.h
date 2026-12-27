@@ -49,7 +49,7 @@ namespace eka2l1::epoc::bt {
         std::size_t get_link_count(std::uint8_t *buffer, const std::size_t avail_size);
 
     public:
-        explicit l2cap_inet_socket(l2cap_inet_protocol *pr, std::unique_ptr<epoc::socket::socket> &inet_sock)
+        explicit l2cap_inet_socket(l2cap_inet_protocol *pr, epoc::socket::socket_ptr &inet_sock)
             : btinet_socket(reinterpret_cast<btlink_inet_protocol*>(pr), inet_sock) {
         }
 
@@ -82,10 +82,10 @@ namespace eka2l1::epoc::bt {
 
         virtual std::int32_t message_size() const override;
 
-        virtual std::unique_ptr<epoc::socket::socket> make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
+        virtual epoc::socket::socket_ptr make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
 
-        virtual std::unique_ptr<epoc::socket::socket> make_empty_base_link_socket() override {
-            std::unique_ptr<epoc::socket::socket> empty_socket = std::unique_ptr<epoc::socket::socket>(nullptr);
+        virtual epoc::socket::socket_ptr make_empty_base_link_socket() override {
+            epoc::socket::socket_ptr empty_socket = epoc::socket::socket_ptr(nullptr);
             return std::make_unique<l2cap_inet_socket>(this, empty_socket);
         }
     };

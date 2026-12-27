@@ -398,18 +398,7 @@ namespace eka2l1::kernel {
         if (wakeup_evt)
             timing->unschedule_event(wakeup_evt, thr->unique_id());
 
-        if (thr->state == thread_state::ready) {
-            unschedule(thr);
-        } else if (thr->state == thread_state::run) {
-            dequeue_thread_from_ready(thr);
-        } else if (thr->state == thread_state::wait || thr->state == thread_state::wait_fast_sema) {
-            if (thr->scheduler_link.next == nullptr && thr->scheduler_link.previous == nullptr) {
-                return false;
-            }
-
-            dequeue_thread_from_ready(thr);
-        }
-
+        unschedule(thr);
         thr->state = thread_state::stop;
 
         if (crr_thread == thr) {

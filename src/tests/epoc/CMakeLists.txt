@@ -20,6 +20,7 @@ set(CORE_TEST_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/vfs_journal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/svc.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/scheduler.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/property.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/session.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/snapshot.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/ipc_arg.cpp
@@ -47,6 +48,7 @@ set(CORE_TEST_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/services/fbs/bitmap.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/services/fbs/fontmatch.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/services/fbs/linkedfont.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/services/featmgr.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/services/fs/name.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/services/msv.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/services/svg_icon.cpp

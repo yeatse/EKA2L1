@@ -510,6 +510,11 @@ namespace eka2l1 {
 
         void free_msg(ipc_msg_ptr msg);
 
+        /*! \brief Release the messages that a server still held when their session closed: those of
+         *         one disconnect message, or without one all of the server.
+         */
+        void end_closed_messages(const kernel::uid server, const std::uint32_t disconnect_msg);
+
         /*! \brief Completely destroy a message. */
         void destroy_msg(ipc_msg_ptr msg);
 
@@ -541,7 +546,6 @@ namespace eka2l1 {
         bool unsubscribe_prop(prop_ident_pair ident);
 
         property_ptr get_prop(int category, int key); // Get property by category and key
-        property_ptr delete_prop(int category, int key);
 
         void complete_undertakers(kernel::thread *literally_dies);
 
@@ -561,6 +565,14 @@ namespace eka2l1 {
 
         bool should_terminate();
         void do_state(common::chunkyseri &seri);
+
+        /**
+         * \brief Find a loaded image that the loader takes for the same one.
+         *
+         * The name alone does not identify an image: libraries of the same name that differ in their
+         * UIDs or security information can be loaded side by side.
+         */
+        codeseg_ptr find_loaded_image(const std::string &name, const kernel::process_uid_type &uids, const epoc::security_info &sec_info);
 
         codeseg_ptr pull_codeseg_by_uids(const kernel::uid uid0, const kernel::uid uid1,
             const kernel::uid uid2);

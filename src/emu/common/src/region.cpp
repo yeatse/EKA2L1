@@ -42,7 +42,7 @@ namespace eka2l1::common {
     }
 
     bool region::add_rect(const eka2l1::rect &rect) {
-        if (rect.empty()) {
+        if ((rect.size.x <= 0) || (rect.size.y <= 0)) {
             return false;
         }
 

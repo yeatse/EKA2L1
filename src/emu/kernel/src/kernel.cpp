@@ -663,6 +663,7 @@ namespace eka2l1 {
         static_data_chunk_ = create<kernel::chunk>(mem_, nullptr, "Global static kernel data", 0, STATIC_DATA_CHUNK_SIZE,
             STATIC_DATA_CHUNK_SIZE, prot_read_write, kernel::chunk_type::normal, kernel::chunk_access::rom,
             kernel::chunk_attrib::none, 0x00);
+        static_data_chunk_->set_host_managed();
         static_data_chunk_cursor_ = 0;
     }
 
@@ -1092,9 +1093,16 @@ namespace eka2l1 {
             heap_max = imgs.first->header.heap_size_max;
 
             // Insert search path (mainly for EKA1)
-            lib_mngr_->search_paths.insert(lib_mngr_->search_paths.begin(), eka2l1::file_directory(full_path, true));
+            const bool search_image_dir = lib_mngr_->searches_image_directory(full_path);
+            if (search_image_dir) {
+                lib_mngr_->search_paths.insert(lib_mngr_->search_paths.begin(), eka2l1::file_directory(full_path, true));
+            }
+
             cs = lib_mngr_->load_as_e32img(*eimg, full_path);
-            lib_mngr_->search_paths.erase(lib_mngr_->search_paths.begin());
+
+            if (search_image_dir) {
+                lib_mngr_->search_paths.erase(lib_mngr_->search_paths.begin());
+            }
         }
 
         // Rom image
@@ -1294,6 +1302,16 @@ namespace eka2l1 {
         msg->ref_count = 0;
     }
 
+    void kernel_system::end_closed_messages(const kernel::uid server, const std::uint32_t disconnect_msg) {
+        for (auto &msg : msgs_) {
+            if (msg && (msg->ref_count > 0) && msg->closed_by
+                && (disconnect_msg ? (msg->closed_by == disconnect_msg) : (msg->closing_server == server))) {
+                msg->ref_count = 1;
+                msg->unref();
+            }
+        }
+    }
+
     /*! \brief Completely destroy a message. */
     void kernel_system::destroy_msg(ipc_msg_ptr msg) {
         (msgs_.begin() + msg->id - 1)->reset();
@@ -1315,27 +1333,6 @@ namespace eka2l1 {
         }
 
         return reinterpret_cast<property_ptr>(prop_res->get());
-    }
-
-    property_ptr kernel_system::delete_prop(int category, int key) {
-        auto prop_res = std::find_if(props_.begin(), props_.end(),
-            [=](const auto &prop_obj) {
-                property_ptr prop = reinterpret_cast<property_ptr>(prop_obj.get());
-                if (prop->first == category && prop->second == key) {
-                    return true;
-                }
-
-                return false;
-            });
-
-        if (prop_res == props_.end()) {
-            return property_ptr(nullptr);
-        }
-
-        property_ptr prop_ptr = reinterpret_cast<property_ptr>(prop_res->get());
-        props_.erase(prop_res);
-
-        return prop_ptr;
     }
 
     kernel::handle kernel_system::mirror(kernel::thread *own_thread, kernel::handle handle, kernel::owner_type owner) {
@@ -1454,6 +1451,19 @@ namespace eka2l1 {
         }
 
         return reinterpret_cast<codeseg_ptr>(res->get());
+    }
+
+    codeseg_ptr kernel_system::find_loaded_image(const std::string &name, const kernel::process_uid_type &uids, const epoc::security_info &sec_info) {
+        auto res = std::find_if(codesegs_.begin(), codesegs_.end(), [&](const auto &obj) -> bool {
+            codeseg_ptr seg = reinterpret_cast<codeseg_ptr>(obj.get());
+            const epoc::security_info seg_info = seg->get_sec_info();
+
+            return (seg->name() == name) && (seg->get_uids() == uids) && (seg_info.secure_id == sec_info.secure_id)
+                && (seg_info.vendor_id == sec_info.vendor_id) && (seg_info.caps_u[0] == sec_info.caps_u[0])
+                && (seg_info.caps_u[1] == sec_info.caps_u[1]);
+        });
+
+        return (res == codesegs_.end()) ? nullptr : reinterpret_cast<codeseg_ptr>(res->get());
     }
 
     codeseg_ptr kernel_system::pull_codeseg_by_uids(const kernel::uid uid0, const kernel::uid uid1,

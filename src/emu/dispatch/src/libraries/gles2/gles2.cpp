@@ -639,7 +639,7 @@ APPLY_PENDING_ROUTES:
         std::uint32_t program_name = namespace_->name_of(using_program_);
 
         egl_context_es_shared::snapshot_state(ar);
-        ar(binded_renderbuffer_, binded_framebuffer_, program_name, attributes_, texture_units_, attributes_enabled_,
+        ar(binded_renderbuffer_, binded_framebuffer_, program_name, attributes_, texture_units_, cube_texture_units_, attributes_enabled_,
             previous_first_index_);
 
         if (ar.loading()) {
@@ -1201,7 +1201,8 @@ APPLY_PENDING_ROUTES:
         , attributes_enabled_(false)
         , previous_first_index_(0)
         , input_descs_(0) {
-        std::fill(texture_units_.begin(), texture_units_.end(), 0);
+        texture_units_.fill(0);
+        cube_texture_units_.fill(0);
     }
 
     void egl_context_es2::on_buffer_deleted(const std::uint32_t name) {
@@ -1295,9 +1296,16 @@ APPLY_PENDING_ROUTES:
         return reinterpret_cast<gles_framebuffer_object*>(obj->get());
     }
 
+    std::uint32_t &egl_context_es2::texture_binding(const std::uint32_t target) {
+        return (target == GL_TEXTURE_2D_EMU ? texture_units_ : cube_texture_units_)[active_texture_unit_];
+    }
+
     std::uint32_t egl_context_es2::bind_texture(const std::uint32_t target, const std::uint32_t tex) {
+        if (target != GL_TEXTURE_2D_EMU && target != GL_TEXTURE_CUBE_MAP_EMU) {
+            return GL_INVALID_ENUM;
+        }
         if (tex == 0) {
-            texture_units_[active_texture_unit_] = 0;
+            texture_binding(target) = 0;
             return 0;
         }
         auto *obj = objects_.get(tex);
@@ -1318,16 +1326,15 @@ APPLY_PENDING_ROUTES:
             }
         }
 
-        texture_units_[active_texture_unit_] = tex;
+        texture_binding(target) = tex;
         return 0;
     }
     
-    gles_driver_texture *egl_context_es2::binded_texture() {
-        if (texture_units_[active_texture_unit_] == 0) {
+    gles_driver_texture *egl_context_es2::binded_texture(const std::uint32_t target) {
+        const std::uint32_t handle = texture_binding(target);
+        if (handle == 0) {
             return nullptr;
         }
-
-        std::uint32_t handle = texture_units_[active_texture_unit_];
 
         auto *obj = objects_.get(handle);
         if (!obj) {
@@ -1397,18 +1404,19 @@ APPLY_PENDING_ROUTES:
             return false;
         }
 
-        for (std::size_t i = 0; i < texture_units_.size(); i++) {
-            if (texture_units_[i] != 0) {
-                auto *obj = objects_.get(texture_units_[i]);
-
-                if (obj && obj->get()) {
-                    if (obj->get()->object_type() != GLES_OBJECT_TEXTURE) {
-                        // Probably this texture unit texture was deleted.
-                        // Set this to 0 for future
-                        texture_units_[i] = 0;
-                    } else {
-                        cmd_builder_.bind_texture((*obj)->handle_value(), static_cast<int>(i));
-                    }
+        // Both bindings of a unit are live; the sampler type of the program picks one.
+        for (auto *units : { &texture_units_, &cube_texture_units_ }) {
+            for (std::size_t i = 0; i < units->size(); i++) {
+                std::uint32_t &name = (*units)[i];
+                auto *obj = name ? objects_.get(name) : nullptr;
+                if (!obj || !obj->get()) {
+                    continue;
+                }
+                if (obj->get()->object_type() != GLES_OBJECT_TEXTURE) {
+                    // The texture was deleted and its name reused.
+                    name = 0;
+                } else {
+                    cmd_builder_.bind_texture((*obj)->handle_value(), static_cast<int>(i));
                 }
             }
         }
@@ -1564,12 +1572,62 @@ APPLY_PENDING_ROUTES:
             *params = static_cast<T>(ctx->binded_framebuffer_);
             break;
 
+        case GL_RENDERBUFFER_BINDING_EMU:
+            *params = static_cast<T>(ctx->binded_renderbuffer_);
+            break;
+
+        case GL_MAX_RENDERBUFFER_SIZE_EMU:
+        case GL_MAX_CUBE_MAP_TEXTURE_SIZE_EMU:
+            *params = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            break;
+
+        case GL_IMPLEMENTATION_COLOR_READ_FORMAT_EMU:
+        case GL_IMPLEMENTATION_COLOR_READ_TYPE_EMU: {
+            std::uint32_t format = GL_RGBA_EMU;
+            std::uint32_t type = GL_UNSIGNED_BYTE_EMU;
+
+            if (ctx->binded_framebuffer_) {
+                auto *obj = ctx->objects_.get(ctx->binded_framebuffer_);
+                if (obj && *obj && ((*obj)->object_type() == GLES_OBJECT_FRAMEBUFFER)) {
+                    static_cast<gles_framebuffer_object *>(obj->get())->get_pair_read_specs(format, type);
+                }
+            }
+
+            *params = static_cast<T>((pname == GL_IMPLEMENTATION_COLOR_READ_FORMAT_EMU) ? format : type);
+            break;
+        }
+
+        case GL_SHADER_COMPILER_EMU:
+            *params = static_cast<T>(1);
+            break;
+
+        case GL_SAMPLE_BUFFERS_EMU:
+        case GL_SAMPLES_EMU:
+            *params = static_cast<T>(0);
+            break;
+
+        case GL_SUBPIXEL_BITS_EMU:
+            *params = static_cast<T>(4);
+            break;
+
+        case GL_DEPTH_BITS_EMU:
+            *params = static_cast<T>(24);
+            break;
+
+        case GL_RED_BITS_EMU:
+        case GL_GREEN_BITS_EMU:
+        case GL_BLUE_BITS_EMU:
+        case GL_ALPHA_BITS_EMU:
         case GL_STENCIL_BITS_EMU:
             *params = static_cast<T>(8);
             break;
 
         case GL_TEXTURE_BINDING_2D_EMU:
             *params = static_cast<T>(ctx->texture_units_[ctx->active_texture_unit_]);
+            break;
+
+        case GL_TEXTURE_BINDING_CUBE_MAP_EMU:
+            *params = static_cast<T>(ctx->cube_texture_units_[ctx->active_texture_unit_]);
             break;
 
         case GL_CURRENT_PROGRAM_EMU:

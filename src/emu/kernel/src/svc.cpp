@@ -545,10 +545,8 @@ namespace eka2l1::epoc {
         process_ptr pr = kern->get<kernel::process>(h);
 
         uint32_t org_flags = pr->get_flags();
-        uint32_t new_flags = ((org_flags & ~clear_mask) | set_mask);
-        new_flags = (new_flags ^ org_flags);
 
-        pr->set_flags(org_flags ^ new_flags);
+        pr->set_flags((org_flags & ~clear_mask) | set_mask);
     }
 
     BRIDGE_FUNC(void, process_set_flags_eka1, std::uint32_t clear_mask, std::uint32_t set_mask, kernel::handle h) {
@@ -829,18 +827,42 @@ namespace eka2l1::epoc {
     BRIDGE_FUNC(void, set_session_ptr, std::int32_t msg_handle, std::uint32_t session_addr) {
         ipc_msg_ptr msg = kern->get_msg(msg_handle);
 
-        if (!msg) {
+        // The client can close the session before the server accepts it.
+        if (!msg || !msg->msg_session) {
             return;
         }
 
         msg->msg_session->set_cookie_address(session_addr);
     }
 
+    // A server can hold a message longer than its client lives.
+    static kernel::process *message_client_process(ipc_msg_ptr msg) {
+        if (!msg->own_thr || (msg->own_thr->current_state() == kernel::thread_state::stop)) {
+            return nullptr;
+        }
+
+        return msg->own_thr->owning_process();
+    }
+
+    static void end_message(kernel_system *kern, ipc_msg_ptr msg) {
+        const bool disconnect = (msg->function == standard_ipc_message_disconnect);
+        msg->unref();
+
+        if (disconnect) {
+            kern->end_closed_messages(0, msg->id);
+        }
+    }
+
     BRIDGE_FUNC(void, message_complete, std::int32_t msg_handle, std::int32_t val) {
         ipc_msg_ptr msg = kern->get_msg(msg_handle);
+        if (!msg || (msg->ref_count == 0)) {
+            LOG_WARN(KERNEL, "Completing an invalid message {}", msg_handle);
+            return;
+        }
 
-        if (msg->request_sts) {
-            epoc::request_status *status = msg->request_sts.get(msg->own_thr->owning_process());
+        kernel::process *client = message_client_process(msg);
+        if (msg->request_sts && client) {
+            epoc::request_status *status = msg->request_sts.get(client);
 
             if (status)
                 status->set(val, kern->is_eka1());
@@ -855,11 +877,23 @@ namespace eka2l1::epoc {
         }
 
         kern->call_ipc_complete_callbacks(msg, val);
-        msg->unref();
+        end_message(kern, msg);
     }
 
     BRIDGE_FUNC(void, message_complete_handle, std::int32_t msg_handle, std::int32_t handle) {
         ipc_msg_ptr msg = kern->get_msg(msg_handle);
+        if (!msg || (msg->ref_count == 0)) {
+            LOG_WARN(KERNEL, "Completing an invalid message {}", msg_handle);
+            return;
+        }
+
+        kernel::process *client = message_client_process(msg);
+        if (!client) {
+            kern->call_ipc_complete_callbacks(msg, handle);
+            end_message(kern, msg);
+            return;
+        }
+
         std::uint32_t dup_handle = kern->mirror(msg->own_thr, handle, kernel::owner_type::thread);
 
         if (dup_handle == kernel::INVALID_HANDLE) {
@@ -867,7 +901,7 @@ namespace eka2l1::epoc {
         }
 
         if (msg->request_sts) {
-            (msg->request_sts.get(msg->own_thr->owning_process()))->set(static_cast<std::int32_t>(dup_handle), kern->is_eka1());
+            (msg->request_sts.get(client))->set(static_cast<std::int32_t>(dup_handle), kern->is_eka1());
             msg->own_thr->signal_request();
         }
 
@@ -893,7 +927,8 @@ namespace eka2l1::epoc {
             exit_category = cage.get(pr)->to_std_string(pr);
         }
 
-        msg->own_thr->kill(etype, common::utf8_to_ucs2(exit_category), reason);
+        if (msg && message_client_process(msg))
+            msg->own_thr->kill(etype, common::utf8_to_ucs2(exit_category), reason);
     }
 
     BRIDGE_FUNC(std::int32_t, message_get_des_length, kernel::handle h, std::int32_t param) {
@@ -908,7 +943,12 @@ namespace eka2l1::epoc {
         }
 
         if ((int)msg->args.get_arg_type(param) & (int)ipc_arg_type::flag_des) {
-            epoc::desc_base *base = eka2l1::ptr<epoc::desc_base>(msg->args.args[param]).get(msg->own_thr->owning_process());
+            kernel::process *client = message_client_process(msg);
+            if (!client) {
+                return epoc::error_died;
+            }
+
+            epoc::desc_base *base = eka2l1::ptr<epoc::desc_base>(msg->args.args[param]).get(client);
 
             // The slot is typed as a descriptor, but the client may still have passed
             // a null or unmapped address. Symbian answers KErrBadDescriptor there
@@ -937,7 +977,11 @@ namespace eka2l1::epoc {
         const ipc_arg_type type = msg->args.get_arg_type(param);
 
         if ((int)type & (int)ipc_arg_type::flag_des) {
-            kernel::process *own_pr = msg->own_thr->owning_process();
+            kernel::process *own_pr = message_client_process(msg);
+            if (!own_pr) {
+                return epoc::error_died;
+            }
+
             epoc::des8 *base = eka2l1::ptr<epoc::des8>(msg->args.args[param]).get(own_pr);
 
             if (!base) {
@@ -1020,7 +1064,7 @@ namespace eka2l1::epoc {
         ipc_copy_info *info_host = info.get(crr_process);
         ipc_msg_ptr msg = kern->get_msg(h);
 
-        if (!msg) {
+        if (!msg || (msg->ref_count == 0)) {
             return epoc::error_bad_handle;
         }
 
@@ -1032,8 +1076,14 @@ namespace eka2l1::epoc {
             return epoc::error_argument;
         }
 
+        kernel::process *client = message_client_process(msg);
+        if (!client) {
+            msg->unref();
+            return epoc::error_died;
+        }
+
         eka2l1::ptr<std::uint8_t> param_ptr(msg->args.args[param]);
-        std::uint8_t *param_ptr_host = param_ptr.get(msg->own_thr->owning_process());
+        std::uint8_t *param_ptr_host = param_ptr.get(client);
 
         if (!param_ptr_host || !info_host) {
             msg->unref();
@@ -1057,7 +1107,7 @@ namespace eka2l1::epoc {
         ipc_copy_info *info_host = info.get(crr_process);
         ipc_msg_ptr msg = kern->get_msg(h);
 
-        if (!msg) {
+        if (!msg || (msg->ref_count == 0)) {
             return epoc::error_bad_handle;
         }
 
@@ -1069,8 +1119,14 @@ namespace eka2l1::epoc {
             return epoc::error_argument;
         }
 
+        kernel::process *client = message_client_process(msg);
+        if (!client) {
+            msg->unref();
+            return epoc::error_died;
+        }
+
         eka2l1::ptr<std::uint8_t> param_ptr(msg->args.args[param]);
-        std::uint8_t *param_ptr_host = param_ptr.get(msg->own_thr->owning_process());
+        std::uint8_t *param_ptr_host = param_ptr.get(client);
 
         if (!param_ptr_host || !info_host) {
             msg->unref();
@@ -1112,6 +1168,10 @@ namespace eka2l1::epoc {
         }
 
         kernel::thread *msg_thr = msg->own_thr;
+        if (!msg_thr) {
+            return epoc::error_died;
+        }
+
         return kern->open_handle(msg_thr, owner);
     }
 
@@ -1125,6 +1185,10 @@ namespace eka2l1::epoc {
 
         if ((index < 0) || (index > 3)) {
             return epoc::error_argument;
+        }
+
+        if (!message_client_process(msg)) {
+            return epoc::error_died;
         }
 
         auto obj = kern->get_kernel_obj_raw(static_cast<kernel::handle>(msg->args.args[index]), msg->own_thr);
@@ -1176,7 +1240,13 @@ namespace eka2l1::epoc {
             return;
         }
 
-        query_security_info(msg->own_thr->owning_process(), sec_info);
+        kernel::process *client = message_client_process(msg);
+        if (!client) {
+            *sec_info = {};
+            return;
+        }
+
+        query_security_info(client, sec_info);
     }
 
     BRIDGE_FUNC(void, creator_security_info, epoc::security_info *info) {
@@ -2547,9 +2617,8 @@ namespace eka2l1::epoc {
         }
 
         uint32_t org_flags = thr->get_flags();
-        uint32_t new_flags = ((org_flags & ~clear_mask) | set_mask);
 
-        thr->set_flags(org_flags ^ new_flags);
+        thr->set_flags((org_flags & ~clear_mask) | set_mask);
     }
 
     BRIDGE_FUNC(void, thread_set_flags_eka1, std::uint32_t clear_mask, std::uint32_t set_mask, kernel::handle h) {
@@ -2615,28 +2684,31 @@ namespace eka2l1::epoc {
         return thr->request_count();
     }
 
-    // Diagnostic only (EKA2L1_THREAD_CONTEXT=1): RThread::Context for sampling profilers.
+    // r0 to r15, cpsr and dacr (TArmRegSet), cut to what the descriptor holds.
     BRIDGE_FUNC(void, thread_context, const kernel::handle h, epoc::des8 *des) {
-        static const bool enabled = std::getenv("EKA2L1_THREAD_CONTEXT") != nullptr;
         kernel::thread *thr = kern->get<kernel::thread>(h);
-        if (!enabled) {
-            static bool reported = false;
-            if (!reported) LOG_ERROR(KERNEL, "Unimplement system call: thread_context");
-            reported = true;
+        kernel::process *crr_process = kern->crr_process();
+
+        if (!thr) {
+            kern->crr_thread()->kill(kernel::entity_exit_type::panic, u"KERN-EXEC", 0);
             return;
         }
-        if (!thr || !des) {
-            LOG_ERROR(KERNEL, "thread_context: bad handle 0x{:X}", h);
+
+        if (!des) {
             return;
         }
+
         if (thr == kern->crr_thread()) {
             kern->get_cpu()->save_context(thr->get_thread_context());
         }
+
         const auto &ctx = thr->get_thread_context();
         std::uint32_t regs[18] = {};
         std::copy(ctx.cpu_registers.begin(), ctx.cpu_registers.end(), regs);
         regs[16] = ctx.cpsr;
-        des->assign(kern->crr_process(), reinterpret_cast<const std::uint8_t *>(regs), sizeof(regs));
+
+        const std::uint32_t size = common::min<std::uint32_t>(sizeof(regs), des->get_max_length(crr_process));
+        des->assign(crr_process, reinterpret_cast<const std::uint8_t *>(regs), size);
     }
 
     BRIDGE_FUNC(std::int32_t, thread_user_exiting, const std::int32_t reason) {
@@ -2829,12 +2901,13 @@ namespace eka2l1::epoc {
             cage = static_cast<std::int32_t>(kern->crr_process()->get_sec_info().secure_id);
         }
 
-        property_ptr prop = kern->delete_prop(cage, key);
+        property_ptr prop = kern->get_prop(cage, key);
 
         if (!prop || !prop->is_defined()) {
             return epoc::error_not_found;
         }
 
+        prop->undefine();
         return epoc::error_none;
     }
 
@@ -3227,6 +3300,14 @@ namespace eka2l1::epoc {
         queue->cancel_data_available(request_thread);
     }
 
+    BRIDGE_FUNC(void, message_queue_cancel_notify_space, kernel::handle h) {
+        kernel::msg_queue *queue = kern->get<kernel::msg_queue>(h);
+
+        if (queue) {
+            queue->cancel_space_available(kern->crr_thread());
+        }
+    }
+
     BRIDGE_FUNC(std::int32_t, message_queue_create, eka2l1::ptr<des8> name, const std::int32_t size,
         const std::int32_t length, epoc::owner_type owner) {
         if ((length <= 0) || (length > 256) | (size <= 0)) {
@@ -3239,6 +3320,10 @@ namespace eka2l1::epoc {
             name_str = name.get(cur_pr)->to_std_string(cur_pr);
         } else {
             name_str = "";
+        }
+
+        if (!name_str.empty() && kern->get_by_name_and_type<kernel::msg_queue>(name_str, kernel::object_type::msg_queue, true)) {
+            return epoc::error_already_exists;
         }
 
         auto queue_ptr = kern->create_and_add<kernel::msg_queue>(static_cast<kernel::owner_type>(owner), name_str, length, size).first;
@@ -3599,6 +3684,24 @@ namespace eka2l1::epoc {
 
     BRIDGE_FUNC(std::uint32_t, math_rand) {
         return eka2l1::random();
+    }
+
+    BRIDGE_FUNC(std::int32_t, math_secure_random, eka2l1::ptr<epoc::des8> value) {
+        kernel::process *crr_pr = kern->crr_process();
+        epoc::des8 *des = value.get(crr_pr);
+        std::uint8_t *data = des ? reinterpret_cast<std::uint8_t *>(des->get_pointer_raw(crr_pr)) : nullptr;
+        if (!data) {
+            return epoc::error_argument;
+        }
+
+        // The standard library takes this from the entropy source of the host.
+        std::random_device source;
+        const std::uint32_t length = des->get_length();
+        for (std::uint32_t i = 0; i < length; i += sizeof(std::uint32_t)) {
+            const std::uint32_t word = source();
+            std::memcpy(data + i, &word, common::min<std::uint32_t>(sizeof(word), length - i));
+        }
+        return epoc::error_none;
     }
 
     BRIDGE_FUNC(void, add_event, epoc::raw_event *evt) {
@@ -6249,6 +6352,8 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0xB5, message_queue_create),
         BRIDGE_REGISTER(0xB6, message_queue_send),
         BRIDGE_REGISTER(0xB7, message_queue_receive),
+        BRIDGE_REGISTER(0xB8, message_queue_notify_space_available),
+        BRIDGE_REGISTER(0xB9, message_queue_cancel_notify_space),
         BRIDGE_REGISTER(0xBA, message_queue_notify_data_available),
         BRIDGE_REGISTER(0xBB, message_queue_cancel_notify_available),
         BRIDGE_REGISTER(0xBD, property_define),
@@ -6284,6 +6389,7 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0xE6, session_security_info),
         BRIDGE_REGISTER(0xE9, btrace_out),
         BRIDGE_REGISTER(0xF6, thread_user_exiting),
+        BRIDGE_REGISTER(0x109, math_secure_random),
         BRIDGE_REGISTER(0x10B, static_call_done),
         BRIDGE_REGISTER(0x10C, library_entry_call_start),
         BRIDGE_REGISTER(0x10D, library_load_prepare)
@@ -6458,6 +6564,8 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0xB4, message_queue_create),
         BRIDGE_REGISTER(0xB5, message_queue_send),
         BRIDGE_REGISTER(0xB6, message_queue_receive),
+        BRIDGE_REGISTER(0xB7, message_queue_notify_space_available),
+        BRIDGE_REGISTER(0xB8, message_queue_cancel_notify_space),
         BRIDGE_REGISTER(0xB9, message_queue_notify_data_available),
         BRIDGE_REGISTER(0xBA, message_queue_cancel_notify_available),
         BRIDGE_REGISTER(0xBC, property_define),
@@ -6650,6 +6758,8 @@ namespace eka2l1::epoc {
         BRIDGE_REGISTER(0xB3, message_queue_create),
         BRIDGE_REGISTER(0xB4, message_queue_send),
         BRIDGE_REGISTER(0xB5, message_queue_receive),
+        BRIDGE_REGISTER(0xB6, message_queue_notify_space_available),
+        BRIDGE_REGISTER(0xB7, message_queue_cancel_notify_space),
         BRIDGE_REGISTER(0xB8, message_queue_notify_data_available),
         BRIDGE_REGISTER(0xB9, message_queue_cancel_notify_available),
         BRIDGE_REGISTER(0xBB, property_define),

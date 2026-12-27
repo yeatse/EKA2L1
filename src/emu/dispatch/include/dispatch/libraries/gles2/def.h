@@ -350,6 +350,7 @@ namespace eka2l1::dispatch {
 
         std::array<gles2_vertex_attrib, GLES2_EMU_MAX_VERTEX_ATTRIBS_COUNT> attributes_;
         std::array<std::uint32_t, GLES2_EMU_MAX_TEXTURE_UNIT_COUNT> texture_units_;
+        std::array<std::uint32_t, GLES2_EMU_MAX_TEXTURE_UNIT_COUNT> cube_texture_units_;
 
         std::uint32_t attributes_enabled_;
         std::int32_t previous_first_index_;
@@ -368,7 +369,8 @@ namespace eka2l1::dispatch {
         void flush_to_driver(egl_controller &controller, drivers::graphics_driver *driver, const bool is_frame_swap_flush = false) override;
 
         std::uint32_t bind_texture(const std::uint32_t target, const std::uint32_t tex) override;
-        gles_driver_texture *binded_texture() override;
+        gles_driver_texture *binded_texture(const std::uint32_t target) override;
+        std::uint32_t &texture_binding(const std::uint32_t target);
         void snapshot_state(kernel::state_archive &ar) override;
 
         egl_context_type context_type() const override {

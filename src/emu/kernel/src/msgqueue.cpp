@@ -45,22 +45,22 @@ namespace eka2l1::kernel {
         avail_callback_.first = nullptr;
     }
 
+    static void cancel_notify(std::vector<epoc::notify_info> &notifies, kernel::thread *requester) {
+        const auto found = std::find_if(notifies.begin(), notifies.end(),
+            [=](const epoc::notify_info &info) { return info.requester == requester; });
+
+        if (found != notifies.end()) {
+            found->complete(epoc::error_cancel);
+            notifies.erase(found);
+        }
+    }
+
     void msg_queue::cancel_data_available(kernel::thread *requester) {
-        if (!requester) {
-            return;
-        }
+        cancel_notify(avail_notifies_, requester);
+    }
 
-        auto find_res = std::find_if(avail_notifies_.begin(), avail_notifies_.end(),
-            [=](const epoc::notify_info &target_info) {
-                return target_info.requester == requester;
-            });
-
-        if (find_res == avail_notifies_.end()) {
-            return;
-        }
-
-        find_res->complete(epoc::error_cancel);
-        avail_notifies_.erase(find_res);
+    void msg_queue::cancel_space_available(kernel::thread *requester) {
+        cancel_notify(free_notifies_, requester);
     }
 
     bool msg_queue::notify_available(epoc::notify_info &info) {

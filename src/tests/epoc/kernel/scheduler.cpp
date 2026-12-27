@@ -7,6 +7,7 @@
 #include <cpu/arm_interface.h>
 #include <kernel/chunk.h>
 #include <kernel/condvar.h>
+#include <kernel/ipc.h>
 #include <kernel/kernel.h>
 #include <kernel/libmanager.h>
 #include <kernel/mutex.h>
@@ -139,6 +140,29 @@ TEST_CASE("mutex ownership and condition variable wakeups", "[scheduler][mutex]"
         REQUIRE(mutex->holder() == high);
         REQUIRE(mutex->signal(high));
         REQUIRE(mutex->holder() == nullptr);
+    }
+
+    SECTION("a thread killed while it waits is dead and cleaned up once") {
+        low->resume();
+        high->resume();
+        scheduler->reschedule();
+        REQUIRE(high->sleep(1000000));
+        scheduler->reschedule();
+        REQUIRE(scheduler->current_thread() == low);
+
+        // An open handle keeps a dead thread around.
+        high->increase_access_count();
+        ipc_msg *sync = high->get_sync_msg();
+        REQUIRE(high->kill(kernel::entity_exit_type::kill, u"Test", 0));
+        REQUIRE(high->current_state() == kernel::thread_state::stop);
+        REQUIRE_FALSE(scheduler->dewait(high));
+        REQUIRE(sync->is_free());
+
+        // Its message now belongs to someone else, who keeps it when the thread goes away.
+        REQUIRE(kernel->create_msg(kernel::owner_type::process) == sync);
+        sync->type = ipc_message_type_disconnect;
+        high->decrease_access_count();
+        REQUIRE(sync->type == ipc_message_type_disconnect);
     }
 
     SECTION("a signalled thread stays blocked while another thread holds the mutex") {

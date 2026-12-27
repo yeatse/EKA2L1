@@ -91,7 +91,7 @@ namespace eka2l1::epoc::socket {
         return epoc::error_not_supported;
     }
 
-    void socket::accept(std::unique_ptr<socket> *pending_sock, epoc::notify_info &complete_info) {
+    void socket::accept(socket_ptr *pending_sock, epoc::notify_info &complete_info) {
         LOG_ERROR(SERVICE_ESOCK, "Socket accept unimplemented!");
         complete_info.complete(epoc::error_not_supported);
     }
@@ -119,7 +119,7 @@ namespace eka2l1::epoc::socket {
         complete_info.complete(epoc::error_not_supported);
     }
 
-    socket_socket::socket_socket(socket_client_session *parent, std::unique_ptr<socket> &sock)
+    socket_socket::socket_socket(socket_client_session *parent, socket_ptr &sock)
         : socket_subsession(parent)
         , sock_(std::move(sock)) {
     }
@@ -305,15 +305,21 @@ namespace eka2l1::epoc::socket {
             return;
         }
         
+        // Same layout as recv: the reworked client passes TIpcArgs(someFlags, &aLen, &aBuffer),
+        // and keeps the flags inside the length package only when there is an address.
+        const bool length_package_first = (ctx->sys->get_symbian_version_use() < epocver::epoc95);
+
         std::uint32_t *size_return = nullptr;
         if (has_return_length) {
-            size_return = reinterpret_cast<std::uint32_t*>(ctx->get_descriptor_argument_ptr(0));
+            const bool flags_in_package = length_package_first || has_addr;
+
+            size_return = reinterpret_cast<std::uint32_t*>(ctx->get_descriptor_argument_ptr(flags_in_package ? 0 : 1));
             if (!size_return) {
                 ctx->complete(epoc::error_argument);
                 return;
             }
 
-            flags = *size_return;
+            flags = flags_in_package ? *size_return : ctx->get_argument_value<std::uint32_t>(0);
         } else {
             flags = ctx->get_argument_value<std::uint32_t>(0);
         }

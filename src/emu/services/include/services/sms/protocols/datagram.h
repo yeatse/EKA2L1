@@ -90,6 +90,6 @@ namespace eka2l1::epoc::sms {
             return nullptr;
         }
 
-        virtual std::unique_ptr<epoc::socket::socket> make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
+        virtual epoc::socket::socket_ptr make_socket(const std::uint32_t family_id, const std::uint32_t protocol_id, const socket::socket_type sock_type) override;
     };
 }

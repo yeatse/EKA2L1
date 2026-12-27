@@ -217,6 +217,9 @@ namespace eka2l1::epoc {
         }
 
         const bool blend = surface_transparent_ && (&attachment == &background_surface_);
+        // The alpha of an opaque surface is undefined, and games leave zeros in it.
+        builder.set_swizzle(handle, drivers::channel_swizzle::red, drivers::channel_swizzle::green, drivers::channel_swizzle::blue,
+            blend ? drivers::channel_swizzle::alpha : drivers::channel_swizzle::one);
         builder.set_feature(drivers::graphics_feature::blend, blend);
         if (blend) {
             builder.blend_formula(drivers::blend_equation::add, drivers::blend_equation::add,
@@ -518,7 +521,18 @@ namespace eka2l1::epoc {
         if (pos_changed || size_changed) {
             // Force a visible region update when the next screen redraw comes
             if (is_visible()) {
-                scr->need_update_visible_regions(true);
+                // A surface moves with its window, without a new frame from the client
+                if (scr->region_redraw_supported()) {
+                    for (const auto &area : visible_region.rects_) {
+                        scr->add_server_redraw_region(area);
+                    }
+                    scr->add_server_redraw_region(abs_rect);
+                    scr->need_update_visible_regions(true);
+                    client->get_ws().get_anim_scheduler()->schedule(client->get_ws().get_graphics_driver(),
+                        scr, client->get_ws().get_ntimer()->microseconds());
+                } else {
+                    scr->need_update_visible_regions(true);
+                }
             }
         }
     }
@@ -1566,7 +1580,8 @@ namespace eka2l1::epoc {
     }
 
     void redraw_msg_canvas::invalidate(const eka2l1::rect &irect) {
-        if (irect.empty()) {
+        // A window without width or height has nothing to redraw, and validating it would not remove it.
+        if ((irect.size.x <= 0) || (irect.size.y <= 0)) {
             return;
         }
 

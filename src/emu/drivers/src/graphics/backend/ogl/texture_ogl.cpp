@@ -524,6 +524,16 @@ namespace eka2l1::drivers {
                 break;
             }
 
+            // The Z offset of a cube map is its face.
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+                glTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + offset.z, mip_lvl, offset.x, offset.y, size.x, size.y, texture_format_to_gl_enum(converted_format), texture_data_type_to_gl_enum(converted_data_type), data);
+                break;
+
             case 3:
                 glTexSubImage3D(GL_TEXTURE_3D, mip_lvl, offset.x, offset.y, offset.z, size.x, size.y, size.z, texture_format_to_gl_enum(converted_format),
                     texture_data_type_to_gl_enum(converted_data_type), data);

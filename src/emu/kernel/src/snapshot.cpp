@@ -176,7 +176,7 @@ namespace eka2l1 {
 
             if (msg) {
                 ar(msg->own_thr, msg->function, msg->args, msg->msg_session, msg->session_ptr_lle, msg->request_sts,
-                    msg->msg_status, msg->id, msg->thread_handle_low, msg->ref_count, msg->type,
+                    msg->msg_status, msg->id, msg->thread_handle_low, msg->closed_by, msg->closing_server, msg->ref_count, msg->type,
                     msg->session_msg_link, msg->delivered_msg_link);
             }
         }
@@ -192,9 +192,10 @@ namespace eka2l1 {
         using image_type = kernel::snapshot::chunk_image;
 
         for (auto &obj : chunks_) {
-            mem::mem_model_chunk *model = reinterpret_cast<kernel::chunk *>(obj.get())->get_mem_model();
+            kernel::chunk *source = reinterpret_cast<kernel::chunk *>(obj.get());
+            mem::mem_model_chunk *model = source->get_mem_model();
 
-            if (!model || model->is_external() || (obj.get() == static_data_chunk_)) {
+            if (!model || model->is_external() || source->is_host_managed()) {
                 continue;
             }
 

@@ -843,21 +843,6 @@ namespace eka2l1::dispatch {
 
         cmd_builder_.clip_rect(clip_rect_transformed);
         cmd_builder_.set_viewport(viewport_transformed);
-        
-        // Some games have 0 alphas in some situation!
-        // TODO: This is hack definitely. So removal is ideal.
-        switch (draw_surface_->backed_screen_->disp_mode) {
-        case epoc::display_mode::color16m:
-        case epoc::display_mode::color16mu:
-        case epoc::display_mode::color16ma:
-            cmd_builder_.set_swizzle(draw_surface_->handle_, drivers::channel_swizzle::red, drivers::channel_swizzle::green,
-                drivers::channel_swizzle::blue, drivers::channel_swizzle::one);
-
-            break;
-
-        default:
-            break;
-        }
     }
 
     void egl_context_es_shared::snapshot_state(kernel::state_archive &ar) {
@@ -1179,6 +1164,19 @@ namespace eka2l1::dispatch {
         return 0;
     }
 
+    static bool is_cube_face(const std::uint32_t target) {
+        return target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_EMU;
+    }
+
+    // An image of a cube map is specified through its face, never through the cube map target itself.
+    static bool is_image_target(const egl_context_es_shared &ctx, const std::uint32_t target) {
+        return target == GL_TEXTURE_2D_EMU || (is_cube_face(target) && ctx.context_type() == EGL_GLES2_CONTEXT);
+    }
+
+    static bool is_binding_target(const egl_context_es_shared &ctx, const std::uint32_t target) {
+        return target == GL_TEXTURE_2D_EMU || (target == GL_TEXTURE_CUBE_MAP_EMU && ctx.context_type() == EGL_GLES2_CONTEXT);
+    }
+
     std::uint32_t gles_driver_texture::target_matched(const std::uint32_t type) {
         if (texture_type_ == GLES_DRIVER_TEXTURE_TYPE_NONE) {
             return GL_INVALID_OPERATION;
@@ -1191,6 +1189,12 @@ namespace eka2l1::dispatch {
             break;
 
         case GL_TEXTURE_CUBE_MAP_EMU:
+        case GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU:
+        case GL_TEXTURE_CUBE_MAP_NEGATIVE_X_EMU:
+        case GL_TEXTURE_CUBE_MAP_POSITIVE_Y_EMU:
+        case GL_TEXTURE_CUBE_MAP_NEGATIVE_Y_EMU:
+        case GL_TEXTURE_CUBE_MAP_POSITIVE_Z_EMU:
+        case GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_EMU:
             ttype = GLES_DRIVER_TEXTURE_TYPE_CUBE;
             break;
 
@@ -1801,6 +1805,10 @@ namespace eka2l1::dispatch {
             break;
 
         case GL_MAX_VIEWPORT_DIMS_EMU:
+            params[0] = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            params[1] = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
+            break;
+
         case GL_MAX_TEXTURE_SIZE_EMU:
             // We clamp on this
             *params = static_cast<T>(GLES_EMU_MAX_TEXTURE_SIZE);
@@ -2223,7 +2231,12 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        gles_driver_texture *tex = ctx->binded_texture();
+        if (!is_image_target(*ctx, target)) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
+
+        gles_driver_texture *tex = ctx->binded_texture(target);
         if (!tex) {
             controller.push_error(ctx, GL_INVALID_OPERATION);
             return;
@@ -2235,7 +2248,7 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        if ((target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU) && (target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_EMU)) {
+        if (is_cube_face(target)) {
             if (width != height) {
                 controller.push_error(ctx, GL_INVALID_VALUE);
                 return;
@@ -2441,7 +2454,12 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        gles_driver_texture *tex = ctx->binded_texture();
+        if (!is_image_target(*ctx, target)) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
+
+        gles_driver_texture *tex = ctx->binded_texture(target);
         if (!tex) {
             controller.push_error(ctx, GL_INVALID_OPERATION);
             return;
@@ -2453,7 +2471,7 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        if ((target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU) && (target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_EMU)) {
+        if (is_cube_face(target)) {
             if (width != height) {
                 controller.push_error(ctx, GL_INVALID_VALUE);
                 return;
@@ -2535,6 +2553,7 @@ namespace eka2l1::dispatch {
         if ((level < 0) || (level > GLES_EMU_MAX_TEXTURE_MIP_LEVEL) || (width < 0) || (height < 0) || (width > GLES_EMU_MAX_TEXTURE_SIZE)
             || (height > GLES_EMU_MAX_TEXTURE_SIZE) || !data_pixels) {
             controller.push_error(ctx, GL_INVALID_VALUE);
+            return;
         }
 
         const std::uint32_t error = is_format_and_data_type_ok(format, data_type);
@@ -2543,7 +2562,12 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        gles_driver_texture *tex = ctx->binded_texture();
+        if (!is_image_target(*ctx, target)) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
+
+        gles_driver_texture *tex = ctx->binded_texture(target);
         if (!tex || !tex->handle_value()) {
             controller.push_error(ctx, GL_INVALID_OPERATION);
             return;
@@ -2577,9 +2601,10 @@ namespace eka2l1::dispatch {
 
         get_data_type_to_upload(internal_format_driver, format_driver, dtype, swizzles, format, data_type, sys->get_graphics_driver()->is_stricted());
 
+        const int face = is_cube_face(target) ? static_cast<int>(target - GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU) : 0;
         const std::size_t needed_size = calculate_possible_upload_size(eka2l1::vec2(width, height), format, data_type, ctx->unpack_alignment_);
         ctx->cmd_builder_.update_texture(tex->handle_value(), reinterpret_cast<const char*>(data_pixels), needed_size,
-            static_cast<std::uint8_t>(level), format_driver, dtype, eka2l1::vec3(xoffset, yoffset, 0), eka2l1::vec3(width, height, 0),
+            static_cast<std::uint8_t>(level), format_driver, dtype, eka2l1::vec3(xoffset, yoffset, face), eka2l1::vec3(width, height, 0),
             0, ctx->unpack_alignment_);
 
         tex->set_mipmap_generated(false);
@@ -2616,11 +2641,11 @@ namespace eka2l1::dispatch {
         std::uint32_t target, std::int32_t level, const eka2l1::vec2 &offset,
         const eka2l1::vec2 &source_pos, const eka2l1::vec2 &size) {
         auto &ctx = context();
-        const bool cube_face = target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X_EMU && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_EMU;
-        if (target != GL_TEXTURE_2D_EMU && !(cube_face && ctx.context_type() == EGL_GLES2_CONTEXT)) {
+        const bool cube_face = is_cube_face(target);
+        if (!is_image_target(ctx, target)) {
             return GL_INVALID_ENUM;
         }
-        const auto target_error = target_matched(cube_face ? GL_TEXTURE_CUBE_MAP_EMU : target);
+        const auto target_error = target_matched(target);
         if (target_error) {
             return target_error;
         }
@@ -2696,7 +2721,7 @@ namespace eka2l1::dispatch {
             return;
         }
         auto &controller = sys->get_dispatcher()->get_egl_controller();
-        auto *tex = ctx->binded_texture();
+        auto *tex = ctx->binded_texture(target);
         const auto error = tex ? tex->copy_sub_image(controller, sys->get_graphics_driver(), target, level,
             eka2l1::vec2(xoffset, yoffset), eka2l1::vec2(x, y), eka2l1::vec2(width, height)) : GL_INVALID_OPERATION;
         if (error) {
@@ -3068,12 +3093,12 @@ namespace eka2l1::dispatch {
             return;
         }
 
-        gles_driver_texture *tex = ctx->binded_texture();
+        gles_driver_texture *tex = ctx->binded_texture(target);
         dispatcher *dp = sys->get_dispatcher();
         dispatch::egl_controller &controller = dp->get_egl_controller();
         drivers::graphics_driver *drv = sys->get_graphics_driver();
 
-        if (target != GL_TEXTURE_2D_EMU) {
+        if (!is_binding_target(*ctx, target)) {
             controller.push_error(ctx, GL_INVALID_ENUM);
             return;
         }
@@ -3167,7 +3192,7 @@ namespace eka2l1::dispatch {
                 return;
             }
 
-            gles_driver_texture *tex = ctx->binded_texture();
+            gles_driver_texture *tex = ctx->binded_texture(target);
             dispatcher *dp = sys->get_dispatcher();
             dispatch::egl_controller &controller = dp->get_egl_controller();
             drivers::graphics_driver *drv = sys->get_graphics_driver();
@@ -3327,12 +3352,12 @@ namespace eka2l1::dispatch {
         dispatcher *dp = sys->get_dispatcher();
         dispatch::egl_controller &controller = dp->get_egl_controller();
 
-        if (target != GL_TEXTURE_2D_EMU) {
+        if (!is_binding_target(*ctx, target)) {
             controller.push_error(ctx, GL_INVALID_ENUM);
             return;
         }
 
-        gles_driver_texture *tex = ctx->binded_texture();
+        gles_driver_texture *tex = ctx->binded_texture(target);
         if (!tex) {
             controller.push_error(ctx, GL_INVALID_OPERATION);
             return;
@@ -3780,7 +3805,7 @@ namespace eka2l1::dispatch {
         ctx->state_change_tracker_ |= egl_context_es_shared::STATE_CHANGED_BLEND_COLOUR;
     }
     
-    BRIDGE_FUNC_LIBRARY(void, gl_generate_mipmap_emu, std::uint32_t pname) {
+    BRIDGE_FUNC_LIBRARY(void, gl_generate_mipmap_emu, std::uint32_t target) {
         egl_context_es_shared *ctx = get_es_shared_active_context(sys);
         if (!ctx) {
             return;
@@ -3788,11 +3813,14 @@ namespace eka2l1::dispatch {
 
         dispatcher *dp = sys->get_dispatcher();
         dispatch::egl_controller &controller = dp->get_egl_controller();
-        gles_driver_texture *tex = ctx->binded_texture();
-        std::uint32_t match_result = tex->target_matched(pname);
+        if (!is_binding_target(*ctx, target)) {
+            controller.push_error(ctx, GL_INVALID_ENUM);
+            return;
+        }
 
-        if (match_result != 0) {
-            controller.push_error(ctx, match_result);
+        gles_driver_texture *tex = ctx->binded_texture(target);
+        if (!tex || !tex->handle_value()) {
+            controller.push_error(ctx, GL_INVALID_OPERATION);
             return;
         }
 

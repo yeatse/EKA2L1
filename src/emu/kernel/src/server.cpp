@@ -100,6 +100,7 @@ namespace eka2l1::service {
         }
 
         sessions.clear();
+        kern->end_closed_messages(unique_id(), 0);
         return 0;
     }
 

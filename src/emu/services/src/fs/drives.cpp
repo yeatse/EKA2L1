@@ -242,6 +242,11 @@ namespace eka2l1 {
         }
 
         std::optional<eka2l1::drive> io_drive = ctx->sys->get_io_system()->get_drive_entry(static_cast<drive_number>(drv));
+        if (!io_drive || (io_drive->media_type == drive_media::none)) {
+            ctx->complete(epoc::error_not_ready);
+            return;
+        }
+
         std::u16string drive_name = u"EKA2L1_A";
 
         drive_name.back() += static_cast<char>(drv - drive_a);
