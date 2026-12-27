@@ -305,15 +305,21 @@ namespace eka2l1::epoc::socket {
             return;
         }
         
+        // Same layout as recv: the reworked client passes TIpcArgs(someFlags, &aLen, &aBuffer),
+        // and keeps the flags inside the length package only when there is an address.
+        const bool length_package_first = (ctx->sys->get_symbian_version_use() < epocver::epoc95);
+
         std::uint32_t *size_return = nullptr;
         if (has_return_length) {
-            size_return = reinterpret_cast<std::uint32_t*>(ctx->get_descriptor_argument_ptr(0));
+            const bool flags_in_package = length_package_first || has_addr;
+
+            size_return = reinterpret_cast<std::uint32_t*>(ctx->get_descriptor_argument_ptr(flags_in_package ? 0 : 1));
             if (!size_return) {
                 ctx->complete(epoc::error_argument);
                 return;
             }
 
-            flags = *size_return;
+            flags = flags_in_package ? *size_return : ctx->get_argument_value<std::uint32_t>(0);
         } else {
             flags = ctx->get_argument_value<std::uint32_t>(0);
         }
