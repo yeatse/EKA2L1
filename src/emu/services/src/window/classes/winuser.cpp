@@ -1566,7 +1566,8 @@ namespace eka2l1::epoc {
     }
 
     void redraw_msg_canvas::invalidate(const eka2l1::rect &irect) {
-        if (irect.empty()) {
+        // A window without width or height has nothing to redraw, and validating it would not remove it.
+        if ((irect.size.x <= 0) || (irect.size.y <= 0)) {
             return;
         }
 
