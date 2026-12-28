@@ -18,6 +18,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <common/algorithm.h>
 #include <common/cvt.h>
 #include <common/log.h>
@@ -438,6 +439,7 @@ namespace eka2l1 {
                 // Wipeout destroys every message before the threads.
                 kern->free_msg(sync_msg);
             }
+            cached_detach_eps.clear();
             cleanup_detachs();
         }
 
@@ -1077,7 +1079,8 @@ namespace eka2l1 {
 
             *count = common::min<std::int32_t>(*count, static_cast<std::int32_t>(cached_detach_eps.size()));
             if (*count) {
-                std::memcpy(addrs, cached_detach_eps.data(), *count * sizeof(address));
+                // The client calls them from the last one, and a library goes before those it uses.
+                std::reverse_copy(cached_detach_eps.begin(), cached_detach_eps.begin() + *count, addrs);
                 cached_detach_eps.erase(cached_detach_eps.begin(), cached_detach_eps.begin() + *count);
             }
             if (*count || !closing_libs.empty()) {
@@ -1089,6 +1092,10 @@ namespace eka2l1 {
         }
 
         void thread::cleanup_detachs() {
+            // More entry points are to be called, in code that has to stay until then.
+            if (!cached_detach_eps.empty())
+                return;
+
             while (!closing_libs.empty()) {
                 kernel::codeseg::attached_info *info = E_LOFF(closing_libs.first()->deque(), kernel::codeseg::attached_info, closing_lib_link);
                 info->parent_seg->detach(info->attached_process);
