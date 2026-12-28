@@ -996,6 +996,14 @@ namespace eka2l1::epoc {
                         winuser->visible_region = winuser->visible_region.intersect(visible_left_region_);
                         if (!winuser->is_translucent()) {
                             visible_left_region_.eliminate(winuser->visible_region);
+
+                            // Alf takes an empty shape for no shape: the opaque window hides all that is behind it.
+                            if (winuser->scr->is_screenplay_architecture() && (winuser->flags & epoc::window::flag_shape_region)
+                                && winuser->shape_region.empty()) {
+                                common::region covered;
+                                covered.add_rect(winuser->abs_rect);
+                                visible_left_region_.eliminate(covered);
+                            }
                         }
                     }
                 }
