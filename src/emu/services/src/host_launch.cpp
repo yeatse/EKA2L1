@@ -65,7 +65,10 @@ namespace eka2l1::service {
             return;
         }
 
-        serv->add_app_uid_to_host_launch_name(BROWSER_APP_UID, BROWSER_APP_HOST_NAME_MAP);
+        // From Symbian^3 on the ROM's own browser runs, and programs look for its executable.
+        if (kern->get_epoc_version() < epocver::epoc10)
+            serv->add_app_uid_to_host_launch_name(BROWSER_APP_UID, BROWSER_APP_HOST_NAME_MAP);
+
         kern->register_guomen_process_run_callback([](kernel::process *pr) {
             std::optional<kernel::pass_arg> launch_arg_raw = pr->get_arg_slot(epoc::apa::PROCESS_ENVIRONMENT_ARG_SLOT_MAIN);
             if (!launch_arg_raw.has_value()) {
