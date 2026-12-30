@@ -123,6 +123,13 @@ namespace eka2l1::epoc {
             ob->on_window_destroyed(this);
         }
 
+        // Active DSAs keep a raw pointer to this canvas and may outlive it on client teardown.
+        while (!directs_.empty()) {
+            dsa *direct = directs_.back();
+            direct->abort(dsa_terminate_cancel);
+            remove_dsa_active(direct);
+        }
+
         if (in_visibility_delay_report_) {
             client->get_ws().cancel_visibility_report(visibility_report_id_);
         }
@@ -619,6 +626,9 @@ namespace eka2l1::epoc {
     }
 
     epoc::display_mode canvas_base::display_mode() const {
+        if (flags & flags_enable_alpha) {
+            return epoc::display_mode::color16ma;
+        }
         // Fallback to screen
         return scr->disp_mode;
     }
@@ -1489,7 +1499,8 @@ namespace eka2l1::epoc {
         update_surface_ui(builder);
         builder.set_feature(drivers::graphics_feature::blend, false);
         builder.clip_bitmap_region(visible_region, scr->display_scale_factor);
-        if (clear_color_enable && !visible_region.empty() && !(surface_transparent_ && background_surface_.surface)) {
+        if (clear_color_enable && !visible_region.empty() && !(flags & flags_enable_alpha)
+            && !(surface_transparent_ && background_surface_.surface)) {
             auto color = common::rgba_to_vec(clear_color);
             if (!is_display_mode_alpha(display_mode())) {
                 color.w = 255;
@@ -1792,7 +1803,7 @@ namespace eka2l1::epoc {
             return false;
         }
 
-        if (scr->is_screenplay_architecture() && (background_surface_.surface || surface_ui_)) {
+        if (scr->is_screenplay_architecture() && (background_surface_.surface || surface_ui_ || (flags & flags_enable_alpha))) {
             return draw_surface_window(builder);
         }
 

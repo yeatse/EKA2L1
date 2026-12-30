@@ -557,11 +557,16 @@ void main_window::setup_package_installer_ui_hooks() {
     eka2l1::manager::packages *pkgmngr = system->get_packages();
 
     pkgmngr->show_text = [this](const char *text, const bool one_button) -> bool {
-        // We only have one receiver, so it's ok ;)
+        if (QThread::currentThread() == thread()) {
+            return on_package_install_text_ask(text, one_button);
+        }
         return emit package_install_text_ask(text, one_button);
     };
 
     pkgmngr->choose_lang = [this](const int *languages, const int language_count) -> int {
+        if (QThread::currentThread() == thread()) {
+            return on_package_install_language_choose(languages, language_count);
+        }
         return emit package_install_language_choose(languages, language_count);
     };
 }
@@ -2186,6 +2191,12 @@ bool main_window::control_launch(std::uint32_t uid) {
 }
 
 bool main_window::control_boot(int index) {
+    if (!emulator_state_.symsys->get_kernel_system()) {
+        on_new_device_added();
+        if (emulator_state_.symsys->get_device_manager()->get_current_index() == index) {
+            return emulator_state_.symsys->get_kernel_system() != nullptr;
+        }
+    }
     on_device_set_requested(index);
     return emulator_state_.symsys->get_device_manager()->get_current_index() == index;
 }

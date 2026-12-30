@@ -1,6 +1,7 @@
 TARGET        avkonfep_general.dll
 TARGETTYPE    PLUGIN
 UID 0x10009D8D 0x100056DE
+CAPABILITY ALL -TCB
 
 USERINCLUDE	    ..\..\inc ..\..\..\priv\inc
 SYSTEMINCLUDE   \epoc32\include

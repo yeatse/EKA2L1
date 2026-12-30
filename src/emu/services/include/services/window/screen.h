@@ -257,9 +257,11 @@ namespace eka2l1::epoc {
         void mark_direct_framebuffer_mapped();
 
         // Caller holds the kernel lock. Rects are Symbian TRects in screen coordinates; with none
-        // the whole buffer is presented.
+        // the whole buffer is presented. A background surface takes the place of the direct access
+        // pixels of its window, so repainting after a redraw leaves such windows alone.
         void present_framebuffer(drivers::graphics_driver *driver, kernel_system *kern,
-            const eka2l1::rect *symbian_rects = nullptr, const std::uint32_t rect_count = 0);
+            const eka2l1::rect *symbian_rects = nullptr, const std::uint32_t rect_count = 0,
+            const bool after_redraw = false);
 
         /**
          * @brief Select the update source's pixel format, then snapshot the mapped framebuffer.

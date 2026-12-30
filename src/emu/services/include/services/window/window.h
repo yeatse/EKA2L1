@@ -191,6 +191,9 @@ namespace eka2l1::epoc {
         epoc::window_client_obj *last_obj;
 
         epoc::version cli_version;
+        std::optional<int> pending_panic_;
+
+        bool complete_pending_panic(service::ipc_context &ctx);
 
         epoc::redraw_fifo redraws;
         epoc::event_fifo events;
@@ -285,6 +288,12 @@ namespace eka2l1::epoc {
 
         std::uint32_t add_object(window_client_obj_ptr &obj);
         epoc::window_client_obj *get_object(const std::uint32_t handle);
+
+        void request_panic(const int reason) {
+            if (!pending_panic_) {
+                pending_panic_ = reason;
+            }
+        }
 
         bool delete_object(const std::uint32_t handle);
 
@@ -407,6 +416,11 @@ namespace eka2l1 {
         epoc::screen *screens; ///< Linked list of all screens.
 
         std::unordered_map<epoc::ws::uid, key_capture_request_queue> key_capture_requests;
+
+        // A captured key goes only to its highest priority capturer: CaptureKey matches the key code of
+        // key events, CaptureKeyUpAndDowns the scan code of up and down events.
+        epoc::window_group *find_key_capture(const std::uint32_t key, const epoc::event_key_capture_type type,
+            const std::uint32_t modifiers);
 
         epoc::screen *focus_screen_{ nullptr };
         epoc::pointer_cursor_mode cursor_mode_{ epoc::pointer_cursor_mode::fixed };

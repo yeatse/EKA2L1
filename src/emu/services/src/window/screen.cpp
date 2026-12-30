@@ -126,11 +126,12 @@ namespace eka2l1::epoc {
 
     struct window_dsa_region_walker : public window_tree_walker {
         common::region region_;
+        bool skip_surfaces_ = false;
 
         bool do_it(window *win) override {
             if (win->type == window_kind::client) {
                 canvas_base *user = reinterpret_cast<canvas_base *>(win);
-                if (user->is_dsa_active()) {
+                if (user->is_dsa_active() && !(skip_surfaces_ && user->background_surface_.surface)) {
                     region_.add_region(user->visible_region);
                 }
             }
@@ -286,7 +287,7 @@ namespace eka2l1::epoc {
     }
 
     void screen::present_framebuffer(drivers::graphics_driver *driver, kernel_system *kern,
-        const eka2l1::rect *symbian_rects, const std::uint32_t rect_count) {
+        const eka2l1::rect *symbian_rects, const std::uint32_t rect_count, const bool after_redraw) {
         if (!driver) {
             return;
         }
@@ -406,6 +407,7 @@ namespace eka2l1::epoc {
             common::region visible_region;
             if (active_dsa_count_ > 0) {
                 window_dsa_region_walker dsa_walker;
+                dsa_walker.skip_surfaces_ = after_redraw;
                 root->walk_tree(&dsa_walker, epoc::window_tree_walk_style::bonjour_children);
                 visible_region = std::move(dsa_walker.region_);
             } else {
@@ -1004,7 +1006,8 @@ namespace eka2l1::epoc {
 
                 winuser->visible_region.make_empty();
 
-                if ((winuser->win_type != epoc::window_type::blank) || (!winuser->scr->scr_config.blt_offscreen)) {
+                if ((winuser->win_type != epoc::window_type::blank) || winuser->scr->is_screenplay_architecture()
+                    || (!winuser->scr->scr_config.blt_offscreen)) {
                     if (!visible_left_region_.empty() && winuser->is_visible()) {
                         if (winuser->flags & epoc::window::flag_shape_region) {
                             winuser->visible_region = winuser->shape_region;

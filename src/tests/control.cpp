@@ -37,16 +37,20 @@ static response call(service &control, request req) {
 }
 
 TEST_CASE("N-Gage requests wait for Games and poll without relaunching it", "[control][ngage]") {
+    // PlayServer is the entry point of the N97 client; older clients only have the Games UI.
+    const std::string games = GENERATE(std::string("0x20003B78"), std::string("0x20007B39"));
     int launches = 0, launch_polls = 0, requests = 0, polls = 0;
     bool running = false;
     service control([&](request req, completion done) {
-        if (req.path == std::vector<std::string>{ "v1", "apps", "0x20003B78", "launch" }) {
+        if (req.path == std::vector<std::string>{ "v1", "apps", games, "launch" }) {
             ++launches;
             done(response::from_json({ { "state", "launching" } }));
+        } else if (req.path == std::vector<std::string>{ "v1", "apps" }) {
+            done(response::from_json({ { "apps", json::array{ json{ { "uid", games }, { "name", "Games" } } } } }));
         } else if (req.path == std::vector<std::string>{ "v1", "session" }) {
             if (launches && ++launch_polls >= 2)
                 running = true;
-            done(response::from_json({ { "state", running ? "running" : launches ? "launching" : "none" }, { "uid", running ? "0x20003B78" : "" }, { "screenVisible", running } }));
+            done(response::from_json({ { "state", running ? "running" : launches ? "launching" : "none" }, { "uid", running ? games : "" }, { "screenVisible", running } }));
         } else if (req.path.size() >= 3 && req.path[1] == "ngage2") {
             CHECK(running);
             if (req.param("stage") == "start") {
@@ -67,7 +71,7 @@ TEST_CASE("N-Gage requests wait for Games and poll without relaunching it", "[co
     const auto launch = call(control, { "POST", { "v1", "ngage2", "games", "0x2000AFBD", "launch" }, {}, {}, {} });
     REQUIRE(launch.status == 200);
     CHECK(json::parse(launch.body)["uid"].string() == "0x2000AFBD");
-    CHECK(json::parse(launch.body)["session"]["uid"].string() == "0x20003B78");
+    CHECK(json::parse(launch.body)["session"]["uid"].string() == games);
     CHECK(launches == 1);
     CHECK(requests == 2);
     CHECK(polls == 2);

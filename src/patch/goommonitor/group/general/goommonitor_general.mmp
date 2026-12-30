@@ -10,6 +10,7 @@
 TARGET		  goommonitor_general.dll
 TARGETTYPE	  dll
 UID			 0x10003B19 0xee000008
+CAPABILITY ALL -TCB
 
 USERINCLUDE	    ..\..\inc
 SYSTEMINCLUDE   \epoc32\include

@@ -471,7 +471,7 @@ test_ngage2() {
         check FAIL "N-Gage 2.0: catalogue discovery needs no Apparc registration"
     fi
     launched="$(api POST /ngage2/games/0x2000AFBD/launch)" || { check FAIL "N-Gage 2.0: PlayServer launch request"; return; }
-    if printf '%s' "$launched" | jq -e '.uid == "0x2000AFBD" and .session.uid == "0x20003B78" and .session.state == "running"' >/dev/null; then
+    if printf '%s' "$launched" | jq -e '.uid == "0x2000AFBD" and (.session.uid == "0x20007B39" or .session.uid == "0x20003B78") and .session.state == "running"' >/dev/null; then
         check PASS "N-Gage 2.0: PlayServer launches the game while Games stays attached"
     else
         check FAIL "N-Gage 2.0: PlayServer launches the game while Games stays attached"
