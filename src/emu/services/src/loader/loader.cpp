@@ -270,6 +270,12 @@ namespace eka2l1 {
             return;
         }
 
+        // Only a fully qualified name is accepted, there is no search in the default paths.
+        if (!eka2l1::has_root_name(*lib_name, true) || !eka2l1::has_root_dir(*lib_name, true)) {
+            ctx.complete(epoc::error_not_supported);
+            return;
+        }
+
         // Check the buffer size
         if (buffer->max_length < sizeof(epoc::lib_info)) {
             ctx.complete(epoc::error_no_memory);
