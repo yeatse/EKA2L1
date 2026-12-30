@@ -36,6 +36,7 @@
 #include <common/configure.h>
 #include <common/cvt.h>
 #include <common/fileutils.h>
+#include <common/guest_trap.h>
 #include <common/log.h>
 #include <common/path.h>
 #include <common/virtualmem.h>
@@ -64,6 +65,12 @@
 #include <config/config.h>
 
 namespace eka2l1 {
+    namespace {
+        // Thread stopped for the debugger by a relocation trap hit, and its context at the fault.
+        kernel::thread *trap_break_thread = nullptr;
+        arm::core::thread_context trap_break_context;
+    }
+
     void kernel_global_data::reset() {
         // Reset all these to 0
         char_set_.char_data_set_ = 0;
@@ -444,6 +451,22 @@ namespace eka2l1 {
                 return false;
             }
 
+            // A connected debugger takes over at the faulting instruction instead of a kill.
+            if (common::guest_trap::take_pending_break()) {
+                bool notified = false;
+                for (auto &breakpoint_callback_func : breakpoint_callbacks_) {
+                    breakpoint_callback_func(core, crr_thread(), core->get_pc());
+                    notified = true;
+                }
+
+                if (notified) {
+                    // The faulting instruction still completes; reschedule must not save its result.
+                    trap_break_thread = crr_thread();
+                    trap_break_context = trap_break_thread->get_thread_context();
+                    return true;
+                }
+            }
+
             LOG_ERROR(KERNEL, "Access violation {} address 0x{:X} in thread {}", (exception_type == arm::exception_type_access_violation_read) ? "reading" : "writing", exception_data, crr_thread()->name());
             break;
 
@@ -714,6 +737,14 @@ namespace eka2l1 {
 
     void kernel_system::reschedule() {
         lock();
+        if (trap_break_thread) {
+            if (trap_break_thread == crr_thread()) {
+                get_cpu()->load_context(trap_break_context);
+            }
+
+            trap_break_thread = nullptr;
+        }
+
         thr_sch_->reschedule();
         unlock();
     }

@@ -20,6 +20,7 @@
 #pragma once
 
 #include <common/atomic.h>
+#include <common/guest_trap.h>
 
 #include <mem/page.h>
 #include <memory>
@@ -55,6 +56,7 @@ namespace eka2l1::mem {
         bool write_64bit_data(const vm_address addr, std::uint64_t *data);
 
         bool read_code(const vm_address addr, std::uint32_t *data);
+        bool check_exclusive_trap(const vm_address addr);
 
     public:
         arm::core *cpu_;
@@ -79,6 +81,10 @@ namespace eka2l1::mem {
          */
         template <typename T>
         std::int32_t write_exclusive(const address addr, T value, T expected) {
+            if (common::guest_trap::in_range(addr) && !check_exclusive_trap(addr)) {
+                return -1;
+            }
+
             auto *real_ptr = reinterpret_cast<volatile T *>(get_host_pointer(addr));
 
             if (!real_ptr) {

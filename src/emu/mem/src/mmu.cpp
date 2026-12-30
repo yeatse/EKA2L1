@@ -17,6 +17,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <common/guest_trap.h>
 #include <common/log.h>
 #include <config/config.h>
 #include <cpu/arm_interface.h>
@@ -27,6 +28,27 @@
 #include <mem/model/multiple/mmu.h>
 
 namespace eka2l1::mem {
+    namespace {
+        // Returns false when the access must fail. Trapped pages stay out of the CPU TLB
+        // so every later access reaches this check again.
+        bool check_guest_trap(arm::core *cpu, const vm_address addr, const common::guest_trap::access_kind kind,
+            const bool mapped, bool &fill_tlb) {
+            if (!common::guest_trap::in_range(addr)) {
+                return true;
+            }
+
+            const common::guest_trap::access_action action = common::guest_trap::check_access(addr, cpu->get_pc(),
+                cpu->get_lr(), kind, mapped);
+
+            if (action == common::guest_trap::action_normal) {
+                return true;
+            }
+
+            fill_tlb = false;
+            return action != common::guest_trap::action_fault;
+        }
+    }
+
     mmu_base::mmu_base(control_base *manager, arm::core *cpu, config::state *conf)
         : manager_(manager)
         , cpu_(cpu)
@@ -78,6 +100,11 @@ namespace eka2l1::mem {
 
     bool mmu_base::read_8bit_data(const vm_address addr, std::uint8_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_read, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -90,14 +117,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Read 1 byte from address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::read_16bit_data(const vm_address addr, std::uint16_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_read, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -110,14 +144,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Read 2 bytes from address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::read_32bit_data(const vm_address addr, std::uint32_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_read, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -130,14 +171,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Read 4 bytes from address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::read_64bit_data(const vm_address addr, std::uint64_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_read, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -150,14 +198,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Read 8 bytes from address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::write_8bit_data(const vm_address addr, std::uint8_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_write, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -170,14 +225,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Write 1 byte to address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::write_16bit_data(const vm_address addr, std::uint16_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_write, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -190,14 +252,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Write 2 bytes to address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::write_32bit_data(const vm_address addr, std::uint32_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_write, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -210,14 +279,21 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Write 4 bytes to address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
 
     bool mmu_base::write_64bit_data(const vm_address addr, std::uint64_t *data) {
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_write, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -230,8 +306,10 @@ namespace eka2l1::mem {
             LOG_TRACE(MEMORY, "Write 8 bytes to address 0x{:X}", addr);
         }
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
     }
@@ -243,6 +321,11 @@ namespace eka2l1::mem {
         // pointer, not the instruction word, so reads stay current; SMC still
         // invalidates the entry through make_dirty / imb_range.
         page_info *inf = manager_->get_page_info(current_addr_space(), addr);
+        bool fill_tlb = true;
+        if (!check_guest_trap(cpu_, addr, common::guest_trap::access_exec, inf && inf->host_addr, fill_tlb)) {
+            return false;
+        }
+
         if (!inf || !inf->host_addr) {
             return false;
         }
@@ -250,9 +333,16 @@ namespace eka2l1::mem {
         *data = *reinterpret_cast<std::uint32_t *>(
             reinterpret_cast<std::uint8_t *>(inf->host_addr) + (addr & manager_->offset_mask_));
 
-        cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
-            inf->perm);
+        if (fill_tlb) {
+            cpu_->set_tlb_page(addr & ~manager_->offset_mask_, reinterpret_cast<std::uint8_t *>(inf->host_addr),
+                inf->perm);
+        }
 
         return true;
+    }
+
+    bool mmu_base::check_exclusive_trap(const vm_address addr) {
+        bool fill_tlb = true;
+        return check_guest_trap(cpu_, addr, common::guest_trap::access_write, get_host_pointer(addr) != nullptr, fill_tlb);
     }
 }

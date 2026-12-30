@@ -20,6 +20,7 @@
 
 #include <cpu/cache_model.h>
 #include <cpu/arm_profile.h>
+#include <common/guest_trap.h>
 #include <common/path_types.h>
 #include <common/uid.h>
 #include <utils/chunk.h>
@@ -3388,7 +3389,12 @@ namespace eka2l1::epoc {
             arm::instruction_meter::present(text);
             LOG_TRACE(EMULATED_STDOUT, "{}", text);
         } else {
-            LOG_TRACE(EMULATED_STDOUT, "{}", tdes->to_std_string(kern->crr_process()));
+            const std::string message = tdes->to_std_string(kern->crr_process());
+            LOG_TRACE(EMULATED_STDOUT, "{}", message);
+
+            if (common::guest_trap::enabled() && common::guest_trap::handle_marker(message)) {
+                kern->get_cpu()->flush_tlb();
+            }
         }
     }
 

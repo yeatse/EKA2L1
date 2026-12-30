@@ -78,6 +78,7 @@
 #include <services/init.h>
 #include <vfs/vfs.h>
 
+#include <common/guest_trap.h>
 #include <cpu/arm_factory.h>
 #include <cpu/arm_replay_capture.h>
 #include <cpu/arm_utils.h>
@@ -805,6 +806,10 @@ namespace eka2l1 {
             conf_->ios_use_jit, arm::host_can_jit());
 #else
         cpu_type = arm::string_to_arm_emulator_type(conf_->cpu_backend);
+        if (common::guest_trap::enabled()) {
+            LOG_INFO(SYSTEM, "Desktop CPU backend: {}",
+                common::lowercase_string(arm::arm_emulator_type_to_string(cpu_type)));
+        }
 #endif
         dvcmngr_ = std::make_unique<device_manager>(conf_);
 

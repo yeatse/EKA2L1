@@ -39,6 +39,7 @@ add_library(common
         include/common/dictcomp.h
         include/common/dynamicfile.h
         include/common/fileutils.h
+        include/common/guest_trap.h
         include/common/flate.h
         include/common/hash.h
         include/common/ini.h
@@ -84,6 +85,7 @@ add_library(common
         src/dynamicfile.cpp
         src/fileutils.cpp
         src/flate.cpp
+        src/guest_trap.cpp
         src/hash.cpp
         src/ini.cpp
         src/language.cpp

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <common/bytes.h>
+#include <common/guest_trap.h>
 #include <common/log.h>
 #include <cpu/dyncom/arm_dyncom.h>
 #include <cpu/dyncom/armstate.h>
@@ -387,8 +388,13 @@ std::uint32_t ARMul_State::ReadCP15Register(std::uint32_t crn, std::uint32_t opc
         if (opcode_2 == 2)
             return CP15[CP15_THREAD_UPRW];
 
-        if (opcode_2 == 3)
+        if (opcode_2 == 3) {
+            if (eka2l1::common::guest_trap::armed_image_end) {
+                eka2l1::common::guest_trap::check_tls_read(Reg[15], Reg[14]);
+            }
+
             return CP15[CP15_THREAD_URO];
+        }
     }
 
     if (InAPrivilegedMode()) {

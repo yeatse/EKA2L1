@@ -23,6 +23,7 @@
 #include <cstring>
 
 #include <cpu/arm_interface.h>
+#include <common/guest_trap.h>
 
 #define RM BITS(sht_oper, 0, 3)
 #define RS BITS(sht_oper, 8, 11)
@@ -2913,6 +2914,7 @@ ADD_INST : {
 
         bool carry;
         bool overflow;
+        const std::uint32_t at = cpu->Reg[15];
         RD = AddWithCarry(rn_val, SHIFTER_OPERAND, 0, &carry, &overflow);
 
         if (inst_cream->S && (inst_cream->Rd == 15)) {
@@ -2928,6 +2930,8 @@ ADD_INST : {
             cpu->VFlag = overflow;
         }
         if (inst_cream->Rd == 15) {
+            if (eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+                eka2l1::common::guest_trap::record_edge(at, RD);
             INC_PC(sizeof(add_inst));
             goto DISPATCH;
         }
@@ -3053,6 +3057,8 @@ BLX_INST : {
         unsigned int inst = inst_cream->inst;
         if (BITS(inst, 20, 27) == 0x12 && BITS(inst, 4, 7) == 0x3) {
             const std::uint32_t jump_address = cpu->Reg[inst_cream->val.Rm];
+            if (eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+                eka2l1::common::guest_trap::record_edge(cpu->Reg[15], jump_address);
             cpu->Reg[14] = (cpu->Reg[15] + cpu->GetInstructionSize());
             if (cpu->TFlag)
                 cpu->Reg[14] |= 0x1;
@@ -3092,6 +3098,8 @@ BXJ_INST : {
         if (inst_cream->Rm == 15)
             address += 2 * cpu->GetInstructionSize();
 
+        if (inst_cream->Rm != 14 && eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+            eka2l1::common::guest_trap::record_edge(cpu->Reg[15], address);
         cpu->TFlag = address & 1;
         cpu->Reg[15] = address & 0xfffffffe;
         link = &inst_cream->link[0];
@@ -3234,8 +3242,11 @@ CPY_INST : {
     if (inst_base->cond == ConditionCode::AL || CondPassed(cpu, inst_base->cond)) {
         mov_inst *inst_cream = (mov_inst *)inst_base->component;
 
+        const std::uint32_t at = cpu->Reg[15];
         RD = SHIFTER_OPERAND;
         if (inst_cream->Rd == 15) {
+            if (inst_cream->shifter_operand != 14 && eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+                eka2l1::common::guest_trap::record_edge(at, RD);
             INC_PC(sizeof(mov_inst));
             goto DISPATCH;
         }
@@ -3383,6 +3394,8 @@ LDR_INST : {
     LS_GET_ADDR(addr);
 
     unsigned int value = cpu->ReadMemory32(addr);
+    if (BITS(inst_cream->inst, 12, 15) == 15 && eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+        eka2l1::common::guest_trap::record_edge(cpu->Reg[15], value);
     cpu->Reg[BITS(inst_cream->inst, 12, 15)] = value;
 
     if (BITS(inst_cream->inst, 12, 15) == 15) {
@@ -3404,6 +3417,8 @@ LDRCOND_INST : {
         LS_GET_ADDR(addr);
 
         unsigned int value = cpu->ReadMemory32(addr);
+        if (BITS(inst_cream->inst, 12, 15) == 15 && eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+            eka2l1::common::guest_trap::record_edge(cpu->Reg[15], value);
         cpu->Reg[BITS(inst_cream->inst, 12, 15)] = value;
 
         if (BITS(inst_cream->inst, 12, 15) == 15) {
@@ -3692,6 +3707,7 @@ MOV_INST : {
     if (inst_base->cond == ConditionCode::AL || CondPassed(cpu, inst_base->cond)) {
         mov_inst *inst_cream = (mov_inst *)inst_base->component;
 
+        const std::uint32_t at = cpu->Reg[15];
         RD = SHIFTER_OPERAND;
         if (inst_cream->S && (inst_cream->Rd == 15)) {
             if (cpu->CurrentModeHasSPSR()) {
@@ -3705,6 +3721,8 @@ MOV_INST : {
             UPDATE_CFLAG_WITH_SC;
         }
         if (inst_cream->Rd == 15) {
+            if (eka2l1::common::guest_trap::trace_edges.load(std::memory_order_relaxed))
+                eka2l1::common::guest_trap::record_edge(at, RD);
             INC_PC(sizeof(mov_inst));
             goto DISPATCH;
         }
