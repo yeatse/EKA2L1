@@ -8,6 +8,29 @@ Emulator and frontend code changes, including iOS code, are intended for upstrea
 Only fork-specific investigation documents and development/validation scripts remain
 exclusive to this fork. Tests supporting an upstream fix belong with that fix.
 
+## The `homebrew` branch
+
+This branch is for developing and validating Symbian applications. On it, this section
+takes precedence over the rest of the file.
+
+- The main platform is the macOS desktop (Qt) build. Build it in the existing tree with
+  `cmake --build build/host --target eka2l1_qt ekatests`, and run
+  `build/host/bin/EKA2L1.app/Contents/MacOS/EKA2L1 --debug-control-port <port>` to drive
+  it through the same control API as the iOS simulator. Use iOS or Android only for
+  behavior specific to them.
+- Save disk space: reuse the existing build trees, simulators, devices, ROMs and
+  installed apps as long as that does not conflict with other work. Do not create
+  simulators, worktrees or copies of device data when an existing one will do; if a
+  temporary one is unavoidable, use APFS clones (`cp -c`) and delete it when finished.
+- Several sessions share this branch and its resources. Check that an emulator, port or
+  data directory is free before using it, leave the user's own data intact, and stop the
+  emulators you started when finished.
+- Emulator changes here are generally not upstreamed, so the upstream PR workflow does
+  not apply. Still fix the general behavior rather than one application.
+- Verify an emulator change by checking it statically against the official contract
+  (Symbian sources, SDK headers and ROM behavior), and make sure it builds. The full
+  regression suite is not required.
+
 ## Priorities
 
 - Fix the general emulator behavior, not the symptom in one title. App/game-specific
