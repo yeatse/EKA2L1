@@ -67,8 +67,18 @@ namespace eka2l1::epoc {
     };
 
     // A new surface frame is drawn under the descendants, so they must replay their content over it.
+    // So must the translucent windows of others in front of it. The walk is from front to back.
     struct surface_descendant_redraw_walker : public window_tree_walker {
         common::region region_;
+        std::vector<epoc::canvas_base *> translucent_;
+        bool under_translucent_ = false;
+
+        static bool is_descendant(const window *win, const window *of) {
+            while (win && (win != of)) {
+                win = win->parent;
+            }
+            return win;
+        }
 
         bool do_it(window *win) override {
             if (win->type != window_kind::client) {
@@ -79,6 +89,13 @@ namespace eka2l1::epoc {
                 common::region below = cv->descendants_visible_region();
                 below.clip(cv->abs_rect);
                 region_.add_region(below);
+
+                for (epoc::canvas_base *front : translucent_) {
+                    under_translucent_ |= !is_descendant(front, cv) && !front->visible_region.intersect(cv->visible_region).empty();
+                }
+            }
+            if (cv->is_visible() && cv->is_translucent()) {
+                translucent_.push_back(cv);
             }
             return false;
         }
@@ -473,11 +490,15 @@ namespace eka2l1::epoc {
         builder.set_feature(eka2l1::drivers::graphics_feature::clipping, false);
         builder.set_feature(eka2l1::drivers::graphics_feature::stencil_test, false);
 
-        const bool full_redraw = flags_ & FLAG_SERVER_REDRAW_PENDING;
+        bool full_redraw = flags_ & FLAG_SERVER_REDRAW_PENDING;
         if (!full_redraw && region_redraw_supported()) {
             surface_descendant_redraw_walker surface_walker;
             root->walk_tree(&surface_walker, epoc::window_tree_walk_style::bonjour_children);
             server_redraw_region_.add_region(surface_walker.region_);
+            if (surface_walker.under_translucent_) {
+                flags_ |= FLAG_SERVER_REDRAW_PENDING;
+                full_redraw = true;
+            }
         }
         region_redraw_active_ = !full_redraw && !server_redraw_region_.empty();
         if (region_redraw_active_) {

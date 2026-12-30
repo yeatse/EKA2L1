@@ -97,6 +97,8 @@ namespace eka2l1::epoc::cap {
 
         window_server *winserv_;
 
+        int device_mode_; ///< Screen mode to return to when no app asks for one, -1 if it is the current.
+
     public:
         explicit sgc_server();
 

@@ -93,7 +93,8 @@ namespace eka2l1::epoc::cap {
 
     sgc_server::sgc_server()
         : orientation_prop_(nullptr)
-        , hardware_layout_prop_(nullptr) {
+        , hardware_layout_prop_(nullptr)
+        , device_mode_(-1) {
     }
 
     static void update_screen_state_from_wg_callback(void *userdata, epoc::window_group *group, eka2l1::epoc::focus_change_property property) {
@@ -215,6 +216,16 @@ namespace eka2l1::epoc::cap {
                     break;
                 }
             }
+        }
+
+        // A full screen app that asks for nothing follows the device, not the app before it.
+        if (final_mode < 0) {
+            if (state->is_fullscreen() && (device_mode_ >= 0)) {
+                final_mode = device_mode_;
+                device_mode_ = -1;
+            }
+        } else if ((device_mode_ < 0) && (final_mode != group->scr->crr_mode)) {
+            device_mode_ = group->scr->crr_mode;
         }
 
         if (final_mode >= 0) {
