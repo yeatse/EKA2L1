@@ -36,6 +36,11 @@ namespace eka2l1 {
             return std::nullopt;
         }
 
+        // An empty region comes without a rectangle list
+        if (count == 0) {
+            return common::region{};
+        }
+
         const std::size_t region_rect_delivered_buffer_size = ctx.get_argument_data_size(remote_slot);
 
         if (region_rect_delivered_buffer_size < count * sizeof(eka2l1::rect)) {
