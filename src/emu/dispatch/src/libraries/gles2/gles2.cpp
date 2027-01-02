@@ -1771,6 +1771,11 @@ APPLY_PENDING_ROUTES:
             return;
         }
 
+        // Zero is silently ignored by contract
+        if (shader == 0) {
+            return;
+        }
+
         dispatcher *dp = sys->get_dispatcher();
         dispatch::egl_controller &controller = dp->get_egl_controller();
         
@@ -3280,6 +3285,11 @@ APPLY_PENDING_ROUTES:
     BRIDGE_FUNC_LIBRARY(void, gl_delete_program_emu, std::uint32_t program) {
         egl_context_es2 *ctx = get_es2_active_context(sys);
         if (!ctx) {
+            return;
+        }
+
+        // Zero is silently ignored by contract
+        if (program == 0) {
             return;
         }
 
